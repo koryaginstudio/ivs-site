@@ -1557,7 +1557,7 @@
 /* видеофрейм справа: скругление, тонкая световая рамка и глубокая тёплая тень */
 .aboutMedia {
   position: relative;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 16 / 9; /* корпоративный ролик 16:9 с титрами - без обрезки по краям */
   border-radius: var(--radius-20);
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.25);
@@ -1894,6 +1894,21 @@
   max-width: 100%;
   object-fit: contain;
   transition: transform var(--dur-hover) var(--ease-hover);
+}
+
+.partnerLink {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 72px;
+  border-radius: var(--radius-12, 12px);
+  -webkit-user-drag: none;
+}
+
+.partnerLink:focus-visible {
+  outline: 2px solid var(--red_main);
+  outline-offset: 2px;
 }
 
 .partnerLogoCompact {
@@ -2812,7 +2827,7 @@
 }
 
 /* При переносе цифры сохраняют одну сетку без боковых отступов. */
-.aboutNums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.aboutNums { display: grid; grid-template-columns: repeat(2, minmax(0, max-content)); gap: 20px 40px; }
 .aboutNum { min-width: 0; padding: 0 0 0 20px; }
 @media(max-width:760px) {
   .aboutNums { grid-template-columns: 1fr; gap: 24px; }

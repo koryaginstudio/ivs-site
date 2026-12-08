@@ -1,5 +1,9 @@
 // Наполнение — с текущего сайта ivs-corp.ru (меню, слайды, направления). Меняется дизайн, не контент.
 
+import { partnerLogos as rawPartnerLogos } from "./partners-data";
+import { partnerPages } from "./partner-pages-data";
+import type { PartnerLogo } from "./partners-data";
+
 export const phone = { label: "+7 (342) 238-52-00", href: "tel:+73422385200", city: "Пермь" };
 
 export type NavLink = { label: string; href: string; external?: boolean };
@@ -14,7 +18,7 @@ const S = "/services/";
 export const nav: NavItem[] = [
   {
     kind: "menu",
-    label: "Компания",
+    label: "О нас", // по просьбе заказчика 25.11.2026 вместо «Компания»
     href: "/company/",
     items: [
       { label: "О компании", href: "/company/" },
@@ -229,12 +233,54 @@ export const stats = [
 
 export const about = {
   title: "О компании",
-  text: "Компания основана в 1990 году группой научных сотрудников НИИ. Сегодня ИВС — многопрофильный системный интегратор: проектирует, строит и сопровождает ИТ-инфраструктуру, сети, ЦОД и информационные системы предприятий и государственных заказчиков.",
+  text: "Компания основана в 1990 году группой научных сотрудников НИИ. Сегодня ЗАО «ИВС-Сети» — многопрофильный системный интегратор: проектирует, строит и сопровождает ИТ-инфраструктуру, сети, ЦОД и информационные системы предприятий и государственных заказчиков.",
   href: "/company/",
+  // Число сотрудников убрано по просьбе заказчика 24.11.2026. Проекты — как на главной старого сайта.
   numbers: [
-    { value: "480", label: "сотрудников" },
-    { value: "1447", label: "реализованных проектов" },
+    { value: "1400+", label: "крупных ИТ-проектов" },
     { value: "6000", label: "заказчиков" },
+  ],
+  video: "/about/about-ivs-2025.mp4",
+  poster: "/about/about-ivs-2025.jpg",
+};
+
+// Страница «О компании» — текст раздела ivs-corp.ru/company/ без изменений.
+export const aboutPage = {
+  lead: "Мы — многопрофильная компания. Готовы предоставить полный комплекс ИТ-услуг. Мы растём за счёт освоения передовых и востребованных технологий.",
+  founded: "Год основания — 1990",
+  intro: "Нам доверяют решать задачи различной сложности, потому что компания ИВС:",
+  qualities: [
+    {
+      title: "Профессиональная",
+      text: [
+        "Сотрудники ИВС эффективно и надёжно выполняют поставленные задачи в области информационных технологий.",
+        "Более 200 специалистов сертифицированы ведущими мировыми вендорами высокотехнологичного оборудования и программного обеспечения.",
+      ],
+    },
+    {
+      title: "Клиентоориентированная",
+      text: [
+        "В числе первых российских ИТ-компаний мы перешли от обслуживания оборудования к обслуживанию процессов, комплексной поддержке ИТ-инфраструктуры и прикладных программных систем, учитывая специфику предприятия клиента.",
+        "Широкий спектр продуктов, услуг, технологий, идей компании открывает новые возможности для клиентов.",
+      ],
+    },
+    {
+      title: "Лидирующая",
+      text: [
+        "ИВС занимает первые позиции в национальных рейтингах в сфере информационных технологий.",
+        "Наша компания обладает опытом и возможностями реализации проектов федерального масштаба.",
+      ],
+    },
+    {
+      title: "Инновационная",
+      text: [
+        "ИВС постоянно открывает новые направления деятельности, осваивает передовые технологии, которые помогают заказчикам повышать эффективность и развиваться.",
+      ],
+    },
+  ],
+  outro: [
+    "Залогом стабильности, эффективности и высокого качества нашей работы является наше стремление меняться вместе с изменением потребностей рынка. Мы твёрдо знаем: бизнес будет жить, пока он развивается.",
+    "Реализуйте свой цифровой потенциал с компанией ИВС!",
   ],
 };
 
@@ -244,11 +290,31 @@ export const projectsCatalogHref = "/projects/";
 // Новости/мероприятия - данные переехали в слой lib/news (Supabase + локальный снапшот lib/news-seed.ts).
 export const newsHref = "/info/news/";
 
-// Партнёры - все 61 вендор с официальной страницы ИВС. Первые 15 сохраняют согласованный порядок.
-// Данные и оптический размер логотипов генерируются scripts/sync-partners.py.
-export { partnerLogos } from "./partners-data";
-export type { PartnerLogo } from "./partners-data";
+// Партнёры - все 61 вендор с официальной страницы ИВС, по алфавиту: сначала А–Я, затем A–Z
+// (просьба заказчика 24.11.2026). Данные и размер логотипов - scripts/sync-partners.py,
+// тексты страниц партнёров - scripts/sync-partner-pages.py.
+export type { PartnerPage } from "./partner-pages-data";
+export type Partner = PartnerLogo & { href?: string };
+
 export const partnersHref = "/company/partners/";
+export const partnerHref = (slug: string) => `${partnersHref}${slug}/`;
+
+const partnerSortKey = (name: string) => {
+  const first = name.replace(/^[^A-Za-zА-Яа-яЁё]+/, "")[0] ?? "";
+  // 0 - кириллица (А–Я), 1 - латиница (A–Z). «1С» идёт с кириллицей.
+  return /[А-Яа-яЁё]/.test(first) ? 0 : 1;
+};
+const collator = new Intl.Collator("ru", { sensitivity: "base", numeric: true });
+
+export const partnerLogos: Partner[] = [...rawPartnerLogos]
+  .sort((a, b) => partnerSortKey(a.name) - partnerSortKey(b.name) || collator.compare(a.name, b.name))
+  .map((partner) => {
+    const page = partnerPages.find((item) => item.name === partner.name);
+    return page ? { ...partner, href: partnerHref(page.slug) } : partner;
+  });
+
+export { partnerPages };
+export type { PartnerLogo };
 
 // Контакты — с ivs-corp.ru/contacts/.
 export const contacts = {

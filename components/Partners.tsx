@@ -2,7 +2,7 @@
 
 import { Reveal } from "./Reveal";
 import { useEffect, useRef, useState } from "react";
-import { partnerLogos, partnersHref } from "@/components/ivs-content";
+import { partnerLogos, partnersHref, type Partner } from "@/components/ivs-content";
 import { SectionHead } from "./SectionHead";
 import s from "../app/home.module.css";
 
@@ -25,7 +25,20 @@ function Arrow({ direction }: { direction: "left" | "right" }) {
   );
 }
 
-// Официальные вендоры ИВС: 15 логотипов на экран, нативный свайп и покадровая навигация.
+function PartnerImage({ partner }: { partner: Partner }) {
+  return (
+    <img
+      className={partner.compact ? `${s.partnerLogo} ${s.partnerLogoCompact}` : s.partnerLogo}
+      src={partner.logo}
+      alt={partner.name}
+      loading="lazy"
+      draggable={false}
+    />
+  );
+}
+
+// Официальные вендоры ИВС по алфавиту: 15 логотипов на экран, нативный свайп и покадровая навигация.
+// Логотип с href ведёт на страницу партнёра, как на старом сайте.
 export function Partners({ standalone = false }: { standalone?: boolean }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
@@ -33,6 +46,8 @@ export function Partners({ standalone = false }: { standalone?: boolean }) {
   const programmatic = useRef(false);
   const animationFrame = useRef<number | null>(null);
   const dragState = useRef<{ startX: number; startScroll: number; moved: boolean; dir: number } | null>(null);
+  // После перетаскивания ленты отпускание кнопки не должно открывать страницу партнёра.
+  const suppressClick = useRef(false);
 
   useEffect(() => () => {
     if (animationFrame.current !== null) cancelAnimationFrame(animationFrame.current);
@@ -156,6 +171,10 @@ export function Partners({ standalone = false }: { standalone?: boolean }) {
       track.removeAttribute("data-dragging");
       return;
     }
+    suppressClick.current = true;
+    window.setTimeout(() => {
+      suppressClick.current = false;
+    }, 0);
     // доводка строго в сторону жеста: лента никогда не едет против руки -
     // тянул вперёд, даже чуть-чуть - карточка доставляется, назад - возвращается
     const size = step();
@@ -187,18 +206,25 @@ export function Partners({ standalone = false }: { standalone?: boolean }) {
         onPointerUp={onPointerEnd}
         onPointerCancel={onPointerEnd}
         onPointerLeave={onPointerEnd}
+        onClickCapture={(event) => {
+          if (suppressClick.current) {
+            event.preventDefault();
+            event.stopPropagation();
+            suppressClick.current = false;
+          }
+        }}
       >
         {pages.map((partners, pageIndex) => (
           <ul className={s.partnerGrid} key={pageIndex} aria-label={`Страница ${pageIndex + 1} из ${pages.length}`}>
             {partners.map((partner) => (
               <li key={partner.name} className={s.partnerItem}>
-                <img
-                  className={partner.compact ? `${s.partnerLogo} ${s.partnerLogoCompact}` : s.partnerLogo}
-                  src={partner.logo}
-                  alt={partner.name}
-                  loading="lazy"
-                  draggable={false}
-                />
+                {partner.href ? (
+                  <a href={partner.href} className={s.partnerLink} draggable={false} title={partner.name}>
+                    <PartnerImage partner={partner} />
+                  </a>
+                ) : (
+                  <PartnerImage partner={partner} />
+                )}
               </li>
             ))}
           </ul>

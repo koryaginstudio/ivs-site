@@ -17,7 +17,7 @@ const legalDocs = [
 ];
 
 export function Footer() {
-  const company = nav.find((n) => n.kind === "menu" && n.label === "Компания");
+  const company = nav.find((n) => n.kind === "menu" && n.href === "/company/");
   const services = nav.find((n) => n.kind === "mega");
   const companyItems = company?.kind === "menu" ? company.items : [];
   const serviceGroups = services?.kind === "mega" ? services.groups : [];
@@ -38,8 +38,8 @@ export function Footer() {
             <span className={s.footerAddr}>{contacts.address}</span>
           </div>
 
-          <nav className={s.footerCol} aria-label="Компания">
-            <span className={s.footerColTitle}>Компания</span>
+          <nav className={s.footerCol} aria-label={company?.label}>
+            <span className={s.footerColTitle}>{company?.label}</span>
             {companyItems.map((i) => (
               <a key={i.label} href={i.href} className={s.footerLink}>
                 {i.label}
