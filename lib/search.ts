@@ -31,9 +31,9 @@ export function staticEntries(): SearchEntry[] {
       continue;
     }
     for (const g of item.groups) {
-      entries.push({ title: g.label, category: "Услуги", href: g.href });
+      entries.push({ title: g.label, category: "Компетенции", href: g.href });
       for (const l of g.items) {
-        entries.push({ title: l.label, category: "Услуги", href: l.href, text: g.label });
+        entries.push({ title: l.label, category: "Компетенции", href: l.href, text: g.label });
       }
     }
   }

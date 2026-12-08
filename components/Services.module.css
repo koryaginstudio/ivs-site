@@ -19,6 +19,8 @@
   position: relative;
   isolation: isolate;
   border-top: 1px solid var(--line);
+  transform-origin: 30% 50%;
+  transition: transform 360ms var(--ease-hover);
 }
 
 .item::before {
@@ -30,7 +32,7 @@
   background: var(--surface-100);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 240ms var(--ease-soft);
+  transition: opacity 240ms var(--ease-soft), box-shadow 360ms var(--ease-hover);
 }
 
 .item[data-open="true"]::before {
@@ -203,17 +205,25 @@
     transform var(--duration-base) var(--ease-out);
 }
 
+/* плашка «Заказать услугу» - ведёт на форму заявки */
 .directionLink {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-top: 16px;
-  padding-top: 17px;
-  border-top: 1px solid var(--line);
-  color: var(--red_main);
+  gap: 12px;
+  margin-top: 20px;
+  padding: 12px 18px 12px 22px;
+  border-radius: var(--radius-full);
+  background: var(--red_main);
+  color: var(--white_text_elements);
   font: 600 14px/20px var(--font-sans);
   text-decoration: none;
+  transition:
+    background-color var(--duration-fast) var(--ease-soft),
+    transform var(--duration-fast) var(--ease-soft);
+}
+
+.directionLink:active {
+  transform: scale(0.97);
 }
 
 .directionLink svg {
@@ -319,7 +329,30 @@
   }
 
   .directionLink:hover {
-    color: var(--red_pressed);
+    background: var(--red_pressed);
+    color: var(--white_text_elements);
+  }
+
+  /* наведение на направление: плашка подсвечивается и чуть увеличивается, как карточки на сайте
+     (просьба заказчика 26.11.2026 - раньше пункт при наведении не выделялся) */
+  .item:hover {
+    z-index: 1;
+    transform: scale(1.025);
+  }
+
+  .item:hover::before {
+    opacity: 1;
+    box-shadow: var(--shadow-3);
+  }
+
+  .item:hover,
+  .item:hover + .item {
+    border-top-color: transparent;
+  }
+
+  .item:hover .label {
+    color: var(--red_main);
+    transform: translateX(6px);
   }
 
   .directionLink:hover svg {
@@ -431,6 +464,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .item,
   .item::before,
   .label,
   .toggle,
@@ -444,7 +478,9 @@
     transition-duration: 0.01ms;
   }
 
-  .item[data-open="true"] .label {
+  .item[data-open="true"] .label,
+  .item:hover .label,
+  .item:hover {
     transform: none;
   }
 }

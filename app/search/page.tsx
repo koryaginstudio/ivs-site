@@ -9,7 +9,7 @@ import s from "../home.module.css";
 export const metadata: Metadata = { title: "Поиск по сайту — ИВС-СЕТИ" };
 
 // Порядок групп в выдаче - от главного к второстепенному.
-const CATEGORY_ORDER = ["Услуги", "Направления деятельности", "Проекты", "Новости", "Мероприятия", "Страницы"];
+const CATEGORY_ORDER = ["Компетенции", "Направления деятельности", "Проекты", "Новости", "Мероприятия", "Страницы"];
 
 export default async function SearchPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const { q } = await searchParams;

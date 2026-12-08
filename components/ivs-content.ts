@@ -31,7 +31,7 @@ export const nav: NavItem[] = [
   },
   {
     kind: "mega",
-    label: "Услуги",
+    label: "Компетенции", // по просьбе заказчика 25.11.2026 вместо «Услуги»
     href: S,
     groups: [
       {
@@ -63,7 +63,7 @@ export const nav: NavItem[] = [
         ],
       },
       {
-        label: "Информационная безопасность",
+        label: "Информационная безопасность", // состав пунктов - письмо заказчика 26.11.2026
         href: S + "informatsionnaya-bezopasnost/",
         items: [
           { label: "Аудит информационной безопасности вычислительной инфраструктуры", href: S + "informatsionnaya-bezopasnost/audit-informatsionnoy-bezopasnosti-vychislitelnoy-infrastruktury-new/" },
@@ -71,8 +71,6 @@ export const nav: NavItem[] = [
           { label: "Защита критической информационной инфраструктуры", href: S + "informatsionnaya-bezopasnost/zashchita-kriticheskoy-informatsionnoy-infrastruktury/" },
           { label: "Защита персональных данных", href: S + "informatsionnaya-bezopasnost/zashchita-personalnykh-dannykh/" },
           { label: "Поставка, установка, настройка, администрирование средств обеспечения информационной безопасности", href: S + "informatsionnaya-bezopasnost/postavka-ustanovka-nastroyka-administrirovanie-sredstv-obespecheniya-informatsionnoy-bezopasnosti/" },
-          { label: "Kaspersky Unified Monitoring and Analysis Platform", href: S + "informatsionnaya-bezopasnost/kaspersky-unified-monitoring-and-analysis-platform/" },
-          { label: "Kaspersky Industrial CyberSecurity", href: S + "informatsionnaya-bezopasnost/kaspersky-industrial-cybersecurity/" },
         ],
       },
       {
@@ -336,3 +334,12 @@ export const requisites = {
   kpp: "590201001",
   href: "https://ivs-corp.ru/company/requisites/",
 };
+
+// Документы для форм (те же ссылки, что в футере).
+export const legal = {
+  policy: "https://ivs-corp.ru/include/licenses_detail.php",
+  agreement: "https://ivs-corp.ru/include/agreement_detail.php",
+};
+
+// «Заказать услугу» ведёт на форму заявки с выбранной услугой.
+export const orderHref = (service?: string) => "/order/" + (service ? "?service=" + encodeURIComponent(service) : "");

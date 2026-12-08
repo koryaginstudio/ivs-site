@@ -47,8 +47,8 @@ export function Footer() {
             ))}
           </nav>
 
-          <nav className={s.footerCol} aria-label="Услуги">
-            <span className={s.footerColTitle}>Услуги</span>
+          <nav className={s.footerCol} aria-label="Компетенции">
+            <span className={s.footerColTitle}>Компетенции</span>
             {serviceGroups.map((g) => (
               <a key={g.label} href={g.href} className={s.footerLink}>
                 {g.label}

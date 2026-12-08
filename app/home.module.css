@@ -2981,3 +2981,36 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* --- «Заказать услугу» в меню компетенций (24.11.2026) --- */
+.megaOrder {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: var(--space-24);
+  padding: 12px 18px 12px 22px;
+  border-radius: var(--radius-full);
+  background: var(--red_main);
+  color: var(--white_text_elements);
+  font: 600 14px/20px var(--font-sans);
+  text-decoration: none;
+  transition: background-color var(--duration-fast) var(--ease-soft), transform var(--duration-fast) var(--ease-soft);
+}
+
+.megaOrder:hover {
+  background: var(--red_pressed);
+}
+
+.megaOrder:active {
+  transform: scale(0.97);
+}
+
+.megaOrder:focus-visible {
+  outline: 2px solid var(--red_main);
+  outline-offset: 3px;
+}
+
+.sheetList .sheetOrder {
+  color: var(--red_main);
+  font-weight: 600;
+}

@@ -49,7 +49,7 @@ export function Hero({ accent = false }: { accent?: boolean }) {
               <span className={s.btnChip}>
                 <ArrowIcon />
               </span>
-              Все услуги
+              Все компетенции
             </a>
             <a href="/projects/" className={`${s.btn} ${s.btnSecondary}`}>
               <span className={s.btnChip}>

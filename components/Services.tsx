@@ -2,7 +2,7 @@
 
 import { Reveal } from "./Reveal";
 import { useEffect, useRef, useState } from "react";
-import { nav } from "@/components/ivs-content";
+import { nav, orderHref } from "@/components/ivs-content";
 import { DIRECTION_ICONS, SERVICE_GROUP_ICONS } from "@/components/direction-icons";
 import { SectionHead } from "./SectionHead";
 import s from "../app/home.module.css";
@@ -38,7 +38,7 @@ export function Services() {
   const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
   const [open, setOpen] = useState(-1); // по умолчанию все направления закрыты
   // аккордеон: клик раскрывает панель и переключает видео, повторный клик закрывает;
-  // переход на страницу направления - по ссылке «Открыть направление» внутри панели
+  // внутри панели - плашка «Заказать услугу» (письмо заказчика 24.11.2026), подуслуги ведут на свои описания
   const toggle = (index: number) => {
     if (open === index) {
       setOpen(-1);
@@ -188,8 +188,8 @@ export function Services() {
   const preview = previews[displayActive] ?? previews[0];
 
   return (
-    <Reveal as="section" id="services" className={`${s.section} ${s.sectionMuted}`} ariaLabel="Услуги">
-      <SectionHead title="Услуги" linkHref={services.href} linkLabel="Все услуги" />
+    <Reveal as="section" id="services" className={`${s.section} ${s.sectionMuted}`} ariaLabel={services.label}>
+      <SectionHead title={services.label} linkHref={services.href} linkLabel="Все компетенции" />
       <div className={styles.layout}>
         <ol className={styles.list}>
           {services.groups.map((group, index) => {
@@ -252,8 +252,8 @@ export function Services() {
                           </li>
                         ))}
                       </ul>
-                      <a className={styles.directionLink} href={group.href} tabIndex={isOpen ? 0 : -1}>
-                        Открыть направление
+                      <a className={styles.directionLink} href={orderHref(group.label)} tabIndex={isOpen ? 0 : -1}>
+                        Заказать услугу
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                           <path d="M7 17 17 7M8 7h9v9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
                         </svg>
