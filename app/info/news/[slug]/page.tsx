@@ -18,9 +18,9 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const article = await getNewsBySlug(slug);
-  if (!article) return { title: "Новость не найдена — ИВС-СЕТИ" };
+  if (!article) return { title: "Новость не найдена — ЗАО «ИВС-Сети»" };
   return {
-    title: `${article.title} — ИВС-СЕТИ`,
+    title: `${article.title} — ЗАО «ИВС-Сети»`,
     description: article.excerpt || article.title,
   };
 }

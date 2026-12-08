@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const partner = findPartner(slug);
   if (partner) return { title: partner.name + " — партнёры ЗАО «ИВС-Сети»" };
   const page = findPage(slug);
-  return page ? { title: page.label + " — ИВС-СЕТИ" } : {};
+  return page ? { title: page.label + " — ЗАО «ИВС-Сети»" } : {};
 }
 
 // Ссылки в тексте старого сайта приходят простым текстом — делаем их кликабельными.

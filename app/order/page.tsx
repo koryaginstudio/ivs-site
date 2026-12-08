@@ -7,7 +7,7 @@ import { contacts, legal, nav, phone } from "@/components/ivs-content";
 import s from "../projects/projects.module.css";
 
 export const metadata: Metadata = {
-  title: "Заказать услугу — ИВС-СЕТИ",
+  title: "Заказать услугу — ЗАО «ИВС-Сети»",
   description: "Заявка на услугу ЗАО «ИВС-Сети»: специалисты свяжутся с вами и ответят на вопросы.",
 };
 

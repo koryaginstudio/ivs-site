@@ -24,7 +24,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const project = await findProject(params);
-  return project ? { title: project.title + " — ИВС-СЕТИ" } : {};
+  return project ? { title: project.title + " — ЗАО «ИВС-Сети»" } : {};
 }
 
 export default async function ProjectPage({ params }: Props) {
@@ -48,7 +48,7 @@ export default async function ProjectPage({ params }: Props) {
           </header>
           {project.image && <img className={s.detailImage} src={project.image} alt="" />}
           {project.description && <p className={s.detailText}>{project.description}</p>}
-          <a href={project.sourceUrl}>Подробнее о проекте на сайте ИВС-СЕТИ</a>
+          <a href={project.sourceUrl}>Подробнее о проекте на сайте ЗАО «ИВС-Сети»</a>
         </article>
         <Projects title="Актуальные проекты" />
         <ContactsBlock title="Наши специалисты ответят на ваши вопросы" />

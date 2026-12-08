@@ -37,7 +37,7 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  return { title: resolve((await params).slug).title + " — ИВС-СЕТИ" };
+  return { title: resolve((await params).slug).title + " — ЗАО «ИВС-Сети»" };
 }
 
 // Описание со старого сайта: подряд идущие пункты собираются в один список.

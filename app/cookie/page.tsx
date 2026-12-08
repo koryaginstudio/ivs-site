@@ -3,7 +3,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import s from "../home.module.css";
 
-export const metadata: Metadata = { title: "Использование cookie — ИВС-СЕТИ" };
+export const metadata: Metadata = { title: "Использование cookie — ЗАО «ИВС-Сети»" };
 
 // Текст и категории - из cookie-уведомления на ivs-corp.ru (отдельного документа у ИВС нет).
 const categories = [

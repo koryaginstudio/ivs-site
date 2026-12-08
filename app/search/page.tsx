@@ -6,7 +6,7 @@ import { getLatestNews } from "@/lib/news";
 import { staticEntries, projectEntries, newsEntries, searchEntries } from "@/lib/search";
 import s from "../home.module.css";
 
-export const metadata: Metadata = { title: "Поиск по сайту — ИВС-СЕТИ" };
+export const metadata: Metadata = { title: "Поиск по сайту — ЗАО «ИВС-Сети»" };
 
 // Порядок групп в выдаче - от главного к второстепенному.
 const CATEGORY_ORDER = ["Компетенции", "Направления деятельности", "Проекты", "Новости", "Мероприятия", "Страницы"];

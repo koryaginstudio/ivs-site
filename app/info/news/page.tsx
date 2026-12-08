@@ -9,7 +9,7 @@ import s from "./news.module.css";
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: "Новости — ИВС-СЕТИ",
+  title: "Новости — ЗАО «ИВС-Сети»",
   description: "Новости, проекты и события ЗАО «ИВС-Сети» за последний год.",
 };
 

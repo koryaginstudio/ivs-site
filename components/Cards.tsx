@@ -22,7 +22,7 @@ export function Cards() {
           linkHref={projects}
           linkLabel="Все проекты"
         />
-        <div className={styles.introStatement} aria-label="ИВС в цифрах">
+        <div className={styles.introStatement} aria-label="ЗАО «ИВС-Сети» в цифрах">
           {stats.map(({ value, label }) => (
             <div className={styles.proof} key={value}>
               <strong className={styles.proofValue}>{value}</strong>

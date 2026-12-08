@@ -7,8 +7,8 @@ import { offices } from "@/components/contacts-data";
 import s from "./contacts.module.css";
 
 export const metadata: Metadata = {
-  title: "Контакты — ИВС-СЕТИ",
-  description: "Контакты центрального офиса ИВС-СЕТИ в Перми и подразделений в Березниках и Кирове.",
+  title: "Контакты — ЗАО «ИВС-Сети»",
+  description: "Контакты центрального офиса ЗАО «ИВС-Сети» в Перми и подразделений в Березниках и Кирове.",
 };
 
 export default function ContactsPage() {

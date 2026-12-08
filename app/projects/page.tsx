@@ -8,7 +8,7 @@ import { getProjects } from "@/lib/projects";
 import s from "./projects.module.css";
 
 export const metadata: Metadata = {
-  title: "Опыт — ИВС-СЕТИ",
+  title: "Опыт — ЗАО «ИВС-Сети»",
   description: "Опыт ЗАО «ИВС-Сети»: реализованные проекты с фильтрами по отраслям и компетенциям.",
 };
 
