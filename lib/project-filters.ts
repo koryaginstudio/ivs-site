@@ -81,3 +81,28 @@ export const competencyFilters: ProjectFilterOption[] = [
     "label": "Проектирование и внедрение систем ИБ"
   }
 ];
+
+// Группы отраслей для сайта (просьба заказчика 24.11.2026): 5 групп вместо 11 отраслей старого сайта.
+// Состав групп можно менять: добавить группу или перенести id отрасли из одной в другую.
+// Отрасль проекта (industryId) хранится как раньше - группы только объединяют их при показе.
+export type IndustryGroup = { slug: string; label: string; icon: string; industryIds: number[] };
+
+export const industryGroups: IndustryGroup[] = [
+  { slug: "gossektor", label: "Госсектор", icon: "government", industryIds: [95] },
+  { slug: "obrazovanie", label: "Образование", icon: "education", industryIds: [97] },
+  { slug: "meditsina", label: "Медицина", icon: "medicine", industryIds: [100] },
+  // нефть и газ, логистика и транспорт, машиностроение, энергетика, металлургия, ЛПК, химия
+  { slug: "promyshlennost", label: "Промышленность", icon: "engineering", industryIds: [96, 98, 99, 102, 103, 104, 105] },
+  { slug: "kommercheskiy-sektor", label: "Коммерческий сектор", icon: "commercial", industryIds: [101] },
+];
+
+export function industryGroupOf(industryId: number | null | undefined): IndustryGroup | undefined {
+  if (industryId == null) return undefined;
+  return industryGroups.find((group) => group.industryIds.includes(industryId));
+}
+
+// Принимает slug группы или старый числовой id отрасли из ссылок ivs-corp.ru (?industries=95).
+export function findIndustryGroup(value: string | null | undefined): IndustryGroup | undefined {
+  if (!value || value === "all") return undefined;
+  return industryGroups.find((group) => group.slug === value) ?? industryGroupOf(Number(value));
+}

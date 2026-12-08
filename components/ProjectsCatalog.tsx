@@ -2,16 +2,16 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { ProjectPost } from "@/lib/projects";
-import { competencyFilters, industryFilters } from "@/lib/project-filters";
+import { competencyFilters, findIndustryGroup, industryGroupOf, industryGroups } from "@/lib/project-filters";
 import card from "../app/home.module.css";
 import s from "../app/projects/projects.module.css";
 
 const PAGE_SIZE = 12;
 
+// Фильтр по годам убран по просьбе заказчика 24.11.2026; год остаётся в данных проекта.
 type Filters = {
   industries: string;
   competencies: string;
-  year: string;
   page: string;
 };
 
@@ -20,7 +20,6 @@ function readFilters(): Filters {
   return {
     industries: params.get("industries") ?? "all",
     competencies: params.get("competencies") ?? "all",
-    year: params.get("year") ?? "all",
     page: params.get("PAGEN_1") ?? "1",
   };
 }
@@ -37,23 +36,21 @@ export function ProjectsCatalog({ projects, initialFilters }: { projects: Projec
   const [filters, setFilters] = useState<Filters>(initialFilters);
   const topRef = useRef<HTMLElement>(null);
 
-  const years = useMemo(
-    () => [...new Set(projects.map((project) => project.year).filter((year) => year > 0))].sort((a, b) => b - a),
-    [projects],
-  );
+  // В адресе группа хранится slug-ом; старые ссылки с id отрасли (?industries=95) тоже работают.
+  const group = findIndustryGroup(filters.industries);
+  const industryValue = group?.slug ?? "all";
 
   const filtered = useMemo(() => projects.filter((project) => {
-    if (filters.industries !== "all" && project.industryId !== Number(filters.industries)) return false;
+    if (group && !group.industryIds.includes(project.industryId ?? -1)) return false;
     if (filters.competencies !== "all" && !project.competencyIds.includes(Number(filters.competencies))) return false;
-    if (filters.year !== "all" && project.year !== Number(filters.year)) return false;
     return true;
-  }), [filters, projects]);
+  }), [filters.competencies, group, projects]);
 
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const requestedPage = Number.parseInt(filters.page, 10);
   const page = Math.min(pageCount, Math.max(1, Number.isFinite(requestedPage) ? requestedPage : 1));
   const shown = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-  const hasFilters = filters.industries !== "all" || filters.competencies !== "all" || filters.year !== "all";
+  const hasFilters = industryValue !== "all" || filters.competencies !== "all";
 
   useEffect(() => {
     const onPopState = () => setFilters(readFilters());
@@ -65,19 +62,19 @@ export function ProjectsCatalog({ projects, initialFilters }: { projects: Projec
     const next = { ...filters, ...patch };
     setFilters(next);
     const params = new URLSearchParams();
-    if (next.industries !== "all") params.set("industries", next.industries);
+    const nextGroup = findIndustryGroup(next.industries);
+    if (nextGroup) params.set("industries", nextGroup.slug);
     if (next.competencies !== "all") params.set("competencies", next.competencies);
-    if (next.year !== "all") params.set("year", next.year);
     if (next.page !== "1") params.set("PAGEN_1", next.page);
     const query = params.toString();
     window.history.pushState(null, "", `/projects/${query ? `?${query}` : ""}`);
   };
 
-  const changeFilter = (key: "industries" | "competencies" | "year", value: string) => {
+  const changeFilter = (key: "industries" | "competencies", value: string) => {
     update({ [key]: value, page: "1" });
   };
 
-  const reset = () => update({ industries: "all", competencies: "all", year: "all", page: "1" });
+  const reset = () => update({ industries: "all", competencies: "all", page: "1" });
 
   const goToPage = (nextPage: number) => {
     update({ page: String(nextPage) });
@@ -86,14 +83,14 @@ export function ProjectsCatalog({ projects, initialFilters }: { projects: Projec
   };
 
   return (
-    <section className={s.catalog} aria-label="Каталог проектов" ref={topRef}>
+    <section className={s.catalog} aria-label="Опыт: реализованные проекты" ref={topRef}>
       <div className={s.filters}>
         <FilterSelect
           label="Отрасль"
-          value={filters.industries}
+          value={industryValue}
           onChange={(value) => changeFilter("industries", value)}
           allLabel="Все отрасли"
-          options={industryFilters.map((item) => ({ value: String(item.id), label: item.label }))}
+          options={industryGroups.map((item) => ({ value: item.slug, label: item.label }))}
         />
         <FilterSelect
           label="Компетенция"
@@ -101,13 +98,6 @@ export function ProjectsCatalog({ projects, initialFilters }: { projects: Projec
           onChange={(value) => changeFilter("competencies", value)}
           allLabel="Все компетенции"
           options={competencyFilters.map((item) => ({ value: String(item.id), label: item.label }))}
-        />
-        <FilterSelect
-          label="Год"
-          value={filters.year}
-          onChange={(value) => changeFilter("year", value)}
-          allLabel="Все годы"
-          options={years.map((year) => ({ value: String(year), label: String(year) }))}
         />
       </div>
 
@@ -130,8 +120,7 @@ export function ProjectsCatalog({ projects, initialFilters }: { projects: Projec
                   {project.image ? <img src={project.image} alt="" loading="lazy" /> : null}
                 </span>
                 <span className={card.projMeta}>
-                  {project.industry ? <span className={card.projIndustry}>{project.industry}</span> : <span />}
-                  {project.year > 0 ? <span className={card.projYear}>{project.year}</span> : null}
+                  {industryGroupOf(project.industryId) ? <span className={card.projIndustry}>{industryGroupOf(project.industryId)!.label}</span> : <span />}
                 </span>
                 <span className={card.projCardTitle}>{project.title}</span>
                 <span className={card.projArrow} aria-hidden="true">

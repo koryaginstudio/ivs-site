@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { NewsPost } from "@/lib/news";
 import { formatNewsDate, kindLabel, newsItemHref } from "@/lib/news-format";
@@ -14,25 +14,16 @@ function plural(n: number) {
   return "публикаций";
 }
 
+// Архив без шкалы лет (просьба заказчика 24.11.2026): в списке только публикации за последний год,
+// отбор делает страница через onlyRecentNews.
 export function NewsArchive({ items }: { items: NewsPost[] }) {
-  const years = useMemo(
-    () => Array.from(new Set(items.map((item) => item.publishedAt.slice(0, 4)))),
-    [items],
-  );
-  const [year, setYear] = useState("all");
   const [previewSlug, setPreviewSlug] = useState(items[0]?.slug ?? "");
   const [displayedSlug, setDisplayedSlug] = useState(items[0]?.slug ?? "");
   const [previewVisible, setPreviewVisible] = useState(true);
 
-  const filtered = year === "all" ? items : items.filter((item) => item.publishedAt.startsWith(year));
+  const filtered = items;
   const selectedPreview = filtered.find((item) => item.slug === previewSlug) ?? filtered[0];
   const preview = filtered.find((item) => item.slug === displayedSlug) ?? filtered[0];
-
-  const selectYear = (nextYear: string) => {
-    const nextItems = nextYear === "all" ? items : items.filter((item) => item.publishedAt.startsWith(nextYear));
-    setYear(nextYear);
-    setPreviewSlug(nextItems[0]?.slug ?? "");
-  };
 
   useEffect(() => {
     const nextSlug = selectedPreview?.slug ?? "";
@@ -55,43 +46,24 @@ export function NewsArchive({ items }: { items: NewsPost[] }) {
   return (
     <section className={s.archive} aria-labelledby="news-archive-title">
       <div className={s.archiveHead}>
-        <h2 id="news-archive-title" className={s.archiveTitle}>Архив публикаций</h2>
+        <h2 id="news-archive-title" className={s.archiveTitle}>Публикации за год</h2>
         <p className={s.resultCount} aria-live="polite">
           {filtered.length} {plural(filtered.length)}
         </p>
       </div>
 
-      <div className={s.filters} role="group" aria-label="Фильтр новостей по годам">
-        <button type="button" aria-pressed={year === "all"} onClick={() => selectYear("all")}>
-          Все года
-        </button>
-        {years.map((itemYear) => (
-          <button
-            type="button"
-            key={itemYear}
-            aria-pressed={year === itemYear}
-            onClick={() => selectYear(itemYear)}
-          >
-            {itemYear}
-          </button>
-        ))}
-      </div>
-
       {filtered.length === 0 ? (
-        <p className={s.empty}>За выбранный год публикаций нет.</p>
+        <p className={s.empty}>Других публикаций за последний год нет.</p>
       ) : (
         <div className={s.archiveGrid}>
           <ol className={s.newsList}>
-            {filtered.map((item, index) => {
-              const itemYear = item.publishedAt.slice(0, 4);
-              const showYear = index === 0 || filtered[index - 1].publishedAt.slice(0, 4) !== itemYear;
+            {filtered.map((item) => {
               const active = selectedPreview?.slug === item.slug;
               return (
                 <li
                   key={item.slug}
                   className={s.newsRow}
                   data-active={active || undefined}
-                  data-year-start={showYear && index > 0 ? true : undefined}
                 >
                   <Link
                     href={newsItemHref(item.slug)}
@@ -101,7 +73,6 @@ export function NewsArchive({ items }: { items: NewsPost[] }) {
                     }}
                     onFocus={() => setPreviewSlug(item.slug)}
                   >
-                    <span className={s.rowYear} aria-hidden={!showYear}>{showYear ? itemYear : ""}</span>
                     <span className={s.rowContent}>
                       <span className={s.rowTitle}>{item.title}</span>
                       <span className={s.rowMetaMobile}>

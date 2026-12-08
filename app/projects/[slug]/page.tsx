@@ -6,6 +6,7 @@ import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { Projects } from "@/components/Projects";
 import { getProjects } from "@/lib/projects";
+import { industryGroupOf } from "@/lib/project-filters";
 import s from "../projects.module.css";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -37,12 +38,13 @@ export default async function ProjectPage({ params }: Props) {
         <article className={s.page}>
           <nav className={s.breadcrumbs} aria-label="Хлебные крошки">
             <Link href="/">Главная</Link><span aria-hidden="true">/</span>
-            <Link href="/projects/">Проекты</Link><span aria-hidden="true">/</span>
+            <Link href="/projects/">Опыт</Link><span aria-hidden="true">/</span>
             <span aria-current="page">{project.title}</span>
           </nav>
           <header className={s.head}>
             <h1>{project.title}</h1>
-            {(project.industry || project.year > 0) && <p>{[project.industry, project.year || null].filter(Boolean).join(" · ")}</p>}
+            {/* год в данных сохранён, но не показывается - просьба заказчика 24.11.2026 */}
+            {industryGroupOf(project.industryId) && <p>{industryGroupOf(project.industryId)!.label}</p>}
           </header>
           {project.image && <img className={s.detailImage} src={project.image} alt="" />}
           {project.description && <p className={s.detailText}>{project.description}</p>}

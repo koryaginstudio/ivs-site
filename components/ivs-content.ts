@@ -114,7 +114,7 @@ export const nav: NavItem[] = [
       },
     ],
   },
-  { kind: "link", label: "Каталог проектов", href: "/projects/" },
+  { kind: "link", label: "Опыт", href: "/projects/" }, // «Каталог проектов» → «Опыт», 24.11.2026
   { kind: "link", label: "Новости", href: "/info/news/" },
   { kind: "link", label: "Контакты", href: "/contacts/" },
   {

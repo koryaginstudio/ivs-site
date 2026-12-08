@@ -31,6 +31,12 @@ export function Hero({ accent = false }: { accent?: boolean }) {
 
           {/* 3D-иллюстрация акцентного цвета; за ней — мягкое красное свечение */}
           <div className={`${s.visual} ${s.reveal}`} style={{ "--i": 1 } as React.CSSProperties}>
+            {/* Логотип «ИВС. Создаём будущее» над 3D - просьба руководства ИВС 24.11.2026.
+                Знак не перерисован, слоган набран текстом, как в шапке старого сайта. */}
+            <div className={s.heroBrand}>
+              <img className={s.heroBrandMark} src="/ivs-mark-v2.svg" width={64} height={64} alt="ИВС" />
+              <span className={s.heroBrandSlogan}>Создаём будущее</span>
+            </div>
             <div className={s.glassScene}>
               <span className={s.blobA} aria-hidden="true" />
               <span className={s.blobB} aria-hidden="true" />

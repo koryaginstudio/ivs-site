@@ -5,13 +5,13 @@ import { SectionHead } from "./SectionHead";
 import { ProjectsBrowser } from "./ProjectsBrowser";
 import s from "../app/home.module.css";
 
-// Проекты: карточки с фото 1:1 + доработанная календарная механика (лента лет).
+// Опыт: карточки с фото 1:1 и переключатель групп отраслей (шкала лет убрана 24.11.2026).
 // Данные - из слоя lib/projects (Supabase, пока - локальный снапшот каталога ivs-corp.ru).
-export async function Projects({ title = "Проекты" }: { title?: string }) {
+export async function Projects({ title = "Опыт" }: { title?: string }) {
   const projects = await getProjects();
 
   return (
-    <Reveal as="section" className={s.section} ariaLabel="Проекты">
+    <Reveal as="section" className={s.section} ariaLabel="Опыт">
       <SectionHead title={title} linkHref={projectsCatalogHref} linkLabel="Все проекты" />
       <ProjectsBrowser projects={projects} />
     </Reveal>

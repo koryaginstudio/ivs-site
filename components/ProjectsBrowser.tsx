@@ -2,56 +2,51 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ProjectPost } from "@/lib/projects";
+import { industryGroupOf, industryGroups } from "@/lib/project-filters";
 import s from "../app/home.module.css";
 
 const PAGE_SIZE = 8;
 const FADE_OUT_MS = 180;
 const SETTLE_MS = 420;
 
-// Из витрины «Все годы» убраны две карточки: у первой неудачное фото (знак видеонаблюдения),
-// у второй нет изображения вовсе. В фильтрах по годам оба проекта по-прежнему показываются.
+// Из витрины «Все отрасли» убраны две карточки: у первой неудачное фото (знак видеонаблюдения),
+// у второй нет изображения вовсе. В группах отраслей оба проекта по-прежнему показываются.
 const SHOWCASE_HIDE = new Set([
   "tekhnicheskoe-perevooruzhenie-sistema-tekhnologicheskogo-videonablyudeniya-na-fabrike-i-proizvodstve",
   "sozdanie-edinogo-pochtovogo-domena-dlya-gosudarstvennykh-i-munitsipalnykh-uchrezhdeniy",
 ]);
 
-// Карточки проектов + календарная механика: лента лет со счётчиками под сеткой.
+// Карточки проектов + переключатель групп отраслей со счётчиками под сеткой
+// (шкала лет убрана по просьбе заказчика 24.11.2026, год остаётся в данных).
 // Фильтрация мгновенная, на клиенте - данные уже загружены сервером из слоя БД.
-// Смена года идёт в три фазы: старые карточки гаснут, высота сцены плавно
+// Смена группы идёт в три фазы: старые карточки гаснут, высота сцены плавно
 // перетекает к новой, новые карточки каскадно поднимаются - без скачков вёрстки.
 export function ProjectsBrowser({ projects }: { projects: ProjectPost[] }) {
-  const [year, setYear] = useState<number | null>(null);
+  const [group, setGroup] = useState<string | null>(null);
   const showcase = useMemo(() => projects.filter((p) => !SHOWCASE_HIDE.has(p.slug)), [projects]);
   const [shown, setShown] = useState(() => projects.filter((p) => !SHOWCASE_HIDE.has(p.slug)).slice(0, PAGE_SIZE));
   const [phase, setPhase] = useState<"idle" | "out" | "in">("idle");
   const stageRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLUListElement>(null);
-  const timelineRef = useRef<HTMLDivElement>(null);
+  const tabsRef = useRef<HTMLDivElement>(null);
   const pinCancel = useRef<(() => void) | null>(null);
   const timers = useRef<number[]>([]);
 
-  // годы по убыванию со счётчиками проектов
-  const years = useMemo(() => {
-    const map = new Map<number, number>();
-    for (const p of projects) {
-      if (p.year > 0) map.set(p.year, (map.get(p.year) ?? 0) + 1);
-    }
-    return [...map.entries()].sort((a, b) => b[0] - a[0]);
-  }, [projects]);
-
-  // Узлы таймлайна: «Все годы» + годы по убыванию. Активный узел ведёт красную заливку линии.
+  // «Все отрасли» + группы со счётчиками; пустые группы не показываем
   const nodes = useMemo(
     () => [
-      { key: "all" as const, label: "Все годы", value: null as number | null, count: projects.length },
-      ...years.map(([y, count]) => ({ key: String(y), label: String(y), value: y as number | null, count })),
+      { key: "all", label: "Все отрасли", value: null as string | null, count: projects.length },
+      ...industryGroups
+        .map((item) => ({
+          key: item.slug,
+          label: item.label,
+          value: item.slug as string | null,
+          count: projects.filter((p) => item.industryIds.includes(p.industryId ?? -1)).length,
+        }))
+        .filter((node) => node.count > 0),
     ],
-    [years, projects.length],
+    [projects],
   );
-  const activeIndex = nodes.findIndex((n) => n.value === year);
-  const n = nodes.length;
-  // узлы равной ширины - центры точек распределены равномерно, линия ложится точно
-  const trackInset = `${50 / n}%`;
-  const fillWidth = n > 1 && activeIndex > 0 ? `${(activeIndex / (n - 1)) * 100}%` : "0%";
 
   const clearTimers = () => {
     timers.current.forEach((id) => window.clearTimeout(id));
@@ -67,12 +62,13 @@ export function ProjectsBrowser({ projects }: { projects: ProjectPost[] }) {
     if (stage && grid) stage.style.height = `${grid.offsetHeight}px`;
   }, [phase, shown]);
 
-  const selectYear = (next: number | null) => {
-    const target = next === null || year === next ? null : next;
-    setYear(target);
+  const selectGroup = (next: string | null) => {
+    const target = next === null || group === next ? null : next;
+    setGroup(target);
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const list = (target === null ? showcase : projects.filter((p) => p.year === target)).slice(0, PAGE_SIZE);
+    const ids = industryGroups.find((item) => item.slug === target)?.industryIds ?? [];
+    const list = (target === null ? showcase : projects.filter((p) => ids.includes(p.industryId ?? -1))).slice(0, PAGE_SIZE);
     clearTimers();
 
     if (reducedMotion) {
@@ -81,13 +77,13 @@ export function ProjectsBrowser({ projects }: { projects: ProjectPost[] }) {
       return;
     }
 
-    // пока высота сцены перетекает, держим таймлайн на том же месте экрана -
-    // иначе страница «проваливается» под строку лет при сжатии сетки
+    // пока высота сцены перетекает, держим переключатель групп на том же месте экрана -
+    // иначе страница «проваливается» под него при сжатии сетки
     pinCancel.current?.();
-    const timeline = timelineRef.current;
+    const tabs = tabsRef.current;
     let stopPin = () => {};
-    if (timeline) {
-      const initialTop = timeline.getBoundingClientRect().top;
+    if (tabs) {
+      const initialTop = tabs.getBoundingClientRect().top;
       const startedAt = performance.now();
       let raf = 0;
       let cancelled = false;
@@ -96,7 +92,7 @@ export function ProjectsBrowser({ projects }: { projects: ProjectPost[] }) {
       };
       const pin = () => {
         if (!cancelled) {
-          const delta = timeline.getBoundingClientRect().top - initialTop;
+          const delta = tabs.getBoundingClientRect().top - initialTop;
           if (Math.abs(delta) > 0.5) window.scrollBy({ top: delta, behavior: "instant" });
         }
         if (!cancelled && performance.now() - startedAt < 1200) raf = requestAnimationFrame(pin);
@@ -145,8 +141,7 @@ export function ProjectsBrowser({ projects }: { projects: ProjectPost[] }) {
                   {p.image ? <img src={p.image} alt="" loading="lazy" /> : null}
                 </span>
                 <span className={s.projMeta}>
-                  {p.industry ? <span className={s.projIndustry}>{p.industry}</span> : null}
-                  {p.year > 0 ? <span className={s.projYear}>{p.year}</span> : null}
+                  {industryGroupOf(p.industryId) ? <span className={s.projIndustry}>{industryGroupOf(p.industryId)!.label}</span> : null}
                 </span>
                 <span className={s.projCardTitle}>{p.title}</span>
                 {p.description ? <span className={s.projDesc}>{p.description}</span> : null}
@@ -161,39 +156,24 @@ export function ProjectsBrowser({ projects }: { projects: ProjectPost[] }) {
         </ul>
       </div>
 
-      {/* Календарная механика: таймлайн с точками-узлами и красной заливкой до активного года.
-          На mobile лента прокручивается горизонтально, ширина узлов сохраняется. */}
-      <div className={s.timelineScroll} ref={timelineRef}>
-        <div className={s.timeline} role="group" aria-label="Проекты по годам" style={{ "--n": n } as React.CSSProperties}>
-          <span className={s.timelineTrack} aria-hidden="true" style={{ left: trackInset, right: trackInset }}>
-            <span className={s.timelineFill} style={{ width: fillWidth }} />
-          </span>
+      {/* Группы отраслей: те же 5 групп, что в блоке «Отрасли» */}
+      <div className={s.projTabsScroll} ref={tabsRef}>
+        <div className={s.projTabs} role="group" aria-label="Проекты по отраслям">
           {nodes.map((node) => (
             <button
               key={node.key}
               type="button"
-              className={s.timelineNode}
-              data-active={year === node.value || undefined}
-              onClick={() => selectYear(node.value)}
-              aria-pressed={year === node.value}
+              className={s.projTab}
+              data-active={group === node.value || undefined}
+              onClick={() => selectGroup(node.value)}
+              aria-pressed={group === node.value}
             >
-              <span className={s.timelineYear}>{node.label}</span>
-              <span className={s.timelineDot} aria-hidden="true" />
-              <span className={s.timelineCount}>
-                {node.count} {pluralProjects(node.count)}
-              </span>
+              <span className={s.projTabLabel}>{node.label}</span>
+              <span className={s.projTabCount}>{node.count}</span>
             </button>
           ))}
         </div>
       </div>
     </>
   );
-}
-
-function pluralProjects(count: number): string {
-  const mod10 = count % 10;
-  const mod100 = count % 100;
-  if (mod10 === 1 && mod100 !== 11) return "проект";
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return "проекта";
-  return "проектов";
 }

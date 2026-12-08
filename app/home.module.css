@@ -1752,87 +1752,93 @@
     transform var(--dur-hover) var(--ease-hover);
 }
 
-/* календарная механика: таймлайн с точками-узлами и заливкой до активного года */
-.timelineScroll {
+/* группы отраслей под сеткой проектов (вместо шкалы лет, 24.11.2026) */
+.projTabsScroll {
   margin-top: var(--space-32);
   padding-top: var(--space-24);
   border-top: 1px solid var(--hairline);
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
-.timeline {
-  position: relative;
+.projTabsScroll::-webkit-scrollbar {
+  display: none;
+}
+
+.projTabs {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-8);
 }
 
-.timelineTrack {
-  position: absolute;
-  top: 33px; /* центр точки: год 20px + зазор 8px + половина точки */
-  height: 2px;
+.projTab {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 8px 0 18px;
+  border: 1px solid var(--hairline);
   border-radius: var(--radius-full);
-  background: var(--line);
-  overflow: hidden;
-}
-
-.timelineFill {
-  display: block;
-  height: 100%;
-  background: var(--red_main);
-  transition: width 300ms var(--ease-out);
-}
-
-.timelineNode {
-  flex: 1 1 0;
-  position: relative;
-  z-index: 1;
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-  padding: 0 4px;
-  border: 0;
-  background: none;
-  font-family: var(--font-sans);
-  cursor: pointer;
-}
-
-.timelineYear {
-  font: 600 15px/20px var(--font-sans);
-  font-variant-numeric: tabular-nums;
-  color: var(--Dark_text_elements);
-  transition: color var(--duration-fast) var(--ease-soft);
-}
-
-.timelineDot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
   background: var(--surface-100);
-  border: 2px solid var(--line-strong);
-  transition:
-    background-color var(--duration-base) var(--ease-out),
-    border-color var(--duration-base) var(--ease-out),
-    box-shadow var(--duration-base) var(--ease-out),
-    transform var(--duration-base) var(--ease-out);
-}
-
-.timelineCount {
-  font: 400 12px/16px var(--font-sans);
-  color: var(--text-muted);
+  color: var(--Dark_text_elements);
+  font: 500 15px/1 var(--font-sans);
   white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-soft),
+    border-color var(--duration-fast) var(--ease-soft),
+    color var(--duration-fast) var(--ease-soft),
+    transform var(--dur-hover) var(--ease-hover);
 }
 
-.timelineNode[data-active] .timelineYear {
-  color: var(--red_main);
+.projTabCount {
+  display: inline-grid;
+  place-items: center;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: var(--radius-full);
+  background: var(--surface-200);
+  color: var(--text-muted);
+  font: 600 13px/1 var(--font-sans);
+  font-variant-numeric: tabular-nums;
 }
 
-.timelineNode[data-active] .timelineDot {
-  background: var(--red_main);
+.projTab[data-active] {
   border-color: var(--red_main);
-  transform: scale(1.35);
-  box-shadow: 0 0 0 5px rgba(216, 52, 55, 0.12);
+  background: var(--red_main);
+  color: var(--white_text_elements);
 }
 
-.timelineNode:active .timelineDot {
-  transform: scale(0.95);
+.projTab[data-active] .projTabCount {
+  background: rgba(255, 255, 255, 0.22);
+  color: var(--white_text_elements);
+}
+
+.projTab:focus-visible {
+  outline: 2px solid var(--red_main);
+  outline-offset: 2px;
+}
+
+.projTab:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .projTab:not([data-active]):hover {
+    border-color: rgba(216, 52, 55, 0.35);
+    color: var(--red_main);
+    transform: translateY(-2px);
+  }
+}
+
+@media (max-width: 640px) {
+  .projTabs {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    width: max-content;
+  }
 }
 
 /* --- Партнёры: 5×3 на экран, нативный свайп и равные контейнеры логотипов --- */
@@ -2327,18 +2333,6 @@
   .projCard:hover .projMedia img {
     transform: scale(1.05);
   }
-  .timelineNode:hover .timelineYear {
-    color: var(--red_main);
-  }
-  .timelineNode:hover .timelineDot {
-    border-color: var(--red_main);
-    transform: scale(1.2);
-  }
-  .timelineNode[data-active]:hover .timelineDot {
-    background: var(--red_pressed);
-    border-color: var(--red_pressed);
-    transform: scale(1.35);
-  }
   .partnerItem:hover .partnerLogo {
     transform: scale(1.08);
   }
@@ -2418,17 +2412,6 @@
   }
   .projGrid {
     grid-template-columns: 1fr;
-  }
-  .timelineScroll {
-    overflow-x: auto;
-    padding-bottom: 4px;
-    -webkit-overflow-scrolling: touch;
-  }
-  .timelineScroll::-webkit-scrollbar {
-    display: none;
-  }
-  .timeline {
-    min-width: calc(var(--n, 8) * 88px);
   }
   .partnerGrid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2846,5 +2829,155 @@
   .projGrid { grid-template-columns: minmax(0,1fr); }
 }
 
-@media(min-width:1200px) { .glassScene { transform: translateX(-48px); } }
+@media(min-width:1200px) { .glassScene { transform: translateX(-48px); } .heroBrand { margin-left: -48px; } }
 .heroModel[data-mode="webgl"] { touch-action: pan-y; }
+
+/* --- Логотип «ИВС. Создаём будущее» над 3D-иллюстрацией --- */
+.heroBrand {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 22px 10px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 18px 40px -18px rgba(120, 20, 24, 0.35);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  white-space: nowrap;
+  transform: translateX(-50%);
+  animation: heroBrandIn 0.9s var(--ease-hover, cubic-bezier(0.22, 1, 0.36, 1)) 0.35s both;
+}
+
+.heroBrandMark {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  filter: drop-shadow(0 6px 14px rgba(216, 52, 55, 0.35));
+  animation: heroBrandGlow 3.6s ease-in-out 1.2s infinite;
+}
+
+/* слоган с бегущим бликом фирменного красного */
+.heroBrandSlogan {
+  font: 700 clamp(18px, 1.6vw, 24px) / 1 var(--font-sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--Dark_text_elements);
+  background: linear-gradient(100deg, var(--Dark_text_elements) 0 38%, var(--red_main) 48%, #ff8a8c 52%, var(--Dark_text_elements) 62% 100%);
+  background-size: 260% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: heroBrandShine 4.8s ease-in-out 1.2s infinite;
+}
+
+@keyframes heroBrandIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -16px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+@keyframes heroBrandGlow {
+  0%, 100% {
+    transform: scale(1);
+    filter: drop-shadow(0 6px 14px rgba(216, 52, 55, 0.3));
+  }
+  50% {
+    transform: scale(1.06);
+    filter: drop-shadow(0 8px 22px rgba(216, 52, 55, 0.6));
+  }
+}
+
+@keyframes heroBrandShine {
+  0% { background-position: 100% 0; }
+  55%, 100% { background-position: 0% 0; }
+}
+
+@media (max-width: 640px) {
+  .visual {
+    flex-direction: column;
+    gap: var(--space-16);
+  }
+  .heroBrand {
+    position: relative;
+    top: 0;
+    left: 0;
+    gap: 10px;
+    padding: 8px 16px 8px 8px;
+    transform: none;
+    animation-name: heroBrandInStatic;
+  }
+  .heroBrandMark {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@keyframes heroBrandInStatic {
+  from { opacity: 0; transform: translateY(-12px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heroBrand,
+  .heroBrandMark,
+  .heroBrandSlogan {
+    animation: none;
+  }
+  .heroBrandSlogan {
+    background: none;
+    -webkit-text-fill-color: currentColor;
+  }
+}
+
+/* --- Отрасли: 5 групп (24.11.2026). На широком экране все в одну строку,
+   при двух колонках последняя нечётная карточка занимает строку целиком --- */
+@media (min-width: 1201px) {
+  .cardGridGroups {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+@media (min-width: 641px) and (max-width: 1200px) {
+  .cardGridGroups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cardGridGroups > li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 1201px) {
+  /* в пять колонок карточка вертикальная: иконка сверху, название целиком под ней */
+  .cardGridGroups .card {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-16);
+    padding: var(--space-16);
+  }
+  .cardGridGroups .cardMedia {
+    width: 104px;
+  }
+  .cardGridGroups .cardTitle {
+    overflow-wrap: normal;
+    hyphens: manual;
+  }
+}
+
+/* Новости за последний год: если материалов меньше четырёх, карточки делят ряд без пустого места */
+@media (min-width: 1201px) {
+  .newsGrid[data-count="3"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .newsGrid[data-count="2"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

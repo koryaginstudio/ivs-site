@@ -223,7 +223,7 @@
 
 .newsRowLink {
   display: grid;
-  grid-template-columns: 58px minmax(0, 1fr) 104px 20px;
+  grid-template-columns: minmax(0, 1fr) 104px 20px;
   gap: 20px;
   align-items: start;
   padding: 25px 0;
@@ -562,7 +562,7 @@
     gap: 40px;
   }
   .newsRowLink {
-    grid-template-columns: 48px minmax(0, 1fr) 20px;
+    grid-template-columns: minmax(0, 1fr) 20px;
     gap: 16px;
   }
   .rowMeta {

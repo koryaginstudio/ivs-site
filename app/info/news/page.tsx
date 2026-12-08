@@ -3,18 +3,18 @@ import Link from "next/link";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { NewsArchive } from "@/components/NewsArchive";
-import { formatNewsDate, getLatestNews, newsItemHref } from "@/lib/news";
+import { formatNewsDate, getLatestNews, newsItemHref, onlyRecentNews } from "@/lib/news";
 import s from "./news.module.css";
 
 export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Новости — ИВС-СЕТИ",
-  description: "Новости, проекты и события компании ИВС-СЕТИ. Архив публикаций с 2021 года.",
+  description: "Новости, проекты и события ЗАО «ИВС-Сети» за последний год.",
 };
 
 export default async function NewsPage() {
-  const items = await getLatestNews(100);
+  const items = onlyRecentNews(await getLatestNews(100));
   const [featured, ...archive] = items;
 
   return (

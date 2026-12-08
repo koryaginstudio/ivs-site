@@ -59,7 +59,7 @@ export function Footer() {
           <nav className={s.footerCol} aria-label="Разделы">
             <span className={s.footerColTitle}>Разделы</span>
             <a href="/projects/" className={s.footerLink}>
-              Каталог проектов
+              Опыт
             </a>
             <a href="/info/news/" className={s.footerLink}>
               Новости

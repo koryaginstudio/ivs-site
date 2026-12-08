@@ -66,6 +66,18 @@ async function supabaseClient() {
   );
 }
 
+// В списках показываем только публикации не старше года (просьба заказчика 24.11.2026).
+// Старые материалы остаются в данных и открываются по прямой ссылке.
+export const NEWS_WINDOW_MONTHS = 12;
+
+export function isRecentNews(post: NewsPost, now = new Date()): boolean {
+  const border = new Date(now);
+  border.setMonth(border.getMonth() - NEWS_WINDOW_MONTHS);
+  return new Date(post.publishedAt) >= border;
+}
+
+export const onlyRecentNews = (items: NewsPost[], now = new Date()) => items.filter((item) => isRecentNews(item, now));
+
 const sortByDate = (items: NewsPost[]) =>
   [...items].sort((a, b) => (a.publishedAt < b.publishedAt ? 1 : -1));
 
