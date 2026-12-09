@@ -8,3 +8,7 @@ next-env.d.ts
 .env*.local
 *.log
 .DS_Store
+
+# Локальные данные админки (контент, загруженные файлы)
+.data/
+public/uploads/

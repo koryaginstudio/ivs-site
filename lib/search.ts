@@ -1,8 +1,9 @@
-import { nav, directions } from "@/components/ivs-content";
+import { directions } from "@/components/ivs-content";
+import { getEvents, getNav } from "@/lib/site-data";
 import type { ProjectPost } from "./projects";
 import type { NewsPost } from "./news";
 import { newsItemHref } from "./news-format";
-import { eventHref, events } from "@/components/events-data";
+import { eventHref } from "@/components/events-data";
 
 // ================= Поиск по сайту =================
 // Индекс собирается из того же контента, что виден на сайте: меню и страницы,
@@ -19,7 +20,7 @@ export type SearchEntry = {
 /** Страницы, услуги и направления - статичный контент из ivs-content. */
 export function staticEntries(): SearchEntry[] {
   const entries: SearchEntry[] = [];
-  for (const item of nav) {
+  for (const item of getNav()) {
     if (item.kind === "link") {
       entries.push({ title: item.label, category: "Страницы", href: item.href });
       continue;
@@ -46,7 +47,7 @@ export function staticEntries(): SearchEntry[] {
       text: d.items.join(" "),
     });
   }
-  for (const e of events) {
+  for (const e of getEvents()) {
     entries.push({ title: e.title, category: "Мероприятия", href: eventHref(e), text: [e.format, e.partners, e.subtitle].filter(Boolean).join(" ") });
   }
   return entries;

@@ -1,4 +1,5 @@
-import { nav, phone, contacts, requisites } from "@/components/ivs-content";
+import { phone, contacts, requisites } from "@/components/ivs-content";
+import { getNav } from "@/lib/site-data";
 import s from "../app/home.module.css";
 import { BackToTop } from "./BackToTop";
 
@@ -17,6 +18,7 @@ const legalDocs = [
 ];
 
 export function Footer() {
+  const nav = getNav();
   const company = nav.find((n) => n.kind === "menu" && n.href === "/company/");
   const services = nav.find((n) => n.kind === "mega");
   const companyItems = company?.kind === "menu" ? company.items : [];

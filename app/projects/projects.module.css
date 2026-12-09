@@ -404,3 +404,30 @@
     transition: none;
   }
 }
+
+/* ---------- Карточка кейса (правка 09.12.2026) ---------- */
+.caseHead { display: flex; flex-direction: column; gap: 14px; margin: 8px 0 32px; }
+.caseEyebrow { align-self: flex-start; padding: 6px 12px; border-radius: 999px; background: #fdf0f0; color: var(--red_main); font: 600 13px/1.2 var(--font-sans); }
+.caseHead h1 { max-width: 1100px; margin: 0; font: 600 clamp(28px, 3.2vw, 48px)/1.12 var(--font-sans); letter-spacing: -0.03em; text-wrap: balance; }
+.case { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: start; }
+.caseMedia { position: sticky; top: 96px; margin: 0; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 24px; background: var(--surface-200); }
+.caseMedia img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.caseMediaEmpty { display: block; width: 100%; height: 100%; }
+.caseBody h2 { margin: 0 0 16px; font: 600 clamp(20px, 1.6vw, 24px)/1.25 var(--font-sans); }
+.caseBody > p { margin: 0 0 14px; font: 400 17px/1.7 var(--font-sans); color: var(--Dark_text_elements); text-wrap: pretty; }
+.caseFacts { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0; margin: 28px 0; border: 1px solid var(--hairline); border-radius: 18px; overflow: hidden; }
+.caseFacts > div { padding: 16px 20px; border-left: 1px solid var(--hairline); }
+.caseFacts > div:first-child { border-left: 0; }
+.caseFacts dt { color: var(--text-muted); font: 500 12px/1.4 var(--font-sans); letter-spacing: .06em; text-transform: uppercase; }
+.caseFacts dd { margin: 4px 0 0; font: 600 15px/1.4 var(--font-sans); }
+.caseActions { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; }
+.caseButton { display: inline-flex; align-items: center; height: 52px; padding: 0 24px; border-radius: 14px; background: var(--red_main); color: #fff; font: 600 15px/1 var(--font-sans); text-decoration: none; transition: background .2s; }
+.caseButton:hover { background: var(--red_pressed); }
+.caseBack { color: var(--text-muted); font: 500 15px/1 var(--font-sans); text-decoration: none; }
+.caseBack:hover { color: var(--red_main); }
+@media (max-width: 900px) {
+  .case { grid-template-columns: 1fr; }
+  .caseMedia { position: static; }
+  .caseFacts > div { border-left: 0; border-top: 1px solid var(--hairline); }
+  .caseFacts > div:first-child { border-top: 0; }
+}

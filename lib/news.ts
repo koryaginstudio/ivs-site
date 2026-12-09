@@ -1,5 +1,6 @@
 import { newsSeed } from "./news-seed";
 import { newsContent } from "./news-content";
+import { readStore } from "./admin/store";
 
 // ================= Слой данных новостей =================
 // Основной источник: Supabase (Postgres), если заданы NEXT_PUBLIC_SUPABASE_URL
@@ -81,12 +82,14 @@ export const onlyRecentNews = (items: NewsPost[], now = new Date()) => items.fil
 const sortByDate = (items: NewsPost[]) =>
   [...items].sort((a, b) => (a.publishedAt < b.publishedAt ? 1 : -1));
 
-const articleFromSeed = (slug: string): NewsArticle | null => {
-  const post = newsSeed.find((item) => item.slug === slug);
-  const content = newsContent[slug];
-  if (!post || !content) return null;
-  return { ...post, contentHtml: content.contentHtml };
-};
+/** Снапшот из кода — исходные данные для раздела «Новости» в админке. */
+export const baseNewsArticles: NewsArticle[] = newsSeed.map((post) => ({ ...post, contentHtml: newsContent[post.slug]?.contentHtml ?? "" }));
+
+// Локально новости берутся из админки (.data/admin/news.json), пока её не трогали — из кода.
+const localArticles = (): NewsArticle[] => readStore("news", baseNewsArticles);
+const localNews = (): NewsPost[] => localArticles().map(({ contentHtml: _content, ...post }) => post);
+
+const articleFromSeed = (slug: string): NewsArticle | null => localArticles().find((item) => item.slug === slug) ?? null;
 
 /** Последние материалы для главной, архива и поиска. */
 export async function getLatestNews(limit = 3): Promise<NewsPost[]> {
@@ -106,7 +109,7 @@ export async function getLatestNews(limit = 3): Promise<NewsPost[]> {
       console.warn("[news] Supabase недоступен, отдаю локальный снапшот:", (e as Error).message);
     }
   }
-  return sortByDate(newsSeed).slice(0, safeLimit);
+  return sortByDate(localNews()).slice(0, safeLimit);
 }
 
 const orderBySlugs = (pool: NewsPost[], slugs: string[]): NewsPost[] =>
@@ -128,7 +131,7 @@ export async function getFeaturedNews(slugs: string[]): Promise<NewsPost[]> {
       console.warn("[news] Supabase недоступен, отдаю локальный снапшот:", (e as Error).message);
     }
   }
-  return orderBySlugs(newsSeed, slugs);
+  return orderBySlugs(localNews(), slugs);
 }
 
 /** Полный материал для локальной страницы /info/news/[slug]/. */

@@ -2,14 +2,11 @@
 
 import { Reveal } from "./Reveal";
 import { useEffect, useRef, useState } from "react";
-import { partnerLogos, partnersHref, type Partner } from "@/components/ivs-content";
+import { partnersHref, type Partner } from "@/components/ivs-content";
 import { SectionHead } from "./SectionHead";
 import s from "../app/home.module.css";
 
 const PAGE_SIZE = 15;
-const pages = Array.from({ length: Math.ceil(partnerLogos.length / PAGE_SIZE) }, (_, index) =>
-  partnerLogos.slice(index * PAGE_SIZE, (index + 1) * PAGE_SIZE),
-);
 
 function Arrow({ direction }: { direction: "left" | "right" }) {
   return (
@@ -39,7 +36,11 @@ function PartnerImage({ partner }: { partner: Partner }) {
 
 // Официальные вендоры ИВС по алфавиту: 15 логотипов на экран, нативный свайп и покадровая навигация.
 // Логотип с href ведёт на страницу партнёра, как на старом сайте.
-export function Partners({ standalone = false }: { standalone?: boolean }) {
+export function Partners({ standalone = false, partners }: { standalone?: boolean; partners: Partner[] }) {
+  const partnerLogos = partners;
+  const pages = Array.from({ length: Math.ceil(partners.length / PAGE_SIZE) }, (_, index) =>
+    partners.slice(index * PAGE_SIZE, (index + 1) * PAGE_SIZE),
+  );
   const trackRef = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   const targetIndex = useRef(0);

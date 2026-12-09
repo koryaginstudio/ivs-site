@@ -4,7 +4,8 @@ import { EventRegistration } from "@/components/EventRegistration";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { legal } from "@/components/ivs-content";
-import { eventHref, eventRegistrationEmails, events, formatEventDate, isUpcoming, type IvsEvent } from "@/components/events-data";
+import { eventHref, formatEventDate, isUpcoming, type IvsEvent } from "@/components/events-data";
+import { getEvents, getRegistrationEmails } from "@/lib/site-data";
 import p from "../../projects/projects.module.css";
 import s from "./events.module.css";
 
@@ -31,7 +32,8 @@ function EventCard({ event, upcoming }: { event: IvsEvent; upcoming?: boolean })
 }
 
 export default function EventsPage() {
-  const sorted = [...events].sort((a, b) => b.date.localeCompare(a.date));
+  const eventRegistrationEmails = getRegistrationEmails();
+  const sorted = [...getEvents()].sort((a, b) => b.date.localeCompare(a.date));
   const upcoming = sorted.filter((event) => isUpcoming(event)).reverse();
   const archive = sorted.filter((event) => !isUpcoming(event));
 

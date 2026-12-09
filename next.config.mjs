@@ -9,6 +9,8 @@ const nextConfig = {
   devIndicators: false,
   // корень проекта — эта папка (рядом лежит старый репозиторий прототипов со своим lockfile)
   turbopack: { root: __dirname },
+  // загрузка обложек, логотипов и роликов из админки
+  experimental: { serverActions: { bodySizeLimit: "50mb" } },
 };
 
 export default nextConfig;

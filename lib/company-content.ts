@@ -1,6 +1,7 @@
 import { cache } from "react";
 import reviewSeed from "./reviews-seed.json";
 import vacancySeed from "./vacancies-seed.json";
+import { readStore } from "./admin/store";
 
 export type Review = { id: string; organization: string; mark: string; author: string; role: string; text: string; logo: string | null; documentUrl: string | null; sortOrder: number };
 // Шаблон вакансии для админки (правка 09.12.2026):
@@ -25,7 +26,10 @@ async function published<T>(table: string, fallback: T[]): Promise<T[]> {
       console.warn(`[${table}] Используется локальный снимок`, error instanceof Error ? error.message : error);
     }
   }
-  return fallback;
+  // локально — правки из админки (.data/admin/<раздел>.json), иначе снапшот из кода
+  return readStore(table, fallback);
 }
+export const baseReviews = reviewSeed as Review[];
+export const baseVacancies = vacancySeed as Vacancy[];
 export const getReviews = cache(() => published<Review>("reviews", reviewSeed));
 export const getVacancies = cache(() => published<Vacancy>("vacancies", vacancySeed as Vacancy[]));

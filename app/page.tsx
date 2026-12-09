@@ -9,6 +9,7 @@ import { News } from "@/components/News";
 import { Reviews } from "@/components/Reviews";
 import { ContactsBlock } from "@/components/ContactsBlock";
 import { Footer } from "@/components/Footer";
+import { getNav, getPartnerLogos } from "@/lib/site-data";
 
 // Новости приходят из БД - перевалидируем страницу раз в 5 минут, чтобы свежие материалы
 // появлялись без пересборки (при работе на локальном снапшоте ничего не меняет).
@@ -16,14 +17,15 @@ export const revalidate = 300;
 
 export default async function HomePage() {
   const reviews = await getReviews();
+  const mega = getNav().find((item) => item.kind === "mega");
   return (
     <>
       <Hero />
       <Cards />
       <About />
-      <Services />
+      {mega?.kind === "mega" && <Services label={mega.label} href={mega.href} groups={mega.groups} />}
       <Projects />
-      <Partners />
+      <Partners partners={getPartnerLogos()} />
       <News />
       <Reviews reviews={reviews} />
       <ContactsBlock />

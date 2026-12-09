@@ -2,15 +2,14 @@
 
 import { Reveal } from "./Reveal";
 import { useEffect, useRef, useState } from "react";
-import { nav, orderHref } from "@/components/ivs-content";
+import { orderHref, type DirectionIcon, type NavGroup } from "@/components/ivs-content";
 import { DIRECTION_ICONS, SERVICE_GROUP_ICONS } from "@/components/direction-icons";
 import { SectionHead } from "./SectionHead";
 import s from "../app/home.module.css";
 import styles from "./Services.module.css";
 
-const services = nav.find((item) => item.kind === "mega");
 
-const previews = [
+const basePreviews = [
   { video: "/services/complex-projects-v3.webm", poster: "/services/complex-projects-v3.jpg", project: "Стройплощадка и инженеры" },
   { video: "/services/software-v3.webm", poster: "/services/software-v3.jpg", project: "Команда разработки" },
   { video: "/services/infrastructure-v3.webm", poster: "/services/infrastructure-v3.jpg", project: "Серверный узел" },
@@ -30,7 +29,12 @@ function subserviceLabel(count: number) {
   return `${count} подуслуг`;
 }
 
-export function Services() {
+type Group = NavGroup & { icon?: DirectionIcon; video?: string; poster?: string };
+
+// Направления приходят пропсом со страницы — с правками из админки (иконка, видео, состав).
+export function Services({ label = "Компетенции", href = "/services/", groups }: { label?: string; href?: string; groups: Group[] }) {
+  const services = { kind: "mega" as const, label, href, groups };
+  const previews = groups.map((group, index) => ({ ...basePreviews[index % basePreviews.length], ...(group.video ? { video: group.video, project: group.label } : {}), ...(group.poster ? { poster: group.poster } : {}) }));
   const [active, setActive] = useState(0);
   const [displayActive, setDisplayActive] = useState(0);
   const [layers, setLayers] = useState([0, 0]);
@@ -217,7 +221,7 @@ export function Services() {
                 >
                   <span className={styles.icon} aria-hidden="true">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-                      {DIRECTION_ICONS[SERVICE_GROUP_ICONS[index] ?? "box"]}
+                      {DIRECTION_ICONS[group.icon ?? SERVICE_GROUP_ICONS[index] ?? "box"]}
                     </svg>
                   </span>
                   <span className={styles.label}>{group.label}</span>

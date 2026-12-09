@@ -1,5 +1,6 @@
 import { projectsSeed } from "./projects-seed";
 import { industryFilters } from "./project-filters";
+import { readStore } from "./admin/store";
 
 // ================= Слой данных проектов =================
 // Как и новости: Supabase, если заданы ключи в .env.local, иначе локальный снапшот
@@ -71,5 +72,5 @@ export async function getProjects(): Promise<ProjectPost[]> {
     }
   }
   // Сохраняем порядок оригинального каталога.
-  return [...projectsSeed];
+  return [...readStore("projects", projectsSeed)];
 }

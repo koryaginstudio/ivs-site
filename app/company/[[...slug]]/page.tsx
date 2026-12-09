@@ -11,7 +11,8 @@ import { ContactsBlock } from "@/components/ContactsBlock";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { ReviewsWall } from "@/components/ReviewsWall";
-import { about, aboutPage, nav, requisites, partnerLogos, partnerPages, partnersHref, type PartnerPage } from "@/components/ivs-content";
+import { about, aboutPage, nav, partnersHref, type PartnerPage } from "@/components/ivs-content";
+import { basePartners, getPartners, getPartnerLogos, getRequisiteRows } from "@/lib/site-data";
 import s from "../../projects/projects.module.css";
 import c from "../company.module.css";
 import { licenses, soutPdf, type License } from "@/components/licenses-data";
@@ -31,13 +32,13 @@ function findPage(slug?: string[]) {
 
 function findPartner(slug?: string[]) {
   if (slug?.length !== 2 || slug[0] !== "partners") return undefined;
-  return partnerPages.find((page) => page.slug === slug[1]);
+  return getPartners().find((page) => page.slug === slug[1]);
 }
 
 export function generateStaticParams() {
   return [
     ...pages.map(({ href }) => ({ slug: href.split("/").filter(Boolean).slice(1) })),
-    ...partnerPages.map(({ slug }) => ({ slug: ["partners", slug] })),
+    ...basePartners.map(({ slug }) => ({ slug: ["partners", slug] })),
   ];
 }
 
@@ -105,7 +106,7 @@ function Breadcrumbs({ trail }: { trail: { label: string; href?: string }[] }) {
 }
 
 function PartnerDetail({ partner }: { partner: PartnerPage }) {
-  const logo = partnerLogos.find((item) => item.name === partner.name);
+  const logo = getPartnerLogos().find((item) => item.name === partner.name);
   return (
     <article className={s.page}>
       <Breadcrumbs trail={[{ label: sectionLabel, href: "/company/" }, { label: "Партнёры", href: partnersHref }, { label: partner.name }]} />
@@ -136,7 +137,7 @@ function PartnersDirectory() {
         <h1>Партнёры</h1>
         <p>Ведущие российские и мировые производители оборудования и программного обеспечения. Нажмите на логотип, чтобы узнать о партнёре подробнее.</p>
       </header>
-      <PartnersGrid partners={partnerLogos.map(({ name, logo, href }) => ({ name, logo, href }))} />
+      <PartnersGrid partners={getPartnerLogos().map(({ name, logo, href }) => ({ name, logo, href }))} />
     </article>
   );
 }
@@ -252,7 +253,7 @@ export default async function CompanyPage({ params }: Props) {
         {slug === "reviews" && <ReviewsWall reviews={reviews} />}
         {slug === "vacancy" && <Vacancies vacancies={vacancies} />}
         {slug === "licenses" && <LicensesGallery />}
-        {slug === "requisites" && <RequisitesCard rows={requisites.rows} />}
+        {slug === "requisites" && <RequisitesCard rows={getRequisiteRows()} />}
         <ContactsBlock />
       </main>
       <Footer />

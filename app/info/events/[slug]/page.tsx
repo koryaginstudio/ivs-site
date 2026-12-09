@@ -5,7 +5,8 @@ import { EventRegistration } from "@/components/EventRegistration";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { legal } from "@/components/ivs-content";
-import { eventHref, eventRegistrationEmails, events, eventsHref, findEvent, formatEventDate, isUpcoming } from "@/components/events-data";
+import { eventHref, events, eventsHref, formatEventDate, isUpcoming } from "@/components/events-data";
+import { findEventBySlug as findEvent, getEvents, getRegistrationEmails } from "@/lib/site-data";
 import p from "../../../projects/projects.module.css";
 import s from "../events.module.css";
 
@@ -26,7 +27,8 @@ export default async function EventPage({ params }: Props) {
   const event = findEvent((await params).slug);
   if (!event) notFound();
   const upcoming = isUpcoming(event);
-  const nextEvent = events.filter((item) => item.slug !== event.slug && isUpcoming(item)).sort((a, b) => a.date.localeCompare(b.date))[0];
+  const eventRegistrationEmails = getRegistrationEmails();
+  const nextEvent = getEvents().filter((item) => item.slug !== event.slug && isUpcoming(item)).sort((a, b) => a.date.localeCompare(b.date))[0];
   const full = Boolean(event.about?.length || event.program?.length);
 
   return (

@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { nav, orderHref } from "@/components/ivs-content";
-import { servicePages, type ServiceBlock } from "@/components/service-pages-data";
-import { DIRECTION_ICONS, SERVICE_GROUP_ICONS } from "@/components/direction-icons";
+import type { ServiceBlock } from "@/components/service-pages-data";
+import { DIRECTION_ICONS } from "@/components/direction-icons";
+import { baseServiceGroups, getServiceGroups, getServicePage } from "@/lib/site-data";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { ContactsBlock } from "@/components/ContactsBlock";
@@ -19,12 +20,13 @@ const SHOW_SERVICE_PROJECTS = false;
 
 const serviceNav = nav.find((item) => item.kind === "mega");
 const sectionLabel = serviceNav?.label ?? "Компетенции";
-const groups = serviceNav?.kind === "mega" ? serviceNav.groups : [];
+// Состав направлений — из админки; статически заранее собираются только исходные страницы,
+// новые услуги из админки открываются на лету.
 type Props = { params: Promise<{ slug?: string[] }> };
 
 function resolve(slug?: string[]) {
   const href = "/services/" + (slug?.length ? slug.join("/") + "/" : "");
-  const group = groups.find((group) => href === group.href || group.items.some((item) => item.href === href));
+  const group = getServiceGroups().find((group) => href === group.href || group.items.some((item) => item.href === href));
   const item = group?.items.find((item) => item.href === href);
   return { href, group, item, title: item?.label ?? group?.label ?? sectionLabel };
 }
@@ -32,7 +34,7 @@ function resolve(slug?: string[]) {
 export function generateStaticParams() {
   return [
     { slug: [] },
-    ...groups.flatMap((group) => [group, ...group.items].map((item) => ({ slug: item.href.split("/").filter(Boolean).slice(1) }))),
+    ...baseServiceGroups.flatMap((group) => [group, ...group.items].map((item) => ({ slug: item.href.split("/").filter(Boolean).slice(1) }))),
   ];
 }
 
@@ -64,7 +66,7 @@ export default async function ServicePage({ params }: Props) {
   const slug = (await params).slug;
   const { href, group, item, title } = resolve(slug);
   if (slug?.length && !group) notFound();
-  const description = servicePages[href];
+  const { blocks: description, photo } = getServicePage(href);
 
   const mapping = serviceProjects as Record<string, string[]>;
   const selectedSlugs = item ? mapping[href] ?? [] : group ? group.items.flatMap((entry) => mapping[entry.href] ?? []) : [];
@@ -85,11 +87,11 @@ export default async function ServicePage({ params }: Props) {
 
         {!group ? (
           <div className={styles.directions}>
-            {groups.map((entry, index) => (
+            {getServiceGroups().map((entry) => (
               <article key={entry.href}>
                 <span className={styles.icon}>
                   <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-                    {DIRECTION_ICONS[SERVICE_GROUP_ICONS[index]]}
+                    {DIRECTION_ICONS[entry.icon] ?? DIRECTION_ICONS.box}
                   </svg>
                 </span>
                 <h2><Link href={entry.href}>{entry.label}</Link></h2>
@@ -101,13 +103,20 @@ export default async function ServicePage({ params }: Props) {
         ) : (
           <div className={styles.layoutGroup}>
             {/* Направление и услуга: фото слева (1/3), содержимое справа (2/3). Пока фото нет — заглушка (правка 09.12.2026) */}
+            {photo ? (
+              <figure className={`${styles.photo} ${styles.photoReal}`}>
+                <img src={photo} alt={title} />
+              </figure>
+            ) : (
               <figure className={styles.photo} aria-label={`Фото направления «${title}» — скоро`}>
                 <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <rect x="3" y="4" width="18" height="16" rx="3" /><circle cx="9" cy="10" r="2" /><path d="m21 16-5-5-9 9" />
                 </svg>
                 <figcaption>Фото направления</figcaption>
               </figure>
+            )}
             <div className={styles.content}>
+              {!item && description && <div style={{ marginBottom: 40 }}><Description blocks={description} /></div>}
               {!item && (
                 <section aria-label="Состав направления">
                   <h2>Что входит в направление</h2>
