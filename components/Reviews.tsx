@@ -26,7 +26,7 @@ function Arrow({ direction }: { direction: "left" | "right" }) {
 }
 
 // Слайдер отзывов: нативный свайп, карточки со scroll-snap, стрелки гаснут в крайних положениях.
-export function Reviews({ standalone = false, reviews }: { standalone?: boolean; reviews: Review[] }) {
+export function Reviews({ reviews }: { reviews: Review[] }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   const targetIndex = useRef(0);
@@ -182,22 +182,9 @@ export function Reviews({ standalone = false, reviews }: { standalone?: boolean;
     animateTo(target);
   };
 
-  if (standalone) return (
-    <section className={`${home.section} ${styles.list}`} aria-label="Отзывы клиентов">
-      {reviews.map(review => <article key={review.id} className={styles.fullCard} data-review-id={review.id}>
-        <header className={styles.fullHead}>
-          {review.logo && <img src={review.logo} alt="" width={88} height={88} loading="lazy" />}
-          <div><h2>{review.organization}</h2><p>{review.author}</p><p className={styles.role}>{review.role}</p></div>
-        </header>
-        <p className={styles.fullText}>{review.text}</p>
-        {review.documentUrl && <a className={styles.doc} href={review.documentUrl} target="_blank" rel="noopener noreferrer">Оригинал отзыва ↗</a>}
-      </article>)}
-    </section>
-  );
-
   return (
     <Reveal as="section" className={`${home.section} ${home.sectionMuted}`} ariaLabel="Отзывы клиентов">
-      {!standalone && <SectionHead title="Отзывы клиентов" linkHref={reviewsUrl} linkLabel="Все отзывы" />}
+      <SectionHead title="Отзывы клиентов" linkHref={reviewsUrl} linkLabel="Все отзывы" />
       <div
         ref={trackRef}
         className={styles.track}

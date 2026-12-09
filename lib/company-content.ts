@@ -3,7 +3,12 @@ import reviewSeed from "./reviews-seed.json";
 import vacancySeed from "./vacancies-seed.json";
 
 export type Review = { id: string; organization: string; mark: string; author: string; role: string; text: string; logo: string | null; documentUrl: string | null; sortOrder: number };
-export type Vacancy = { id: string; title: string; city: string; phone: string; email: string; summary: string[]; sections: {title: string; items: string[]}[]; sortOrder: number };
+// Шаблон вакансии для админки (правка 09.12.2026):
+// facts — плашки «Опыт / Занятость / График», sections[].view — как показать раздел:
+// list — список, cards — плитки (условия), tags — метки (ключевые навыки).
+export type VacancyFact = { label: string; value: string };
+export type VacancySection = { title: string; items: string[]; view?: "list" | "cards" | "tags" };
+export type Vacancy = { id: string; title: string; city: string; phone: string; email: string; summary: string[]; facts?: VacancyFact[]; sections: VacancySection[]; sortOrder: number };
 
 // Одинаковые записи и поля для главной, разделов компании и будущей админки.
 async function published<T>(table: string, fallback: T[]): Promise<T[]> {
@@ -23,4 +28,4 @@ async function published<T>(table: string, fallback: T[]): Promise<T[]> {
   return fallback;
 }
 export const getReviews = cache(() => published<Review>("reviews", reviewSeed));
-export const getVacancies = cache(() => published<Vacancy>("vacancies", vacancySeed));
+export const getVacancies = cache(() => published<Vacancy>("vacancies", vacancySeed as Vacancy[]));
