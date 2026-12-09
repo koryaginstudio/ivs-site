@@ -24,17 +24,19 @@ export default async function EditPage({ params, searchParams }: Props) {
     item = found;
   } else if (col.key === "news") {
     item = { kind: "news", publishedAt: new Date().toISOString().slice(0, 10) };
+  } else if (col.key === "service-pages" && query.group) {
+    item = { groupHref: query.group };
   }
 
   const titleField = col.fields[0]?.name;
-  const heading = singleton ? col.title : isNew ? `Новая запись: ${col.noun}` : String(item[titleField] ?? col.noun);
+  const heading = singleton ? col.title : isNew ? `Добавить ${col.noun}` : String(item[titleField === "groupHref" ? "title" : titleField] ?? col.noun);
   const url = !isNew ? col.publicUrl?.(item) : null;
 
   return (
     <>
       <nav className={a.crumbs}>
         <Link href="/admin">Обзор</Link><span>/</span>
-        {singleton ? <span>{col.title}</span> : <><Link href={`/admin/${col.key}`}>{col.title}</Link><span>/</span><span>{isNew ? "Новая запись" : "Редактирование"}</span></>}
+        {singleton ? <span>{col.title}</span> : <><Link href={`/admin/${col.key}`}>{col.title}</Link><span>/</span><span>{isNew ? "Добавление" : "Редактирование"}</span></>}
       </nav>
       <header className={a.top}>
         <div>
@@ -50,13 +52,15 @@ export default async function EditPage({ params, searchParams }: Props) {
         <input type="hidden" name="__section" value={col.key} />
         {!singleton && !isNew && <input type="hidden" name="__id" value={id} />}
         <div className={a.panel}>
-          {col.fields.map((field) => <FieldInput key={field.name} field={field} item={item} />)}
+          {col.fields
+            .filter((field) => !(col.key === "service-pages" && field.name === "groupHref" && item.isGroup))
+            .map((field) => <FieldInput key={field.name} field={field} item={item} isNew={isNew} />)}
         </div>
         <aside className={a.aside}>
           <button type="submit" className={`${a.btn} ${a.btnPrimary}`}>{isNew ? "Добавить на сайт" : "Сохранить"}</button>
           {!singleton && <Link href={`/admin/${col.key}`} className={`${a.btn} ${a.btnGhost}`}>Отмена</Link>}
           {url && <a href={url} target="_blank" rel="noopener noreferrer" className={`${a.btn} ${a.btnGhost}`}>Открыть на сайте</a>}
-          <p>Сохранение сразу обновляет сайт. Файлы, выбранные в полях с картинками, загружаются вместе с формой.</p>
+          <p>Сохранение сразу обновляет сайт. Выбранные фото и файлы загружаются вместе с формой. Поля со звёздочкой обязательны.</p>
         </aside>
       </form>
     </>

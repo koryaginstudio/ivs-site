@@ -5,20 +5,29 @@ import { projectsSeed } from "@/lib/projects-seed";
 import { industryFilters } from "@/lib/project-filters";
 import { baseReviews, baseVacancies } from "@/lib/company-content";
 import { events as baseEvents, eventRegistrationEmails } from "@/components/events-data";
-import { baseServiceGroups, baseProducts, basePartners, baseRequisiteRows, getServicePageEntries } from "@/lib/site-data";
+import { baseServiceGroups, baseProducts, basePartners, baseRequisiteRows, getServiceGroups, getServicePageEntries } from "@/lib/site-data";
 import { SERVICE_GROUP_ICONS } from "@/components/direction-icons";
 
+export type Option = { value: string; label: string };
+
+/** Колонка повторяемой строки (услуги, реквизиты, программа…). list — значения по одному в строке. */
+export type RowColumn = { key: string; label: string; type?: "text" | "textarea" | "list" | "select"; options?: Option[]; placeholder?: string; wide?: boolean };
+
 export type Field =
-  | { name: string; label: string; type: "text" | "textarea" | "html" | "date" | "url"; required?: boolean; hint?: string; wide?: boolean }
-  | { name: string; label: string; type: "number"; hint?: string }
+  | { name: string; label: string; type: "text" | "textarea" | "html" | "url"; required?: boolean; hint?: string; wide?: boolean; placeholder?: string }
+  | { name: string; label: string; type: "date"; required?: boolean; hint?: string }
+  | { name: string; label: string; type: "number"; hint?: string; placeholder?: string }
   | { name: string; label: string; type: "checkbox"; hint?: string }
-  | { name: string; label: string; type: "select"; options: { value: string; label: string }[]; hint?: string }
-  | { name: string; label: string; type: "image"; folder: string; hint?: string }
+  | { name: string; label: string; type: "select"; options: Option[] | (() => Option[]); placeholder?: string; required?: boolean; hint?: string; onlyNew?: boolean }
+  /** адрес страницы: латиница, цифры и дефис; показывается с префиксом раздела */
+  | { name: string; label: string; type: "slug"; prefix: string; required?: boolean; hint?: string }
+  | { name: string; label: string; type: "image"; folder: string; hint?: string; accept?: "image" | "video" | "document" }
+  | { name: string; label: string; type: "gallery"; folder: string; hint?: string }
   | { name: string; label: string; type: "icon"; hint?: string }
-  | { name: string; label: string; type: "lines"; hint?: string }
-  // строки «левая часть | правая часть» → массив объектов с ключами keys[0], keys[1]
-  | { name: string; label: string; type: "pairs"; keys: [string, string]; hint?: string }
-  | { name: string; label: string; type: "json"; hint?: string };
+  /** список строк: абзацы, адреса почты… */
+  | { name: string; label: string; type: "list"; hint?: string; placeholder?: string; multiline?: boolean; addLabel?: string }
+  /** список записей с несколькими полями */
+  | { name: string; label: string; type: "rows"; columns: RowColumn[]; hint?: string; addLabel?: string };
 
 export type Collection = {
   key: string;
@@ -45,6 +54,7 @@ export type Collection = {
 };
 
 const industryOptions = industryFilters.map((item) => ({ value: item.label, label: item.label }));
+const directionOptions = () => getServiceGroups().map((group) => ({ value: group.href, label: group.label }));
 
 export const collections: Collection[] = [
   {
@@ -59,17 +69,23 @@ export const collections: Collection[] = [
     hrefPrefix: "/services/",
     description: "Направления в меню «Компетенции», на главной и на /services/. Внутри — услуги со своими страницами.",
     columns: [
-      { key: "icon", label: "" },
+      { key: "icon", label: "Иконка" },
       { key: "label", label: "Направление" },
       { key: "items", label: "Услуг", type: "count" },
     ],
     fields: [
-      { name: "label", label: "Название направления", type: "text", required: true },
-      { name: "href", label: "Адрес страницы", type: "text", hint: "Например /services/razrabotka-po/. Пусто — соберётся из названия." },
-      { name: "icon", label: "Иконка", type: "icon", hint: "Линейные иконки ИВС, цвет — фирменный красный." },
-      { name: "items", label: "Услуги направления", type: "pairs", keys: ["label", "href"], hint: "По одной в строке: «Название услуги | /services/…/». Ссылку можно не писать — соберётся из названия." },
-      { name: "video", label: "Видео на главной (webm/mp4)", type: "image", folder: "services", hint: "Пусто — остаётся текущий ролик." },
-      { name: "poster", label: "Кадр-заставка видео", type: "image", folder: "services" },
+      { name: "label", label: "Название направления", type: "text", required: true, wide: true },
+      { name: "icon", label: "Иконка направления", type: "icon", hint: "Линейные иконки ИВС, цвет — фирменный красный." },
+      {
+        name: "items",
+        label: "Услуги направления",
+        type: "rows",
+        addLabel: "Добавить услугу",
+        hint: "Каждая услуга получает свою страницу. Текст и фото страницы — в разделе «Страницы услуг». Порядок меняется перетаскиванием.",
+        columns: [{ key: "label", label: "Название услуги", placeholder: "Например: Аудит информационной безопасности", wide: true }],
+      },
+      { name: "video", label: "Видео на главной", type: "image", folder: "services", accept: "video", hint: "Короткий ролик webm или mp4. Пусто — остаётся текущий." },
+      { name: "poster", label: "Кадр-заставка видео", type: "image", folder: "services", hint: "Показывается, пока видео загружается." },
     ],
     base: () => baseServiceGroups,
     publicUrl: (item) => String(item.href || ""),
@@ -77,21 +93,23 @@ export const collections: Collection[] = [
   {
     key: "service-pages",
     title: "Страницы услуг",
-    noun: "страницу",
+    noun: "страницу услуги",
     group: "Структура",
     icon: "doc",
     kind: "list",
     idKey: "href",
     derived: true,
-    description: "Текст и фото страниц направлений и услуг. Список строится из «Компетенций»: новая услуга появляется здесь сама.",
+    description: "Текст и фото страниц направлений и услуг. Новая страница сразу добавляет услугу в выбранное направление.",
     columns: [
-      { key: "photo", label: "", type: "image" },
+      { key: "photo", label: "Фото", type: "image" },
       { key: "title", label: "Страница" },
-      { key: "href", label: "Адрес" },
+      { key: "group", label: "Направление" },
     ],
     fields: [
-      { name: "photo", label: "Фото (слева, 1/3 ширины)", type: "image", folder: "services", hint: "Пусто — аккуратная заглушка." },
-      { name: "text", label: "Текст страницы", type: "html", wide: true, hint: "Абзацы через пустую строку. «## » — подзаголовок, «- » — пункт списка, «1. » — нумерованный пункт." },
+      { name: "groupHref", label: "Направление", type: "select", options: directionOptions, placeholder: "Выберите направление", required: true, hint: "В меню «Компетенции» услуга появится внутри этого направления." },
+      { name: "title", label: "Название услуги", type: "text", required: true },
+      { name: "photo", label: "Фото страницы", type: "image", folder: "services", hint: "Слева, на треть ширины. Пусто — аккуратная заглушка." },
+      { name: "text", label: "Текст страницы", type: "html", wide: true, hint: "Абзацы — через пустую строку. «## » в начале строки — подзаголовок, «- » — пункт списка." },
     ],
     base: () => getServicePageEntries(),
     publicUrl: (item) => String(item.href || ""),
@@ -111,7 +129,7 @@ export const collections: Collection[] = [
     ],
     fields: [
       { name: "label", label: "Название в меню", type: "text", required: true },
-      { name: "href", label: "Ссылка", type: "url", required: true, hint: "Внешний сайт продукта или страница на этом сайте." },
+      { name: "href", label: "Ссылка", type: "url", required: true, placeholder: "https://…", hint: "Сайт продукта или страница на этом сайте." },
       { name: "external", label: "Открывать в новой вкладке", type: "checkbox" },
     ],
     base: () => baseProducts,
@@ -128,18 +146,17 @@ export const collections: Collection[] = [
     slugFrom: "title",
     description: "Кейсы для блока «Опыт» на главной и каталога /projects/. Отрасль определяет фильтр.",
     columns: [
-      { key: "image", label: "", type: "image" },
+      { key: "image", label: "Фото", type: "image" },
       { key: "title", label: "Проект" },
       { key: "industry", label: "Отрасль" },
-      { key: "year", label: "Год" },
     ],
     fields: [
       { name: "title", label: "Название проекта", type: "text", required: true, wide: true },
-      { name: "slug", label: "Адрес (slug)", type: "text", hint: "Пусто — соберётся из названия." },
-      { name: "industry", label: "Отрасль", type: "select", options: industryOptions },
-      { name: "year", label: "Год", type: "number", hint: "0 — год не показывать." },
-      { name: "image", label: "Обложка", type: "image", folder: "projects" },
+      { name: "industry", label: "Отрасль", type: "select", options: industryOptions, placeholder: "Выберите отрасль" },
+      { name: "year", label: "Год", type: "number", placeholder: "2026", hint: "На сайте год сейчас не показывается." },
+      { name: "image", label: "Фото проекта", type: "image", folder: "projects" },
       { name: "description", label: "Описание кейса", type: "textarea", wide: true, hint: "Задача, решение, результат — абзацы через пустую строку." },
+      { name: "slug", label: "Адрес страницы", type: "slug", prefix: "/projects/", hint: "Пусто — соберётся из названия." },
     ],
     base: () => projectsSeed,
     publicUrl: (item) => `/projects/${item.slug}/`,
@@ -155,18 +172,18 @@ export const collections: Collection[] = [
     slugFrom: "title",
     description: "Публикации на главной и в /info/news/. В списках видны материалы за последний год.",
     columns: [
-      { key: "image", label: "", type: "image" },
+      { key: "image", label: "Фото", type: "image" },
       { key: "title", label: "Заголовок" },
       { key: "publishedAt", label: "Дата", type: "date" },
     ],
     fields: [
       { name: "title", label: "Заголовок", type: "text", required: true, wide: true },
-      { name: "slug", label: "Адрес (slug)", type: "text", hint: "Пусто — соберётся из заголовка." },
       { name: "publishedAt", label: "Дата публикации", type: "date", required: true },
-      { name: "kind", label: "Тип", type: "select", options: [{ value: "news", label: "Новость" }, { value: "event", label: "Мероприятие" }] },
+      { name: "kind", label: "Тип", type: "select", options: [{ value: "news", label: "Новость" }, { value: "event", label: "Мероприятие" }], placeholder: "Выберите тип" },
       { name: "image", label: "Обложка", type: "image", folder: "news" },
-      { name: "excerpt", label: "Анонс", type: "textarea", wide: true },
-      { name: "contentHtml", label: "Текст публикации", type: "html", wide: true, hint: "Абзацы через пустую строку. Можно вставлять HTML." },
+      { name: "excerpt", label: "Анонс", type: "textarea", wide: true, hint: "Пара предложений для карточки. Пусто — возьмётся начало текста." },
+      { name: "contentHtml", label: "Текст публикации", type: "html", wide: true, hint: "Абзацы — через пустую строку." },
+      { name: "slug", label: "Адрес страницы", type: "slug", prefix: "/info/news/", hint: "Пусто — соберётся из заголовка." },
     ],
     base: () => baseNewsArticles,
     publicUrl: (item) => `/info/news/${item.slug}/`,
@@ -182,25 +199,36 @@ export const collections: Collection[] = [
     slugFrom: "title",
     description: "Анонсы и архив /info/events/. Будущие мероприятия показывают форму регистрации.",
     columns: [
-      { key: "cover", label: "", type: "image" },
+      { key: "cover", label: "Фото", type: "image" },
       { key: "title", label: "Мероприятие" },
       { key: "date", label: "Дата", type: "date" },
     ],
     fields: [
       { name: "title", label: "Заголовок", type: "text", required: true, wide: true },
       { name: "subtitle", label: "Подзаголовок", type: "text", wide: true },
-      { name: "slug", label: "Адрес (slug)", type: "text", hint: "Пусто — соберётся из заголовка." },
       { name: "date", label: "Дата", type: "date", required: true },
-      { name: "format", label: "Формат", type: "text", hint: "Например: Конференция для ИТ-руководителей" },
-      { name: "category", label: "Категория", type: "text" },
-      { name: "venue", label: "Место", type: "text" },
-      { name: "address", label: "Адрес", type: "text" },
-      { name: "partners", label: "Партнёры", type: "text" },
+      { name: "category", label: "Категория", type: "text", placeholder: "Информационная безопасность" },
+      { name: "format", label: "Формат", type: "text", wide: true, placeholder: "Конференция для ИТ-руководителей и специалистов" },
+      { name: "venue", label: "Место", type: "text", placeholder: "Отель «Хилтон»" },
+      { name: "address", label: "Адрес", type: "text", placeholder: "Пермь, ул. …" },
+      { name: "partners", label: "Партнёры", type: "text", wide: true },
       { name: "cover", label: "Обложка", type: "image", folder: "events" },
-      { name: "about", label: "Описание", type: "lines", hint: "Каждый абзац — с новой строки." },
-      { name: "program", label: "Программа", type: "json", hint: "Список пунктов: [{\"time\":\"10:00\",\"title\":\"…\",\"speakers\":[\"…\"]}]" },
-      { name: "photos", label: "Фотоотчёт", type: "lines", hint: "Пути к фото, по одному в строке." },
-      { name: "externalUrl", label: "Свой сайт мероприятия", type: "url", hint: "Если заполнено, карточка ведёт туда." },
+      { name: "about", label: "Описание", type: "list", multiline: true, addLabel: "Добавить абзац", placeholder: "Абзац описания" },
+      {
+        name: "program",
+        label: "Программа",
+        type: "rows",
+        addLabel: "Добавить пункт программы",
+        columns: [
+          { key: "time", label: "Время", placeholder: "10:00" },
+          { key: "title", label: "Тема", placeholder: "Регистрация, кофе", wide: true },
+          { key: "speakers", label: "Спикеры", type: "list", placeholder: "Имя, должность — по одному в строке", wide: true },
+        ],
+      },
+      { name: "photos", label: "Фотоотчёт «Как это было»", type: "gallery", folder: "events" },
+      { name: "registrationEmails", label: "Куда приходят заявки на это мероприятие", type: "list", addLabel: "Добавить адрес", placeholder: "name@ivs-corp.ru", hint: "Пусто — на адреса по умолчанию (настраиваются над списком мероприятий)." },
+      { name: "externalUrl", label: "Свой сайт мероприятия", type: "url", placeholder: "https://…", hint: "Если заполнено, карточка ведёт на этот сайт." },
+      { name: "slug", label: "Адрес страницы", type: "slug", prefix: "/info/events/", hint: "Пусто — соберётся из заголовка." },
     ],
     base: () => baseEvents,
     publicUrl: (item) => (item.externalUrl ? String(item.externalUrl) : `/info/events/${item.slug}/`),
@@ -213,20 +241,18 @@ export const collections: Collection[] = [
     icon: "handshake",
     kind: "list",
     idKey: "slug",
-    slugFrom: "name",
     description: "Логотипы на главной и в /company/partners/. Сортировка по алфавиту — автоматически.",
     columns: [
-      { key: "logo", label: "", type: "image" },
+      { key: "logo", label: "Логотип", type: "image" },
       { key: "name", label: "Партнёр" },
       { key: "site", label: "Сайт" },
     ],
     fields: [
       { name: "name", label: "Название", type: "text", required: true },
-      { name: "slug", label: "Адрес (slug)", type: "text", hint: "Пусто — соберётся из названия." },
+      { name: "site", label: "Официальный сайт", type: "url", placeholder: "https://…" },
+      { name: "slug", label: "Адрес страницы партнёра на нашем сайте", type: "slug", prefix: "/company/partners/", required: true, hint: "Латиницей, маленькими буквами, через дефис — например kaspersky или positive-technologies." },
       { name: "logo", label: "Логотип", type: "image", folder: "partners", hint: "SVG или PNG на прозрачном фоне." },
-      { name: "compact", label: "Квадратный логотип (уменьшить)", type: "checkbox" },
-      { name: "site", label: "Официальный сайт", type: "url" },
-      { name: "blocks", label: "Текст страницы партнёра", type: "lines", hint: "Каждый абзац — с новой строки." },
+      { name: "blocks", label: "Текст страницы партнёра", type: "list", multiline: true, addLabel: "Добавить абзац", placeholder: "Абзац текста" },
     ],
     base: () => basePartners,
     publicUrl: (item) => `/company/partners/${item.slug}/`,
@@ -241,7 +267,7 @@ export const collections: Collection[] = [
     idKey: "id",
     description: "Благодарственные письма на главной и в /company/reviews/.",
     columns: [
-      { key: "logo", label: "", type: "image" },
+      { key: "logo", label: "Логотип", type: "image" },
       { key: "organization", label: "Организация" },
       { key: "author", label: "Автор" },
     ],
@@ -251,8 +277,7 @@ export const collections: Collection[] = [
       { name: "role", label: "Должность", type: "text" },
       { name: "text", label: "Текст отзыва", type: "textarea", wide: true },
       { name: "logo", label: "Логотип организации", type: "image", folder: "reviews", hint: "Нет логотипа — покажется нейтральная иконка." },
-      { name: "documentUrl", label: "Скан письма", type: "image", folder: "reviews" },
-      { name: "sortOrder", label: "Порядок", type: "number" },
+      { name: "documentUrl", label: "Скан письма", type: "image", folder: "reviews", accept: "document", hint: "Картинка или PDF." },
     ],
     base: () => baseReviews,
     publicUrl: () => "/company/reviews/",
@@ -272,13 +297,32 @@ export const collections: Collection[] = [
     ],
     fields: [
       { name: "title", label: "Должность", type: "text", required: true, wide: true },
-      { name: "city", label: "Город", type: "text" },
-      { name: "phone", label: "Телефон HR", type: "text" },
-      { name: "email", label: "E-mail HR", type: "text" },
-      { name: "facts", label: "Условия", type: "pairs", keys: ["label", "value"], hint: "«Опыт | 1–3 года», «Занятость | полная»…" },
-      { name: "summary", label: "Коротко о вакансии", type: "lines" },
-      { name: "sections", label: "Разделы (обязанности, требования…)", type: "json", hint: "[{\"title\":\"Обязанности\",\"items\":[\"…\"],\"view\":\"list\"}]" },
-      { name: "sortOrder", label: "Порядок", type: "number" },
+      { name: "city", label: "Город", type: "text", placeholder: "Пермь" },
+      { name: "phone", label: "Телефон HR", type: "text", placeholder: "+7 (342) …" },
+      { name: "email", label: "E-mail HR", type: "text", placeholder: "hr@ivs-corp.ru" },
+      {
+        name: "facts",
+        label: "Условия (плашки сверху)",
+        type: "rows",
+        addLabel: "Добавить условие",
+        columns: [
+          { key: "label", label: "Что", placeholder: "Опыт" },
+          { key: "value", label: "Значение", placeholder: "1–3 года", wide: true },
+        ],
+      },
+      { name: "summary", label: "Коротко о вакансии", type: "list", multiline: true, addLabel: "Добавить абзац", placeholder: "Абзац" },
+      {
+        name: "sections",
+        label: "Разделы вакансии",
+        type: "rows",
+        addLabel: "Добавить раздел",
+        hint: "Обязанности, требования, условия, ключевые навыки — каждый раздел отдельной карточкой.",
+        columns: [
+          { key: "title", label: "Название раздела", placeholder: "Обязанности", wide: true },
+          { key: "view", label: "Вид", type: "select", options: [{ value: "list", label: "Список" }, { value: "cards", label: "Плитки" }, { value: "tags", label: "Метки" }] },
+          { key: "items", label: "Пункты", type: "list", placeholder: "По одному пункту в строке", wide: true },
+        ],
+      },
     ],
     base: () => baseVacancies,
     publicUrl: () => "/company/vacancies/",
@@ -291,26 +335,40 @@ export const collections: Collection[] = [
     icon: "doc",
     kind: "singleton",
     idKey: "",
-    description: "Карточка предприятия на /company/requisites/.",
+    description: "Карточка предприятия на /company/requisites/. Названия строк тоже можно менять.",
     columns: [],
-    fields: [{ name: "rows", label: "Строки карточки", type: "pairs", keys: ["label", "value"], hint: "«ИНН | 5902138574» — по одной строке." }],
+    fields: [
+      {
+        name: "rows",
+        label: "Карточка предприятия",
+        type: "rows",
+        addLabel: "Добавить реквизит",
+        columns: [
+          { key: "label", label: "Реквизит", placeholder: "Полное наименование" },
+          { key: "value", label: "Значение", placeholder: "Закрытое акционерное общество «ИВС-Сети»", wide: true },
+        ],
+      },
+    ],
     base: () => ({ rows: baseRequisiteRows }),
     publicUrl: () => "/company/requisites/",
   },
-  {
-    key: "registration-emails",
-    title: "Почта для заявок",
-    noun: "адреса",
-    group: "Настройки",
-    icon: "mail",
-    kind: "singleton",
-    idKey: "",
-    description: "Куда приходят заявки с форм мероприятий. Сейчас — Ирина Барская и общий ящик.",
-    columns: [],
-    fields: [{ name: "emails", label: "Адреса", type: "lines", hint: "По одному в строке." }],
-    base: () => ({ emails: eventRegistrationEmails }),
-  },
 ];
 
-export const findCollection = (key: string) => collections.find((item) => item.key === key);
+/** Настройка «почта по умолчанию» — редактируется на странице мероприятий, в меню не выводится. */
+export const registrationEmailsSetting: Collection = {
+  key: "registration-emails",
+  title: "Почта для заявок",
+  noun: "адреса",
+  group: "Настройки",
+  icon: "mail",
+  kind: "singleton",
+  idKey: "",
+  description: "Куда приходят заявки с форм мероприятий, если у мероприятия не указана своя почта.",
+  columns: [],
+  fields: [{ name: "emails", label: "Адреса по умолчанию", type: "list", addLabel: "Добавить адрес", placeholder: "name@ivs-corp.ru" }],
+  base: () => ({ emails: eventRegistrationEmails }),
+  publicUrl: () => "/info/events/",
+};
+
+export const findCollection = (key: string) => [...collections, registrationEmailsSetting].find((item) => item.key === key);
 export const ICON_CHOICES = SERVICE_GROUP_ICONS;

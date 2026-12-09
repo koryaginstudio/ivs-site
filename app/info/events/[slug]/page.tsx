@@ -27,7 +27,7 @@ export default async function EventPage({ params }: Props) {
   const event = findEvent((await params).slug);
   if (!event) notFound();
   const upcoming = isUpcoming(event);
-  const eventRegistrationEmails = getRegistrationEmails();
+  const eventRegistrationEmails = getRegistrationEmails(event);
   const nextEvent = getEvents().filter((item) => item.slug !== event.slug && isUpcoming(item)).sort((a, b) => a.date.localeCompare(b.date))[0];
   const full = Boolean(event.about?.length || event.program?.length);
 
@@ -139,7 +139,7 @@ export default async function EventPage({ params }: Props) {
                 </p>
               )}
             </div>
-            <EventRegistration eventTitle="Следующее мероприятие" emails={eventRegistrationEmails} policyHref={legal.policy} agreementHref={legal.agreement} />
+            <EventRegistration eventTitle="Следующее мероприятие" emails={getRegistrationEmails(nextEvent)} policyHref={legal.policy} agreementHref={legal.agreement} />
           </section>
         )}
 

@@ -43,53 +43,62 @@ async function saveUpload(file: File, folder: string) {
 
 const text = (form: FormData, name: string) => String(form.get(name) ?? "").trim();
 
+const parseJson = <T,>(raw: string, fallback: T): T => {
+  try {
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+};
+
+const UPLOAD_ERROR = "файл не загрузился — на этой копии сайта запись файлов недоступна";
+
 /** Значения полей формы → объект записи. Ошибка — строкой для показа над формой. */
 export async function readFields(fields: Field[], form: FormData): Promise<{ values: Item; error?: string }> {
   const values: Item = {};
   for (const field of fields) {
     const raw = text(form, field.name);
+    if (!form.has(field.name) && field.type !== "checkbox") continue; // поле не показано в форме (например, только для новых)
     switch (field.type) {
       case "number":
-        values[field.name] = raw === "" ? 0 : Number(raw);
+        values[field.name] = raw === "" ? 0 : Number(raw.replace(/\D/g, "")) || 0;
         break;
       case "checkbox":
         values[field.name] = form.get(field.name) === "on";
         break;
-      case "lines":
-        values[field.name] = raw.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+      case "list":
+        values[field.name] = parseJson<string[]>(raw, []).filter(Boolean);
         break;
-      case "pairs":
-        values[field.name] = raw
-          .split(/\r?\n/)
-          .map((line) => line.trim())
-          .filter(Boolean)
-          .map((line) => {
-            const [left, ...rest] = line.split("|");
-            return { [field.keys[0]]: left.trim(), [field.keys[1]]: rest.join("|").trim() };
-          });
+      case "rows":
+        values[field.name] = parseJson<Item[]>(raw, []);
         break;
-      case "json":
-        if (!raw) {
-          values[field.name] = [];
-          break;
-        }
+      case "gallery": {
+        const kept = parseJson<string[]>(raw, []);
+        const files = form.getAll(`${field.name}__files`).filter((file): file is File => file instanceof File && file.size > 0);
         try {
-          values[field.name] = JSON.parse(raw);
+          for (const file of files) kept.push(await saveUpload(file, field.folder));
         } catch {
-          return { values, error: `Поле «${field.label}»: не получается прочитать список. Проверьте кавычки и скобки.` };
+          return { values, error: `Поле «${field.label}»: ${UPLOAD_ERROR}.` };
         }
+        values[field.name] = kept;
         break;
+      }
       case "image": {
         const file = form.get(`${field.name}__file`);
         if (file instanceof File && file.size > 0) {
           try {
             values[field.name] = await saveUpload(file, field.folder);
           } catch {
-            return { values, error: `Поле «${field.label}»: файл не загрузился — на этой копии сайта запись файлов недоступна. Укажите путь к файлу вручную.` };
+            return { values, error: `Поле «${field.label}»: ${UPLOAD_ERROR}.` };
           }
         } else values[field.name] = raw || null;
         break;
       }
+      case "slug":
+        if (field.required && !raw) return { values, error: `Заполните поле «${field.label}».` };
+        if (raw && !/^[a-z0-9-]+$/.test(raw)) return { values, error: `«${field.label}»: только латинские буквы, цифры и дефис.` };
+        values[field.name] = raw;
+        break;
       default:
         if ("required" in field && field.required && !raw) return { values, error: `Заполните поле «${field.label}».` };
         values[field.name] = raw;
@@ -105,7 +114,7 @@ export function normalize(col: Collection, item: Item, existing: Item[]): Item {
   if (col.key === "competencies") {
     const href = String(out.href || "") || `/services/${slugify(String(out.label ?? ""))}/`;
     out.href = href.endsWith("/") ? href : `${href}/`;
-    out.items = ((out.items as { label: string; href: string }[]) ?? []).map((sub) => ({
+    out.items = ((out.items as { label: string; href?: string }[]) ?? []).filter((sub) => sub.label).map((sub) => ({
       label: sub.label,
       href: sub.href || `${out.href}${slugify(sub.label)}/`,
     }));
@@ -128,6 +137,7 @@ export function normalize(col: Collection, item: Item, existing: Item[]): Item {
   if (col.key === "events") {
     out.sourceUrl = (out.sourceUrl as string) ?? "";
     for (const key of ["subtitle", "venue", "address", "externalUrl"]) if (!out[key]) delete out[key];
+    for (const key of ["about", "program", "photos", "registrationEmails"]) if (Array.isArray(out[key]) && !(out[key] as unknown[]).length) delete out[key];
     if (!out.cover) out.cover = "/ivs-mark-backing.svg";
   }
   if (col.key === "partners") {

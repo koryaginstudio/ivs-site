@@ -1,61 +1,94 @@
 import type { Field } from "@/lib/admin/collections";
 import type { Item } from "@/lib/admin/data";
 import { DIRECTION_ICONS, SERVICE_GROUP_ICONS } from "@/components/direction-icons";
+import { DatePicker, Gallery, ImageUpload, ListInput, RowsInput, Select, SlugInput } from "./fields";
 import a from "@/app/admin/admin.module.css";
 
 const iconNames: Record<string, string> = {
   building: "Стройка", code: "Код", server: "Сервер", shield: "Защита", network: "Сеть", bolt: "Энергия", support: "Поддержка", box: "Поставка",
 };
 
-/** Значение записи → текст поля формы. */
-function asText(field: Field, value: unknown): string {
-  if (value === null || value === undefined) return "";
-  if (field.type === "lines") return Array.isArray(value) ? value.join("\n") : String(value);
-  if (field.type === "pairs") {
-    return Array.isArray(value) ? value.map((row: Record<string, unknown>) => [row[field.keys[0]], row[field.keys[1]]].filter((part) => part !== undefined && part !== "").join(" | ")).join("\n") : "";
-  }
-  if (field.type === "json") return Array.isArray(value) && value.length === 0 ? "" : JSON.stringify(value, null, 2);
-  return String(value);
+const str = (value: unknown) => (value === null || value === undefined ? "" : String(value));
+/** Простой HTML (только абзацы и переносы) показываем обычным текстом — так удобнее править. */
+function htmlToText(html: string) {
+  if (!html || /<(?!\/?(p|br)\b)[a-z]/i.test(html)) return html.replace(/<\/p>\s*<p>/g, "</p>\n\n<p>");
+  return html
+    .replace(/<br\s*\/?>/gi, "\n")
+    .split(/<\/p>/i)
+    .map((part) => part.replace(/<p[^>]*>/i, "").trim())
+    .filter(Boolean)
+    .join("\n\n")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&laquo;/g, "«")
+    .replace(/&raquo;/g, "»")
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, "&");
 }
+const arr = <T,>(value: unknown): T[] => (Array.isArray(value) ? (value as T[]) : []);
 
-export function FieldInput({ field, item }: { field: Field; item: Item }) {
+export function FieldInput({ field, item, isNew }: { field: Field; item: Item; isNew: boolean }) {
   const value = item[field.name];
-  const text = asText(field, value);
-  const wide = ("wide" in field && field.wide) || ["textarea", "html", "lines", "pairs", "json", "icon", "image"].includes(field.type);
+  const wide = ("wide" in field && field.wide) || ["textarea", "html", "list", "rows", "icon", "image", "gallery", "slug"].includes(field.type);
   const className = `${a.field} ${wide ? a.fieldWide : ""}`;
+  const required = "required" in field && field.required;
+  const label = (
+    <span className={a.label}>
+      {field.label}
+      {required && <i aria-label="обязательное поле">*</i>}
+    </span>
+  );
   const hint = field.hint ? <small>{field.hint}</small> : null;
 
   switch (field.type) {
     case "checkbox":
       return (
-        <label className={`${className} ${a.check}`}>
+        <label className={`${className} ${a.toggle}`}>
           <input type="checkbox" name={field.name} defaultChecked={Boolean(value)} />
-          <span>{field.label}</span>
+          <span aria-hidden="true" />
+          {field.label}
         </label>
       );
-    case "select":
+    case "select": {
+      const options = typeof field.options === "function" ? field.options() : field.options;
+      if (field.onlyNew && !isNew) return null;
       return (
-        <label className={className}>
-          <span>{field.label}</span>
-          <select className={a.select} name={field.name} defaultValue={text}>
-            <option value="">— не выбрано —</option>
-            {field.options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-          </select>
+        <div className={className}>
+          {label}
+          <Select name={field.name} options={options} value={str(value)} placeholder={field.placeholder} />
           {hint}
-        </label>
+        </div>
       );
-    case "icon":
+    }
+    case "date":
       return (
-        <fieldset className={className} style={{ border: 0, padding: 0, margin: 0 }}>
-          <span style={{ font: "600 14px/1.3 var(--font-sans)" }}>{field.label}</span>
+        <div className={className}>
+          {label}
+          <DatePicker name={field.name} value={str(value)} required={field.required} />
+          {hint}
+        </div>
+      );
+    case "slug":
+      return (
+        <div className={className}>
+          {label}
+          <SlugInput name={field.name} value={str(value)} prefix={field.prefix} required={field.required} />
+          {hint}
+        </div>
+      );
+    case "icon": {
+      const current = str(value) || "box";
+      return (
+        <fieldset className={`${className} ${a.fieldset}`}>
+          <legend className={a.label}>{field.label}</legend>
           <div className={a.icons}>
             {SERVICE_GROUP_ICONS.map((name) => (
               <label key={name} className={a.iconOption} title={iconNames[name]}>
-                <input type="radio" name={field.name} value={name} defaultChecked={(text || "box") === name} />
+                <input type="radio" name={field.name} value={name} defaultChecked={current === name} />
                 <span>
-                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-label={iconNames[name]}>
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     {DIRECTION_ICONS[name]}
                   </svg>
+                  <small>{iconNames[name]}</small>
                 </span>
               </label>
             ))}
@@ -63,34 +96,49 @@ export function FieldInput({ field, item }: { field: Field; item: Item }) {
           {hint}
         </fieldset>
       );
-    case "image": {
-      const video = /\.(webm|mp4|mov)$/i.test(text);
+    }
+    case "image":
       return (
         <div className={className}>
-          <span>{field.label}</span>
-          <div className={a.image}>
-            {text && !video ? <img className={a.imagePreview} src={text} alt="" /> : <span className={a.imagePreview} />}
-            <div className={a.imageInputs}>
-              <input className={a.input} name={field.name} defaultValue={text} placeholder="/путь/к/файлу.jpg" />
-              <input className={a.file} type="file" name={`${field.name}__file`} accept={field.folder === "services" ? "image/*,video/*" : "image/*,application/pdf"} />
-            </div>
-          </div>
+          {label}
+          <ImageUpload name={field.name} value={str(value)} accept={field.accept} />
           {hint}
         </div>
       );
-    }
+    case "gallery":
+      return (
+        <div className={className}>
+          {label}
+          <Gallery name={field.name} value={arr<string>(value)} />
+          {hint ?? <small>Перетащите фото, чтобы поменять порядок. Новые фото сохранятся вместе с формой.</small>}
+        </div>
+      );
+    case "list":
+      return (
+        <div className={className}>
+          {label}
+          <ListInput name={field.name} value={arr<string>(value)} placeholder={field.placeholder} multiline={field.multiline} addLabel={field.addLabel} />
+          {hint}
+        </div>
+      );
+    case "rows":
+      return (
+        <div className={className}>
+          {label}
+          <RowsInput name={field.name} value={arr<Record<string, unknown>>(value)} columns={field.columns} addLabel={field.addLabel} />
+          {hint}
+        </div>
+      );
     case "textarea":
     case "html":
-    case "lines":
-    case "pairs":
-    case "json":
       return (
         <label className={className}>
-          <span>{field.label}</span>
+          {label}
           <textarea
-            className={`${a.textarea} ${field.type === "html" || field.type === "json" ? a.textareaTall : ""} ${field.type === "json" ? a.mono : ""}`}
+            className={`${a.textarea} ${field.type === "html" ? a.textareaTall : ""}`}
             name={field.name}
-            defaultValue={field.type === "html" ? text.replace(/<\/p>\s*<p>/g, "</p>\n\n<p>") : text}
+            placeholder={field.placeholder}
+            defaultValue={field.type === "html" ? htmlToText(str(value)) : str(value)}
           />
           {hint}
         </label>
@@ -98,13 +146,15 @@ export function FieldInput({ field, item }: { field: Field; item: Item }) {
     default:
       return (
         <label className={className}>
-          <span>{field.label}</span>
+          {label}
           <input
             className={a.input}
             name={field.name}
-            type={field.type === "number" ? "number" : field.type === "date" ? "date" : field.type === "url" ? "text" : "text"}
-            defaultValue={text}
-            required={"required" in field && field.required}
+            type="text"
+            inputMode={field.type === "number" ? "numeric" : field.type === "url" ? "url" : undefined}
+            defaultValue={field.type === "number" && !value ? "" : str(value)}
+            placeholder={"placeholder" in field ? field.placeholder : undefined}
+            required={required}
           />
           {hint}
         </label>

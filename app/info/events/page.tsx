@@ -32,9 +32,9 @@ function EventCard({ event, upcoming }: { event: IvsEvent; upcoming?: boolean })
 }
 
 export default function EventsPage() {
-  const eventRegistrationEmails = getRegistrationEmails();
   const sorted = [...getEvents()].sort((a, b) => b.date.localeCompare(a.date));
   const upcoming = sorted.filter((event) => isUpcoming(event)).reverse();
+  const eventRegistrationEmails = getRegistrationEmails(upcoming[0]);
   const archive = sorted.filter((event) => !isUpcoming(event));
 
   return (

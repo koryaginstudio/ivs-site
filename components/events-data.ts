@@ -19,6 +19,7 @@ export type IvsEvent = {
   photos?: string[]; // фотоотчёт «Как это было» — /public/events/gallery/<slug>/NN.jpg
   sourceUrl: string;
   externalUrl?: string; // у мероприятия свой сайт
+  registrationEmails?: string[]; // своя почта для заявок (из админки); пусто — адреса по умолчанию
 };
 
 // Фотоотчёт: файлы 01.jpg … NN.jpg в /events/gallery/<slug>/ (перенесены с Tilda 09.12.2026)

@@ -1,36 +1,79 @@
 import Link from "next/link";
-import { collections } from "@/lib/admin/collections";
-import { isEdited, loadList } from "@/lib/admin/data";
+import { findCollection } from "@/lib/admin/collections";
+import { loadList, loadSingle, type Item } from "@/lib/admin/data";
 import { AdminIcon } from "@/components/admin/AdminIcon";
 import a from "../admin.module.css";
 
-const groups = ["Структура", "Контент", "Компания", "Настройки"] as const;
+const list = (key: string) => loadList(findCollection(key)!);
+const plural = (n: number, forms: [string, string, string]) => {
+  const mod10 = n % 10;
+  const mod100 = n % 100;
+  return `${n} ${forms[mod10 === 1 && mod100 !== 11 ? 0 : mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20) ? 1 : 2]}`;
+};
+
+type Tile = { key: string; icon: string; title: string; value: number; note: string };
 
 export default function Dashboard() {
+  const today = new Date().toISOString().slice(0, 10);
+  const yearAgo = new Date(Date.now() - 365 * 864e5).toISOString().slice(0, 10);
+
+  const groups = list("competencies") as (Item & { items: unknown[] })[];
+  const services = groups.reduce((sum, group) => sum + (group.items?.length ?? 0), 0);
+  const pages = list("service-pages");
+  const withPhoto = pages.filter((page) => page.photo).length;
+  const news = list("news");
+  const freshNews = news.filter((item) => String(item.publishedAt ?? "") >= yearAgo).length;
+  const events = list("events");
+  const upcoming = events.filter((item) => String(item.date ?? "") >= today).length;
+  const projects = list("projects");
+  const partners = list("partners");
+  const reviews = list("reviews");
+  const vacancies = list("vacancies");
+  const requisites = (loadSingle(findCollection("requisites")!).rows as unknown[]) ?? [];
+
+  const tiles: Tile[] = [
+    { key: "competencies", icon: "layers", title: "Компетенции", value: groups.length, note: `${plural(groups.length, ["направление", "направления", "направлений"])}, внутри ${plural(services, ["услуга", "услуги", "услуг"])}` },
+    { key: "service-pages", icon: "doc", title: "Страницы услуг", value: pages.length, note: `с фото — ${withPhoto}, без фото — ${pages.length - withPhoto}` },
+    { key: "products", icon: "box", title: "Продукты в шапке", value: list("products").length, note: "пункты меню «Продукты»" },
+    { key: "projects", icon: "briefcase", title: "Опыт", value: projects.length, note: `${plural(projects.length, ["проект", "проекта", "проектов"])} в каталоге` },
+    { key: "news", icon: "news", title: "Новости", value: news.length, note: `за последний год — ${freshNews}` },
+    { key: "events", icon: "calendar", title: "Мероприятия", value: events.length, note: upcoming ? `предстоящих — ${upcoming}` : "предстоящих нет" },
+    { key: "partners", icon: "handshake", title: "Партнёры", value: partners.length, note: "по алфавиту автоматически" },
+    { key: "reviews", icon: "quote", title: "Отзывы", value: reviews.length, note: "благодарственные письма" },
+    { key: "vacancies", icon: "user", title: "Вакансии", value: vacancies.length, note: vacancies.length ? "открыты на сайте" : "сейчас нет вакансий" },
+    { key: "requisites", icon: "doc", title: "Реквизиты", value: requisites.length, note: "строк в карточке предприятия" },
+  ];
+
   return (
     <>
       <header className={a.top}>
         <div>
-          <h1>Панель управления сайтом</h1>
-          <p>Выберите раздел: добавляйте, меняйте и удаляйте записи — изменения сразу появляются на сайте.</p>
+          <h1>Обзор</h1>
+          <p>Что сейчас есть на сайте. Нажмите на плитку, чтобы перейти в раздел.</p>
         </div>
       </header>
-      {groups.map((group) => (
-        <section key={group}>
-          <h2 className={a.groupTitle}>{group}</h2>
-          <div className={a.cards}>
-            {collections.filter((col) => col.group === group).map((col) => (
-              <Link key={col.key} href={`/admin/${col.key}`} className={a.card}>
-                <span className={a.cardIcon}><AdminIcon name={col.icon} size={22} /></span>
-                {col.kind === "list" && <span className={a.count}>{loadList(col).length}</span>}
-                <h2>{col.title}</h2>
-                <p>{col.description}</p>
-                {isEdited(col) && <span className={a.badge}>Есть правки из админки</span>}
-              </Link>
-            ))}
-          </div>
-        </section>
-      ))}
+
+      <div className={a.stats}>
+        {tiles.map((tile) => (
+          <Link key={tile.key} href={`/admin/${tile.key}`} className={a.stat}>
+            <span className={a.statHead}>
+              <span className={a.cardIcon}><AdminIcon name={tile.icon} size={20} /></span>
+              {tile.title}
+            </span>
+            <strong>{tile.value}</strong>
+            <small>{tile.note}</small>
+          </Link>
+        ))}
+      </div>
+
+      <h2 className={a.groupTitle} style={{ marginTop: 32 }}>Быстрые действия</h2>
+      <div className={a.quick}>
+        <Link href="/admin/news/new" className={`${a.btn} ${a.btnGhost}`}><AdminIcon name="plus" />Новость</Link>
+        <Link href="/admin/events/new" className={`${a.btn} ${a.btnGhost}`}><AdminIcon name="plus" />Мероприятие</Link>
+        <Link href="/admin/projects/new" className={`${a.btn} ${a.btnGhost}`}><AdminIcon name="plus" />Проект</Link>
+        <Link href="/admin/service-pages/new" className={`${a.btn} ${a.btnGhost}`}><AdminIcon name="plus" />Услуга</Link>
+        <Link href="/admin/partners/new" className={`${a.btn} ${a.btnGhost}`}><AdminIcon name="plus" />Партнёр</Link>
+      </div>
     </>
   );
 }

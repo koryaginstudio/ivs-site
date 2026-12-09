@@ -4,25 +4,24 @@ import { requireAdmin } from "@/lib/admin/guard";
 import { collections } from "@/lib/admin/collections";
 import { AdminIcon } from "@/components/admin/AdminIcon";
 import { SideLink } from "@/components/admin/SideLink";
+import { LocalNotice } from "@/components/admin/LocalNotice";
 import { logout } from "../actions";
 import a from "../admin.module.css";
 
 export const metadata: Metadata = { title: "Админка ИВС", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
-const groups = ["Структура", "Контент", "Компания", "Настройки"] as const;
+const groups = ["Структура", "Контент", "Компания"] as const;
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
-  await requireAdmin();
+  const user = await requireAdmin();
   return (
     <div className={a.shell}>
       <aside className={a.side}>
         <Link href="/admin" className={a.brand}>
-          <img src="/ivs-mark-v2.svg" alt="" width={40} height={40} />
-          <span>
-            <strong>ИВС-Сети</strong>
-            <span>Панель управления</span>
-          </span>
+          <img src="/ivs-mark-v2.svg" alt="ИВС" width={40} height={40} />
+          <span aria-hidden="true" className={a.brandSlash}>/</span>
+          <strong>Панель управления</strong>
         </Link>
         <nav className={a.navGroup} aria-label="Обзор">
           <SideLink href="/admin" icon="home" label="Обзор" exact />
@@ -35,25 +34,31 @@ export default async function PanelLayout({ children }: { children: React.ReactN
             ))}
           </nav>
         ))}
+        <div className={a.navGroup}>
+          <SideLink href="/admin/builder" icon="plus" label="Добавить раздел" dashed />
+        </div>
         <div className={a.sideFoot}>
           <a href="/" target="_blank" rel="noopener noreferrer" className={a.navLink}>
             <AdminIcon name="site" />
             Открыть сайт
           </a>
-          <form action={logout}>
-            <button type="submit" className={a.navLink}>
-              <AdminIcon name="logout" />
-              Выйти
-            </button>
-          </form>
+          <div className={a.account}>
+            <span className={a.avatar} aria-hidden="true">{user.slice(0, 1).toUpperCase()}</span>
+            <span className={a.accountText}>
+              <small>Вы вошли под аккаунтом</small>
+              <strong title={user}>{user}</strong>
+            </span>
+            <form action={logout}>
+              <button type="submit" className={a.logout} title="Выйти из админки" aria-label="Выйти из админки">
+                <AdminIcon name="logout" />
+              </button>
+            </form>
+          </div>
         </div>
       </aside>
       <main className={a.main}>
-        <p className={a.local}>
-          <AdminIcon name="eye" />
-          Сейчас админка работает локально: правки сразу видны на сайте на этом компьютере. После переноса на сервер ИВС данные будут храниться в базе.
-        </p>
         {children}
+        <LocalNotice />
       </main>
     </div>
   );

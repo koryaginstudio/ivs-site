@@ -20,7 +20,7 @@ export const getServiceGroups = (): ServiceGroup[] => readStore("competencies", 
 // ---------- Страницы направлений и услуг (текст и фото) ----------
 // Текст в админке — простая разметка: «## » подзаголовок, «- » пункт списка, «1. » нумерованный пункт,
 // абзацы — через пустую строку.
-export type ServicePageEntry = { href: string; title: string; text: string; photo?: string | null };
+export type ServicePageEntry = { href: string; title: string; text: string; photo?: string | null; group?: string; groupHref?: string; isGroup?: boolean };
 
 export function blocksToText(blocks: ServiceBlock[]): string {
   return blocks
@@ -57,10 +57,16 @@ export function textToBlocks(text: string): ServiceBlock[] {
 /** Все направления и услуги из «Компетенций» + сохранённые тексты и фото. */
 export function getServicePageEntries(): ServicePageEntry[] {
   const stored = readStore<ServicePageEntry[]>("service-pages", []);
-  return getServiceGroups().flatMap((group) => [group, ...group.items]).map((link) => {
-    const saved = stored.find((entry) => entry.href === link.href);
-    return saved ? { ...saved, title: link.label } : { href: link.href, title: link.label, text: blocksToText(servicePages[link.href] ?? []), photo: null };
-  });
+  return getServiceGroups().flatMap((group) =>
+    [group, ...group.items].map((link) => {
+      const isGroup = link === group;
+      const meta = { title: link.label, group: isGroup ? "Страница направления" : group.label, groupHref: group.href, isGroup };
+      const saved = stored.find((entry) => entry.href === link.href);
+      return saved
+        ? { ...saved, ...meta }
+        : { href: link.href, text: blocksToText(servicePages[link.href] ?? []), photo: null, ...meta };
+    }),
+  );
 }
 
 export function getServicePage(href: string): { blocks: ServiceBlock[] | null; photo: string | null } {
@@ -125,4 +131,5 @@ export const getEvents = (): IvsEvent[] => readStore("events", baseEvents);
 export const findEventBySlug = (slug: string) => getEvents().find((event) => event.slug === slug && !event.externalUrl);
 
 /** Куда уходят заявки на мероприятия (Ирина Барская и общий ящик). */
-export const getRegistrationEmails = (): string[] => readStore("registration-emails", { emails: baseEmails }).emails;
+export const getRegistrationEmails = (event?: { registrationEmails?: string[] } | null): string[] =>
+  event?.registrationEmails?.length ? event.registrationEmails : readStore("registration-emails", { emails: baseEmails }).emails;
