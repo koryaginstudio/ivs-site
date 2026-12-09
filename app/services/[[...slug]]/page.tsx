@@ -99,7 +99,8 @@ export default async function ServicePage({ params }: Props) {
             ))}
           </div>
         ) : (
-          <div className={styles.layout}>
+          <div className={item ? styles.layout : styles.layoutGroup}>
+            {item ? (
             <aside className={styles.question}>
               <span className={styles.icon} aria-hidden="true">
                 <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
@@ -110,11 +111,22 @@ export default async function ServicePage({ params }: Props) {
               <h2>Наши специалисты ответят на любой интересующий вопрос по услуге</h2>
               <a href="#contacts" className={styles.outline}>Задать вопрос</a>
             </aside>
+            ) : (
+              // Направление: фото слева (1/3), состав справа (2/3). Пока фото нет — заглушка (правка 09.12.2026)
+              <figure className={styles.photo} aria-label={`Фото направления «${title}» — скоро`}>
+                <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="3" /><circle cx="9" cy="10" r="2" /><path d="m21 16-5-5-9 9" />
+                </svg>
+                <figcaption>Фото направления</figcaption>
+              </figure>
+            )}
             <div className={styles.content}>
-              <section className={styles.order} aria-label="Заказать услугу">
-                <p>Оформите заявку на услугу, мы свяжемся с вами в ближайшее время и ответим на все интересующие вопросы.</p>
-                <Link href={orderHref(title)} className={styles.button}>Заказать услугу ↗︎</Link>
-              </section>
+              {item && (
+                <section className={styles.order} aria-label="Заказать услугу">
+                  <p>Оформите заявку на услугу, мы свяжемся с вами в ближайшее время и ответим на все интересующие вопросы.</p>
+                  <Link href={orderHref(title)} className={styles.button}>Заказать услугу ↗︎</Link>
+                </section>
+              )}
 
               {!item && (
                 <section aria-label="Состав направления">

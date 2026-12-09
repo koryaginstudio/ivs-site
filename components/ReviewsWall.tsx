@@ -49,7 +49,7 @@ export function ReviewsWall({ reviews }: { reviews: Review[] }) {
                 {review.logo ? (
                   <span className={`${styles.mark} ${styles.markLogo}`}><img src={review.logo} alt="" width={56} height={56} loading="lazy" /></span>
                 ) : (
-                  <span className={styles.mark} aria-hidden="true">{review.mark}</span>
+                  <span className={styles.mark} title="Логотип не предоставлен" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M3 21h18M8 8h3M8 12h3M8 16h3" /></svg></span>
                 )}
                 <h2 className={styles.org}>{review.organization}</h2>
               </header>

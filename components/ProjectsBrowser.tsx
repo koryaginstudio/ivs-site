@@ -63,7 +63,7 @@ export function ProjectsBrowser({ projects }: { projects: ProjectPost[] }) {
   }, [phase, shown]);
 
   const selectGroup = (next: string | null) => {
-    const target = next === null || group === next ? null : next;
+    const target = next;
     setGroup(target);
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -132,6 +132,20 @@ export function ProjectsBrowser({ projects }: { projects: ProjectPost[] }) {
 
   return (
     <>
+      {/* Отрасль — компактный выпадающий список под заголовком вместо кнопок под сеткой (правка 09.12.2026) */}
+      <div className={s.projFilter} ref={tabsRef}>
+        <label htmlFor="proj-industry">Отрасль</label>
+        <span className={s.projSelect}>
+          <select id="proj-industry" value={group ?? "all"} onChange={(e) => selectGroup(e.target.value === "all" ? null : e.target.value)}>
+            {nodes.map((node) => (
+              <option key={node.key} value={node.value ?? "all"}>
+                {node.label} · {node.count}
+              </option>
+            ))}
+          </select>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+        </span>
+      </div>
       <div ref={stageRef} className={s.projStage} data-phase={phase}>
         <ul ref={gridRef} className={s.projGrid}>
           {shown.map((p, i) => (
@@ -156,24 +170,6 @@ export function ProjectsBrowser({ projects }: { projects: ProjectPost[] }) {
         </ul>
       </div>
 
-      {/* Группы отраслей: те же 5 групп, что в блоке «Отрасли» */}
-      <div className={s.projTabsScroll} ref={tabsRef}>
-        <div className={s.projTabs} role="group" aria-label="Проекты по отраслям">
-          {nodes.map((node) => (
-            <button
-              key={node.key}
-              type="button"
-              className={s.projTab}
-              data-active={group === node.value || undefined}
-              onClick={() => selectGroup(node.value)}
-              aria-pressed={group === node.value}
-            >
-              <span className={s.projTabLabel}>{node.label}</span>
-              <span className={s.projTabCount}>{node.count}</span>
-            </button>
-          ))}
-        </div>
-      </div>
     </>
   );
 }

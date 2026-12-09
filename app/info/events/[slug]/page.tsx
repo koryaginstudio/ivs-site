@@ -60,9 +60,23 @@ export default async function EventPage({ params }: Props) {
                 {event.about.map((text) => <p key={text}>{text}</p>)}
               </section>
             ) : null}
+            {event.photos?.length ? (
+              <section className={s.gallery} aria-label="Фотоотчёт">
+                <h2>Фотоотчёт</h2>
+                <ul>
+                  {event.photos.map((src, index) => (
+                    <li key={src}>
+                      <a href={src} target="_blank" rel="noopener noreferrer" aria-label={`Фото ${index + 1} — открыть крупно`}>
+                        <img src={src} alt="" loading="lazy" />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
             {event.program?.length ? (
               <section>
-                <h2 style={{ marginTop: event.about?.length ? 48 : 0 }}>Программа</h2>
+                <h2 style={{ marginTop: event.about?.length || event.photos?.length ? 48 : 0 }}>Программа</h2>
                 <ol className={s.program}>
                   {event.program.map((item) => (
                     <li key={item.time + item.title}>

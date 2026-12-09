@@ -71,6 +71,9 @@ export const nav: NavItem[] = [
           { label: "Защита критической информационной инфраструктуры", href: S + "informatsionnaya-bezopasnost/zashchita-kriticheskoy-informatsionnoy-infrastruktury/" },
           { label: "Защита персональных данных", href: S + "informatsionnaya-bezopasnost/zashchita-personalnykh-dannykh/" },
           { label: "Поставка, установка, настройка, администрирование средств обеспечения информационной безопасности", href: S + "informatsionnaya-bezopasnost/postavka-ustanovka-nastroyka-administrirovanie-sredstv-obespecheniya-informatsionnoy-bezopasnosti/" },
+          // Были на старом сайте и выпали при переносе (09.12.2026)
+          { label: "Kaspersky Unified Monitoring and Analysis Platform", href: S + "informatsionnaya-bezopasnost/kaspersky-unified-monitoring-and-analysis-platform/" },
+          { label: "Kaspersky Industrial CyberSecurity", href: S + "informatsionnaya-bezopasnost/kaspersky-industrial-cybersecurity/" },
         ],
       },
       {
@@ -404,8 +407,8 @@ export const requisites = {
 
 // Документы для форм (те же ссылки, что в футере).
 export const legal = {
-  policy: "https://ivs-corp.ru/include/licenses_detail.php",
-  agreement: "https://ivs-corp.ru/include/agreement_detail.php",
+  policy: "/policy/",
+  agreement: "/agreement/",
 };
 
 // «Заказать услугу» ведёт на форму заявки с выбранной услугой.

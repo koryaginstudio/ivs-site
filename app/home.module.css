@@ -2837,8 +2837,9 @@
   position: absolute;
   top: 0;
   /* по левому краю 3D-схемы, а не по центру над ней (правка 09.12.2026) */
-  /* 0.34 = половина сцены минус отступ 3D-модели (16% ширины) от левого края сцены */
-  left: calc(50% - min(123%, 870px) * 0.34);
+  /* по правому краю 3D-схемы (правка 09.12.2026): 0.34 = половина сцены минус поле модели */
+  left: auto;
+  right: calc(50% - min(123%, 870px) * 0.34);
   z-index: 2;
   display: inline-flex;
   align-items: center;
@@ -3055,23 +3056,69 @@
   .aboutPanel { padding: 0; }
   .aboutMain { padding: var(--space-32) var(--space-24); }
 }
-/* микропереход: ролик проявляется из красной плашки */
-.aboutMedia::after {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 28%;
-  pointer-events: none;
-  background: linear-gradient(90deg, #c92c31 0%, rgba(201, 44, 49, 0.6) 30%, rgba(201, 44, 49, 0.18) 65%, rgba(201, 44, 49, 0) 100%);
+/* микропереход: ролик растворяется в красной плашке — маска на самом блоке видео,
+   поэтому под ним виден настоящий фон плашки, без резкой границы (правка 09.12.2026) */
+.aboutMedia {
+  background: transparent;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.55) 14%, #000 34%);
+  mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.55) 14%, #000 34%);
 }
 @media (max-width: 940px) {
-  .aboutMedia::after {
-    inset: 0 0 auto 0;
-    width: auto;
-    height: 26%;
-    background: linear-gradient(180deg, #c92a30 0%, rgba(201, 42, 48, 0.5) 40%, rgba(201, 42, 48, 0) 100%);
+  .aboutMedia {
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.55) 14%, #000 34%);
+    mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.55) 14%, #000 34%);
   }
 }
 
 /* сцена сдвинута на -48px с 1200px - плашка идёт за ней */
-@media (min-width: 1200px) { .heroBrand { left: calc(50% - min(123%, 870px) * 0.34 - 48px); } }
+@media (min-width: 1200px) { .heroBrand { right: calc(50% - min(123%, 870px) * 0.34 + 48px); } }
+
+/* === Единый ритм отступов между блоками (правка 09.12.2026) ===
+   Было 64 + 64 = 128px пустоты между секциями. Теперь 48 + 48 = 96px,
+   на очень широких экранах 64 + 64. Первый блок после hero не отодвигается дополнительно. */
+.section,
+.cards {
+  padding-top: 48px;
+  padding-bottom: 48px;
+}
+.hero {
+  padding-bottom: 24px;
+}
+@media (min-width: 1760px) {
+  .section,
+  .cards {
+    padding-top: 64px;
+    padding-bottom: 64px;
+  }
+}
+@media (max-width: 760px) {
+  .section,
+  .cards {
+    padding-top: 36px;
+    padding-bottom: 36px;
+  }
+}
+
+/* Поиск в шапке: без чёрной рамки фокуса — подсвечивается само поле */
+.searchInput:focus-visible {
+  outline: none;
+}
+.searchField:focus-within {
+  border-color: color-mix(in srgb, var(--red_main) 35%, var(--hairline));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--red_main) 10%, transparent);
+}
+
+/* Опыт: фильтр отрасли под заголовком (правка 09.12.2026) */
+.projFilter { display: flex; align-items: center; gap: 12px; margin: -8px 0 24px; }
+.projFilter label { color: var(--text-muted); font: 500 14px/1 var(--font-sans); }
+.projSelect { position: relative; display: inline-flex; align-items: center; }
+.projSelect select {
+  appearance: none; -webkit-appearance: none;
+  height: 40px; padding: 0 40px 0 16px;
+  border: 1px solid var(--hairline); border-radius: 999px; background: #fff;
+  color: var(--Dark_text_elements); font: 500 15px/1 var(--font-sans); cursor: pointer;
+  transition: border-color .2s, box-shadow .2s;
+}
+.projSelect select:hover { border-color: var(--line-strong); }
+.projSelect select:focus-visible { outline: none; border-color: color-mix(in srgb, var(--red_main) 35%, var(--hairline)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--red_main) 10%, transparent); }
+.projSelect svg { position: absolute; right: 14px; pointer-events: none; color: var(--red_main); }

@@ -205,18 +205,13 @@ function AboutCompany({ label }: { label: string }) {
         ))}
       </ul>
       <section className={c.outro} aria-label="Наш принцип">
-        <div className={c.outroQuote}>
-          <svg width="40" height="32" viewBox="0 0 40 32" fill="currentColor" aria-hidden="true"><path d="M0 32V19.2C0 8.3 6 1.9 16.2 0l1.8 4.3C12.2 6 9.3 9.4 9 14h8v18H0Zm22 0V19.2C22 8.3 28 1.9 38.2 0L40 4.3C34.2 6 31.3 9.4 31 14h8v18H22Z" /></svg>
-          <blockquote>{outro.quote}</blockquote>
-          <p>{outro.text}</p>
-        </div>
-        <div className={c.outroCta}>
-          <p>{outro.cta}</p>
-          <Link href={outro.button.href} className={c.outroButton}>
-            {outro.button.label}
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
-          </Link>
-        </div>
+        <svg width="40" height="32" viewBox="0 0 40 32" fill="currentColor" aria-hidden="true"><path d="M0 32V19.2C0 8.3 6 1.9 16.2 0l1.8 4.3C12.2 6 9.3 9.4 9 14h8v18H0Zm22 0V19.2C22 8.3 28 1.9 38.2 0L40 4.3C34.2 6 31.3 9.4 31 14h8v18H22Z" /></svg>
+        <blockquote>{outro.quote}</blockquote>
+        <p>{outro.text} {outro.cta}.</p>
+        <Link href={outro.button.href} className={c.outroButton}>
+          {outro.button.label}
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+        </Link>
       </section>
     </article>
   );

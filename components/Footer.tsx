@@ -6,8 +6,8 @@ import { BackToTop } from "./BackToTop";
 // Документы — реальные ссылки старого сайта (проверены 20.11). «Использование cookie» -
 // наша страница /cookie/: отдельного документа у ИВС нет, текст взят из их cookie-уведомления.
 const legalDocs = [
-  { label: "Политика обработки персональных данных", href: "https://ivs-corp.ru/include/licenses_detail.php" },
-  { label: "Согласие на обработку персональных данных", href: "https://ivs-corp.ru/include/agreement_detail.php" },
+  { label: "Политика обработки персональных данных", href: "/policy/" },
+  { label: "Согласие на обработку персональных данных", href: "/agreement/" },
   { label: "Использование cookie", href: "/cookie/" },
   { label: "Реквизиты компании", href: "/company/requisites/" },
   {

@@ -55,11 +55,11 @@ export default function CookiePage() {
           <p>Ваш выбор сохраняется на 180 дней, после чего уведомление появится снова.</p>
           <p>
             Подробнее об обработке данных:{" "}
-            <a href="https://ivs-corp.ru/include/licenses_detail.php" className={s.staticLink}>
+            <a href="/policy/" className={s.staticLink}>
               Политика обработки персональных данных
             </a>{" "}
             и{" "}
-            <a href="https://ivs-corp.ru/include/agreement_detail.php" className={s.staticLink}>
+            <a href="/agreement/" className={s.staticLink}>
               Согласие на обработку персональных данных
             </a>
             .
