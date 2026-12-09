@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 const groups = ["Структура", "Контент", "Компания", "Настройки"] as const;
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
-  const user = await requireAdmin();
+  await requireAdmin();
   return (
     <div className={a.shell}>
       <aside className={a.side}>
@@ -36,7 +36,6 @@ export default async function PanelLayout({ children }: { children: React.ReactN
           </nav>
         ))}
         <div className={a.sideFoot}>
-          <p className={a.user}>Вы вошли как {user}</p>
           <a href="/" target="_blank" rel="noopener noreferrer" className={a.navLink}>
             <AdminIcon name="site" />
             Открыть сайт
