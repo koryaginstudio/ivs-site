@@ -26,6 +26,18 @@ export function ProjectsBrowser({ projects }: { projects: ProjectPost[] }) {
   const showcase = useMemo(() => projects.filter((p) => !SHOWCASE_HIDE.has(p.slug)), [projects]);
   const [shown, setShown] = useState(() => projects.filter((p) => !SHOWCASE_HIDE.has(p.slug)).slice(0, PAGE_SIZE));
   const [phase, setPhase] = useState<"idle" | "out" | "in">("idle");
+  const [open, setOpen] = useState(false);
+  const dropRef = useRef<HTMLDivElement>(null);
+
+  // список закрывается кликом мимо него
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => {
+      if (!dropRef.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, [open]);
   const stageRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLUListElement>(null);
   const tabsRef = useRef<HTMLDivElement>(null);
@@ -132,20 +144,46 @@ export function ProjectsBrowser({ projects }: { projects: ProjectPost[] }) {
 
   return (
     <>
-      {/* Отрасль — компактный выпадающий список под заголовком вместо кнопок под сеткой (правка 09.12.2026) */}
+      {/* Отрасль — свой выпадающий список в стиле сайта под заголовком (правка 09.12.2026) */}
       <div className={s.projFilter} ref={tabsRef}>
-        <label htmlFor="proj-industry">Отрасль</label>
-        <span className={s.projSelect}>
-          <select id="proj-industry" value={group ?? "all"} onChange={(e) => selectGroup(e.target.value === "all" ? null : e.target.value)}>
-            {nodes.map((node) => (
-              <option key={node.key} value={node.value ?? "all"}>
-                {node.label} · {node.count}
-              </option>
-            ))}
-          </select>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
-        </span>
+        <span className={s.projFilterLabel} id="proj-industry-label">Отрасль</span>
+        <div className={s.projDrop} ref={dropRef} data-open={open || undefined}>
+          <button
+            type="button"
+            className={s.projDropButton}
+            aria-haspopup="listbox"
+            aria-expanded={open}
+            aria-labelledby="proj-industry-label proj-industry-value"
+            onClick={() => setOpen((v) => !v)}
+            onKeyDown={(e) => { if (e.key === "Escape") setOpen(false); }}
+          >
+            <span id="proj-industry-value">{nodes.find((n) => n.value === group)?.label ?? "Все отрасли"}</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+          </button>
+          <ul className={s.projDropList} role="listbox" aria-labelledby="proj-industry-label">
+            {nodes.map((node) => {
+              const selected = group === node.value;
+              return (
+                <li key={node.key} role="option" aria-selected={selected}>
+                  <button
+                    type="button"
+                    tabIndex={open ? 0 : -1}
+                    data-selected={selected || undefined}
+                    onClick={() => { setOpen(false); if (!selected) selectGroup(node.value); }}
+                    onKeyDown={(e) => { if (e.key === "Escape") setOpen(false); }}
+                  >
+                    {node.label}
+                    {selected ? (
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7" /></svg>
+                    ) : null}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       </div>
+
       <div ref={stageRef} className={s.projStage} data-phase={phase}>
         <ul ref={gridRef} className={s.projGrid}>
           {shown.map((p, i) => (

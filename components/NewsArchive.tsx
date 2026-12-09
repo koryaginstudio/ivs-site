@@ -99,13 +99,12 @@ export function NewsArchive({ items }: { items: NewsPost[] }) {
 
           {preview ? (
             <aside className={s.previewPane} aria-label="Превью выбранной публикации" data-switching={!previewVisible || undefined}>
-              <Link href={newsItemHref(preview.slug)} className={s.previewLink} tabIndex={-1} aria-hidden="true">
+              <Link href={newsItemHref(preview.slug)} className={s.previewLink} tabIndex={-1} aria-hidden="true" title="Открыть материал">
                 <span className={s.previewMedia} key={preview.slug}>
                   {preview.image ? <img src={preview.image} alt="" /> : null}
                 </span>
                 <span className={s.previewCaption}>
                   <span>{formatNewsDate(preview.publishedAt)}</span>
-                  <span>Открыть материал</span>
                 </span>
               </Link>
             </aside>

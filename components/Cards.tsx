@@ -26,7 +26,7 @@ export function Cards() {
         ))}
       </div>
       <header className={styles.industriesHead}>
-        <SectionHead title="Отрасли" />
+        <SectionHead title="Отрасли" linkHref={projects} linkLabel="Все проекты" />
       </header>
       <ul className={`${s.cardGrid} ${s.cardGridGroups}`}>
         {industryGroups.map(({ slug, icon, label }) => (
@@ -35,15 +35,6 @@ export function Cards() {
           </li>
         ))}
       </ul>
-      {/* «Все проекты» под карточками отраслей (правка 09.12.2026) */}
-      <div className={styles.more}>
-        <a href={projects} className={s.headLink}>
-          Все проекты
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M7 17 17 7M8 7h9v9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </a>
-      </div>
     </Reveal>
   );
 }

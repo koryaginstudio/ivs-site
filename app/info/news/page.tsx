@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 
 export default async function NewsPage() {
   const items = onlyRecentNews(await getLatestNews(100));
-  const [featured, ...archive] = items;
+  const [featured] = items;
 
   return (
     <>
@@ -57,7 +57,8 @@ export default async function NewsPage() {
           <p className={s.empty}>Публикации скоро появятся.</p>
         )}
 
-        <NewsArchive items={archive} />
+        {/* в списке «за год» — все публикации, включая главную (иначе свежая новость в счёт не попадала) */}
+        <NewsArchive items={items} />
       </main>
       <Footer />
     </>

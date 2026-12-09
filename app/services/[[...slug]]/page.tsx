@@ -99,35 +99,15 @@ export default async function ServicePage({ params }: Props) {
             ))}
           </div>
         ) : (
-          <div className={item ? styles.layout : styles.layoutGroup}>
-            {item ? (
-            <aside className={styles.question}>
-              <span className={styles.icon} aria-hidden="true">
-                <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" />
-                  <path d="m8 10 3 3 5-5" />
-                </svg>
-              </span>
-              <h2>Наши специалисты ответят на любой интересующий вопрос по услуге</h2>
-              <a href="#contacts" className={styles.outline}>Задать вопрос</a>
-            </aside>
-            ) : (
-              // Направление: фото слева (1/3), состав справа (2/3). Пока фото нет — заглушка (правка 09.12.2026)
+          <div className={styles.layoutGroup}>
+            {/* Направление и услуга: фото слева (1/3), содержимое справа (2/3). Пока фото нет — заглушка (правка 09.12.2026) */}
               <figure className={styles.photo} aria-label={`Фото направления «${title}» — скоро`}>
                 <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <rect x="3" y="4" width="18" height="16" rx="3" /><circle cx="9" cy="10" r="2" /><path d="m21 16-5-5-9 9" />
                 </svg>
                 <figcaption>Фото направления</figcaption>
               </figure>
-            )}
             <div className={styles.content}>
-              {item && (
-                <section className={styles.order} aria-label="Заказать услугу">
-                  <p>Оформите заявку на услугу, мы свяжемся с вами в ближайшее время и ответим на все интересующие вопросы.</p>
-                  <Link href={orderHref(title)} className={styles.button}>Заказать услугу ↗︎</Link>
-                </section>
-              )}
-
               {!item && (
                 <section aria-label="Состав направления">
                   <h2>Что входит в направление</h2>
@@ -139,22 +119,37 @@ export default async function ServicePage({ params }: Props) {
                 </section>
               )}
 
-              {item && (description ? (
-                <Description blocks={description} />
-              ) : (
-                <div className={styles.description}>
-                  <p>
-                    Услуга входит в направление «{group.label}». Состав и сроки работ специалисты ЗАО «ИВС-Сети»
-                    подберут под вашу задачу — оставьте заявку или позвоните нам.
-                  </p>
-                  <h2>Другие услуги направления</h2>
-                  <ul>
-                    {group.items.filter((sub) => sub.href !== href).map((sub) => (
-                      <li key={sub.href}><Link href={sub.href}>{sub.label}</Link></li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
+              {item && (
+                <>
+                  {description ? (
+                    <Description blocks={description} />
+                  ) : (
+                    <div className={styles.description}>
+                      <p className={styles.lead}>
+                        Услуга входит в направление «{group.label}». Состав и сроки работ специалисты ЗАО «ИВС-Сети»
+                        подберут под вашу задачу — оставьте заявку или позвоните нам.
+                      </p>
+                    </div>
+                  )}
+                  <section className={styles.cta} aria-label="Заказать услугу">
+                    <div>
+                      <h2>Обсудим вашу задачу</h2>
+                      <p>Оставьте заявку — свяжемся в ближайшее время и ответим на вопросы.</p>
+                    </div>
+                    <Link href={orderHref(title)} className={styles.button}>Заказать услугу</Link>
+                  </section>
+                  {group.items.length > 1 && (
+                    <section aria-label="Другие услуги направления">
+                      <h2>Другие услуги направления</h2>
+                      <ul className={styles.subtypes}>
+                        {group.items.filter((sub) => sub.href !== href).map((sub) => (
+                          <li key={sub.href}><Link href={sub.href}>{sub.label}<span aria-hidden="true">↗︎</span></Link></li>
+                        ))}
+                      </ul>
+                    </section>
+                  )}
+                </>
+              )}
 
               {SHOW_SERVICE_PROJECTS && projects.length > 0 && (
                 <section aria-label="Реализованные проекты">

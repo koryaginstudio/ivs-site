@@ -1,15 +1,15 @@
 /* Реквизиты: на всю ширину, строки в две колонки (правка 09.12.2026) */
 .wrap { max-width: 1440px; margin: 0 auto 24px; padding: 0 clamp(16px, 4vw, 56px); box-sizing: border-box; }
 .card { padding: clamp(24px, 3vw, 40px); border: 1px solid var(--line); border-radius: 24px; background: #fff; }
-.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 8px; }
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
 .top h2 { margin: 0; font: 600 clamp(20px, 1.8vw, 26px)/1.2 var(--font-sans); letter-spacing: -0.02em; }
 .copyAll {
-  display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px;
-  border: 1px solid var(--line); border-radius: 999px; background: #fff;
-  color: var(--text-muted); font: 500 14px/1 var(--font-sans); cursor: pointer; transition: color .2s, border-color .2s, background .2s;
+  display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 18px;
+  border: 0; border-radius: 999px; background: var(--red_main);
+  color: #fff; font: 600 14px/1 var(--font-sans); cursor: pointer; transition: background .2s;
 }
-.copyAll:hover { color: var(--red_main); border-color: color-mix(in srgb, var(--red_main) 30%, var(--line)); }
-.copyAll[data-done="true"] { color: #1a8f4a; border-color: #bfe3cd; background: #f3fbf6; }
+.copyAll:hover { background: var(--red_pressed, #b5282b); }
+.copyAll[data-done="true"] { background: #1a8f4a; }
 .rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(32px, 4vw, 64px); margin: 0; }
 .row { display: grid; grid-template-columns: minmax(150px, 0.7fr) minmax(0, 1.3fr); gap: 6px 20px; padding: 16px 0; border-bottom: 1px solid var(--line); }
 .row dt { color: var(--text-muted); font: 500 15px/1.45 var(--font-sans); }
