@@ -275,3 +275,18 @@ a.partnerCard:focus-visible {
     transition: none;
   }
 }
+
+/* Лицензии и сертификаты */
+.licenses { max-width: 1440px; margin: -64px auto 0; padding: 0 clamp(16px, 4vw, 56px) clamp(48px, 6vw, 96px); }
+.licenseGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 24px; }
+.licenseGroup { margin: clamp(48px, 5vw, 72px) 0 24px; font: 600 clamp(22px, 2vw, 30px) / 1.25 var(--font-sans); letter-spacing: -0.01em; }
+.licenseCard { display: flex; flex-direction: column; gap: 14px; color: inherit; text-decoration: none; }
+.licenseSheet { display: grid; place-items: center; aspect-ratio: 210 / 297; overflow: hidden; border: 1px solid var(--line, #e4e4e7); border-radius: 12px; background: #fff; transition: transform .25s ease, box-shadow .25s ease; }
+.licenseSheet img { width: 100%; height: 100%; object-fit: contain; }
+a.licenseCard:hover .licenseSheet { transform: translateY(-4px); box-shadow: 0 16px 32px rgb(0 0 0 / 0.1); }
+a.licenseCard:hover .licenseTitle { color: var(--red_main); }
+.licenseBlank { padding: 24px; color: #a1a1aa; font: 500 13px / 1.4 var(--font-sans); text-align: center; }
+.licenseTitle { font: 500 14px / 1.45 var(--font-sans); transition: color .2s; }
+.licensePdf { display: inline-flex; margin-top: 32px; padding: 12px 20px; border-radius: 999px; background: var(--red_main); color: #fff; font: 600 14px / 1 var(--font-sans); text-decoration: none; }
+@media (max-width: 640px) { .licenseGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } .licenseTitle { font-size: 13px; } }
+@media (prefers-reduced-motion: reduce) { .licenseSheet { transition: none; } }

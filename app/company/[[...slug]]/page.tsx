@@ -12,6 +12,7 @@ import { Reviews } from "@/components/Reviews";
 import { about, aboutPage, nav, partnerLogos, partnerPages, partnersHref, type PartnerPage } from "@/components/ivs-content";
 import s from "../../projects/projects.module.css";
 import c from "../company.module.css";
+import { licenses, soutPdf, type License } from "@/components/licenses-data";
 
 export const revalidate = 300;
 
@@ -213,7 +214,7 @@ export default async function CompanyPage({ params }: Props) {
     );
   }
 
-  const isPending = slug === "licenses" || slug === "requisites";
+  const isPending = slug === "requisites";
   if (isPending) return <><Header /><DevelopmentPlaceholder title={page!.label} /><Footer /></>;
   const reviews = slug === "reviews" ? await getReviews() : [];
   const vacancies = slug === "vacancy" ? await getVacancies() : [];
@@ -229,9 +230,34 @@ export default async function CompanyPage({ params }: Props) {
 
         {slug === "reviews" && <Reviews standalone reviews={reviews} />}
         {slug === "vacancy" && <Vacancies vacancies={vacancies} />}
+        {slug === "licenses" && <LicensesGallery />}
         <ContactsBlock />
       </main>
       <Footer />
     </>
+  );
+}
+
+// Лицензии и СОУТ: скан открывается в новой вкладке; если скана нет — пустой лист с названием.
+function LicenseCard({ item }: { item: License }) {
+  const sheet = item.thumb
+    ? <img src={item.thumb} alt="" loading="lazy" />
+    : <span className={c.licenseBlank} aria-hidden="true">Скан будет добавлен</span>;
+  const body = <><span className={c.licenseSheet}>{sheet}</span><span className={c.licenseTitle}>{item.title}</span></>;
+  return item.image
+    ? <a className={c.licenseCard} href={item.image} target="_blank" rel="noopener noreferrer">{body}</a>
+    : <div className={c.licenseCard}>{body}</div>;
+}
+
+function LicensesGallery() {
+  const main = licenses.filter((item) => item.group === "licenses");
+  const sout = licenses.filter((item) => item.group === "sout");
+  return (
+    <section className={c.licenses}>
+      <div className={c.licenseGrid}>{main.map((item) => <LicenseCard key={item.title} item={item} />)}</div>
+      <h2 className={c.licenseGroup}>Специальная оценка условий труда</h2>
+      <div className={c.licenseGrid}>{sout.map((item) => <LicenseCard key={item.title} item={item} />)}</div>
+      <a className={c.licensePdf} href={soutPdf} target="_blank" rel="noopener noreferrer">Сводная ведомость СОУТ, PDF ↗</a>
+    </section>
   );
 }
