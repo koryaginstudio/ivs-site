@@ -1,0 +1,68 @@
+/* Раздел «Мероприятия»: список (ближайшие + архив) и страница мероприятия. */
+
+.section { padding-top: clamp(32px, 4vw, 48px); }
+.sectionTitle { margin: 0 0 24px; font: 600 clamp(24px, 2.2vw, 32px)/1.2 var(--font-sans); letter-spacing: -0.02em; }
+
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+
+.card {
+  display: flex; flex-direction: column; overflow: hidden;
+  border: 1px solid var(--line); border-radius: 20px; background: #fff;
+  color: inherit; text-decoration: none;
+  transition: transform .3s var(--ease-hover, ease), box-shadow .3s var(--ease-hover, ease);
+}
+.card:hover { transform: translateY(-4px); box-shadow: 0 18px 40px rgb(0 0 0 / .08); }
+.cover { aspect-ratio: 16 / 9; overflow: hidden; background: #f1f1f1; }
+.cover img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
+.card:hover .cover img { transform: scale(1.04); }
+.cardBody { display: flex; flex: 1; flex-direction: column; gap: 10px; padding: 20px 22px 22px; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px 14px; color: var(--text-muted); font: 500 13px/1.4 var(--font-sans); }
+.meta time { color: var(--red_main); font-weight: 600; }
+.cardTitle { margin: 0; font: 600 18px/1.35 var(--font-sans); letter-spacing: -0.01em; text-wrap: pretty; }
+.card:hover .cardTitle { color: var(--red_main); }
+.partners { margin: auto 0 0; padding-top: 6px; color: var(--text-muted); font: 400 14px/1.5 var(--font-sans); }
+.badge { align-self: flex-start; padding: 4px 10px; border-radius: 999px; background: var(--red_main); color: #fff; font: 600 12px/1.4 var(--font-sans); }
+
+.invite {
+  display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(24px, 4vw, 64px);
+  margin-top: clamp(32px, 4vw, 48px); padding: clamp(24px, 3vw, 40px);
+  border-radius: 24px; background: #f6f5f5;
+}
+.invite h2 { margin: 0 0 12px; font: 600 clamp(22px, 2vw, 28px)/1.25 var(--font-sans); letter-spacing: -0.02em; }
+.invite p { margin: 0; color: var(--text-muted); font: 400 16px/1.6 var(--font-sans); }
+
+/* Страница мероприятия */
+.hero { position: relative; overflow: hidden; border-radius: 28px; color: #fff; background: #111; }
+.hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .55; }
+.heroInner { position: relative; display: flex; flex-direction: column; gap: 14px; padding: clamp(32px, 6vw, 88px) clamp(24px, 5vw, 72px); }
+.heroMeta { display: flex; flex-wrap: wrap; gap: 6px 18px; font: 500 15px/1.5 var(--font-sans); opacity: .92; }
+.heroFormat { margin: 0; font: 500 16px/1.5 var(--font-sans); opacity: .9; }
+.hero h1 { max-width: 980px; margin: 0; font: 600 clamp(32px, 4.2vw, 60px)/1.05 var(--font-sans); letter-spacing: -0.035em; text-wrap: balance; }
+.heroSubtitle { margin: 0; font: 400 clamp(20px, 2vw, 28px)/1.3 var(--font-sans); }
+.free { align-self: flex-start; margin-top: 10px; padding: 8px 14px; border-radius: 999px; background: var(--red_main); font: 600 13px/1.2 var(--font-sans); letter-spacing: .04em; text-transform: uppercase; }
+
+.body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 360px); gap: clamp(32px, 5vw, 80px); padding-top: clamp(40px, 5vw, 64px); }
+.body h2 { margin: 0 0 20px; font: 600 clamp(24px, 2.2vw, 32px)/1.2 var(--font-sans); letter-spacing: -0.02em; }
+.about p { margin: 0 0 14px; font: 400 17px/1.7 var(--font-sans); text-wrap: pretty; }
+.program { margin: clamp(32px, 4vw, 48px) 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.program li { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 20px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.program time { color: var(--red_main); font: 600 15px/1.5 var(--font-sans); white-space: nowrap; }
+.program strong { display: block; font: 600 16px/1.45 var(--font-sans); }
+.program span { display: block; margin-top: 4px; color: var(--text-muted); font: 400 14px/1.5 var(--font-sans); }
+.aside { display: flex; flex-direction: column; gap: 20px; }
+.asideCard { padding: 24px; border-radius: 20px; background: #f6f5f5; }
+.asideCard dt { color: var(--text-muted); font: 500 12px/1.4 var(--font-sans); text-transform: uppercase; letter-spacing: .06em; }
+.asideCard dd { margin: 4px 0 16px; font: 500 15px/1.5 var(--font-sans); }
+.asideCard dd:last-child { margin-bottom: 0; }
+.source { color: var(--red_main); font: 600 14px/1.4 var(--font-sans); }
+.registration { margin-top: clamp(40px, 5vw, 64px); padding: clamp(24px, 3vw, 40px); border-radius: 24px; background: #f6f5f5; }
+.registration h2 { margin: 0 0 20px; font: 600 clamp(24px, 2.2vw, 32px)/1.2 var(--font-sans); }
+
+@media (max-width: 1100px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .body { grid-template-columns: 1fr; } }
+@media (max-width: 760px) { .invite { grid-template-columns: 1fr; } }
+@media (max-width: 640px) {
+  .grid { grid-template-columns: 1fr; }
+  .program li { grid-template-columns: 1fr; gap: 4px; }
+  .hero { border-radius: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { .card, .cover img { transition: none; } }

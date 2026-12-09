@@ -64,7 +64,7 @@ export function Footer() {
             <a href="/info/news/" className={s.footerLink}>
               Новости
             </a>
-            <a href="https://iteventpermkrai.tilda.ws/" className={s.footerLink}>
+            <a href="/info/events/" className={s.footerLink}>
               Мероприятия
             </a>
             <a href="/contacts/" className={s.footerLink}>

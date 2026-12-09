@@ -2,6 +2,7 @@ import { nav, directions } from "@/components/ivs-content";
 import type { ProjectPost } from "./projects";
 import type { NewsPost } from "./news";
 import { newsItemHref } from "./news-format";
+import { eventHref, events } from "@/components/events-data";
 
 // ================= Поиск по сайту =================
 // Индекс собирается из того же контента, что виден на сайте: меню и страницы,
@@ -44,6 +45,9 @@ export function staticEntries(): SearchEntry[] {
       href: d.href,
       text: d.items.join(" "),
     });
+  }
+  for (const e of events) {
+    entries.push({ title: e.title, category: "Мероприятия", href: eventHref(e), text: [e.format, e.partners, e.subtitle].filter(Boolean).join(" ") });
   }
   return entries;
 }
