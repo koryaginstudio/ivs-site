@@ -1,7 +1,7 @@
 // Наполнение — с текущего сайта ivs-corp.ru (меню, слайды, направления). Меняется дизайн, не контент.
 
 import { partnerLogos as rawPartnerLogos } from "./partners-data";
-import { partnerPages } from "./partner-pages-data";
+import { partnerPages, type PartnerPage } from "./partner-pages-data";
 import type { PartnerLogo } from "./partners-data";
 
 export const phone = { label: "+7 (342) 238-52-00", href: "tel:+73422385200", city: "Пермь" };
@@ -305,14 +305,56 @@ const partnerSortKey = (name: string) => {
 };
 const collator = new Intl.Collator("ru", { sensitivity: "base", numeric: true });
 
+// Официальные сайты вендоров, у которых на старом сайте не было своей страницы или ссылки (09.12.2026).
+// null — сайт не удалось подтвердить, ссылка не ставится.
+const partnerExtras: Record<string, { slug: string; site: string | null }> = {
+  "Microsoft": { slug: "microsoft", site: "https://www.microsoft.com/ru-ru/" },
+  "Acer": { slug: "acer", site: "https://www.acer.com/ru-ru" },
+  "Adobe": { slug: "adobe", site: "https://www.adobe.com/" },
+  "Лаборатория Касперского": { slug: "kaspersky", site: "https://www.kaspersky.ru/" },
+  "1С": { slug: "1c", site: "https://1c.ru/" },
+  "Dr.Web": { slug: "drweb", site: "https://www.drweb.ru/" },
+  "D-Link": { slug: "d-link", site: "https://www.dlink.ru/" },
+  "Код безопасности": { slug: "kod-bezopasnosti", site: "https://www.securitycode.ru/" },
+  "ELTEX": { slug: "eltex", site: "https://eltex-co.ru/" },
+  "АйТек ПРО": { slug: "aytek-pro", site: null },
+  "AlterOS": { slug: "alteros", site: "https://www.alter-os.ru/" },
+  "Dahua": { slug: "dahua", site: "https://www.dahuasecurity.com/ru" },
+  "IEK (ITK)": { slug: "iek", site: "https://www.iek.ru/" },
+  "Industronic": { slug: "industronic", site: "https://www.industronic.com/" },
+  "ИНФОТЕКС": { slug: "infotecs", site: "https://infotecs.ru/" },
+  "LTV/LPA": { slug: "ltv-lpa", site: "https://ltv-cctv.ru/" },
+  "Macroscop": { slug: "macroscop", site: "https://macroscop.com/" },
+  "QNAP": { slug: "qnap", site: "https://www.qnap.com/ru-ru" },
+  "VEEAM": { slug: "veeam", site: "https://www.veeam.com/ru" },
+  "VMware": { slug: "vmware", site: "https://www.vmware.com/" },
+  "ZyXEL": { slug: "zyxel", site: "https://www.zyxel.com/ru/ru" },
+};
+const partnerSiteFixes: Record<string, string> = {
+  "АСКОН": "https://ascon.ru/",
+  "CommuniGate Systems": "https://communigatepro.ru/",
+  "Content AI": "https://contentai.ru/",
+  "ИНФЕРИТ": "https://inferit.com/",
+  "InfoWatch": "https://www.infowatch.ru/",
+  "Positive Technologies": "https://www.ptsecurity.com/ru-ru/",
+  "RuSiem": "https://rusiem.com/",
+};
+const allPartnerPages: PartnerPage[] = [
+  ...partnerPages.map((page) => ({ ...page, site: page.site ?? partnerSiteFixes[page.name] ?? null })),
+  ...rawPartnerLogos
+    .filter((logo) => !partnerPages.some((page) => page.name === logo.name) && partnerExtras[logo.name])
+    .map((logo) => ({ slug: partnerExtras[logo.name].slug, name: logo.name, site: partnerExtras[logo.name].site, blocks: [] })),
+];
+
+// Все логотипы кликабельны: у каждого вендора есть страница на сайте.
 export const partnerLogos: Partner[] = [...rawPartnerLogos]
   .sort((a, b) => partnerSortKey(a.name) - partnerSortKey(b.name) || collator.compare(a.name, b.name))
   .map((partner) => {
-    const page = partnerPages.find((item) => item.name === partner.name);
+    const page = allPartnerPages.find((item) => item.name === partner.name);
     return page ? { ...partner, href: partnerHref(page.slug) } : partner;
   });
 
-export { partnerPages };
+export { allPartnerPages as partnerPages };
 export type { PartnerLogo };
 
 // Контакты — с ivs-corp.ru/contacts/.

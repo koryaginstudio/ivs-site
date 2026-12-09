@@ -2829,20 +2829,28 @@
   .projGrid { grid-template-columns: minmax(0,1fr); }
 }
 
-@media(min-width:1200px) { .glassScene { transform: translateX(-48px); } .heroBrand { margin-left: -48px; } }
+@media(min-width:1200px) { .glassScene { transform: translateX(-48px); } }
 .heroModel[data-mode="webgl"] { touch-action: pan-y; }
 
 /* --- Логотип «ИВС. Создаём будущее» над 3D-иллюстрацией --- */
 .heroBrand {
   position: absolute;
   top: 0;
-  left: 50%;
+  /* по левому краю 3D-схемы, а не по центру над ней (правка 09.12.2026) */
+  /* 0.34 = половина сцены минус отступ 3D-модели (16% ширины) от левого края сцены */
+  left: calc(50% - min(123%, 870px) * 0.34);
   z-index: 2;
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  /* без подложки: знак и слоган прямо над 3D (правка 09.12.2026) */
-  transform: translateX(-50%);
+  gap: 12px;
+  padding: 8px 20px 8px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 18px 40px -18px rgba(120, 20, 24, 0.35);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  white-space: nowrap;
   animation: heroBrandIn 0.9s var(--ease-hover, cubic-bezier(0.22, 1, 0.36, 1)) 0.35s both;
 }
 
@@ -2875,11 +2883,11 @@
 @keyframes heroBrandIn {
   from {
     opacity: 0;
-    transform: translate(-50%, -16px) scale(0.94);
+    transform: translateY(-16px) scale(0.94);
   }
   to {
     opacity: 1;
-    transform: translate(-50%, 0) scale(1);
+    transform: none;
   }
 }
 
@@ -2909,6 +2917,8 @@
     top: 0;
     left: 0;
     gap: 10px;
+    align-self: flex-start;
+    padding: 6px 16px 6px 6px;
     transform: none;
     animation-name: heroBrandInStatic;
   }
@@ -3045,3 +3055,23 @@
   .aboutPanel { padding: 0; }
   .aboutMain { padding: var(--space-32) var(--space-24); }
 }
+/* микропереход: ролик проявляется из красной плашки */
+.aboutMedia::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 28%;
+  pointer-events: none;
+  background: linear-gradient(90deg, #c92c31 0%, rgba(201, 44, 49, 0.6) 30%, rgba(201, 44, 49, 0.18) 65%, rgba(201, 44, 49, 0) 100%);
+}
+@media (max-width: 940px) {
+  .aboutMedia::after {
+    inset: 0 0 auto 0;
+    width: auto;
+    height: 26%;
+    background: linear-gradient(180deg, #c92a30 0%, rgba(201, 42, 48, 0.5) 40%, rgba(201, 42, 48, 0) 100%);
+  }
+}
+
+/* сцена сдвинута на -48px с 1200px - плашка идёт за ней */
+@media (min-width: 1200px) { .heroBrand { left: calc(50% - min(123%, 870px) * 0.34 - 48px); } }

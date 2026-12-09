@@ -55,6 +55,12 @@ export default function EventsPage() {
           </section>
         )}
 
+
+        <section className={s.section}>
+          <h2 className={s.sectionTitle}>Архив мероприятий</h2>
+          <div className={s.grid}>{archive.map((event) => <EventCard key={event.slug} event={event} />)}</div>
+        </section>
+
         {upcoming.length === 0 && (
           <section className={s.invite} aria-labelledby="events-invite">
             <div>
@@ -64,11 +70,6 @@ export default function EventsPage() {
             <EventRegistration eventTitle="Следующее мероприятие" emails={eventRegistrationEmails} policyHref={legal.policy} agreementHref={legal.agreement} />
           </section>
         )}
-
-        <section className={s.section}>
-          <h2 className={s.sectionTitle}>Архив мероприятий</h2>
-          <div className={s.grid}>{archive.map((event) => <EventCard key={event.slug} event={event} />)}</div>
-        </section>
       </main>
       <Footer />
     </>

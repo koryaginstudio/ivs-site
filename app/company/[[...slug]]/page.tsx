@@ -1,6 +1,7 @@
 import { DevelopmentPlaceholder } from "@/components/DevelopmentPlaceholder";
 import { getReviews, getVacancies } from "@/lib/company-content";
 import { Vacancies } from "@/components/Vacancies";
+import { PartnersGrid } from "@/components/PartnersGrid";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -134,23 +135,7 @@ function PartnersDirectory() {
         <h1>Партнёры</h1>
         <p>Ведущие российские и мировые производители оборудования и программного обеспечения. Нажмите на логотип, чтобы узнать о партнёре подробнее.</p>
       </header>
-      <ul className={c.partnerGrid}>
-        {partnerLogos.map((partner) => (
-          <li key={partner.name}>
-            {partner.href ? (
-              <Link className={c.partnerCard} href={partner.href} data-link="">
-                <img src={partner.logo} alt="" loading="lazy" />
-                <span>{partner.name}</span>
-              </Link>
-            ) : (
-              <div className={c.partnerCard}>
-                <img src={partner.logo} alt="" loading="lazy" />
-                <span>{partner.name}</span>
-              </div>
-            )}
-          </li>
-        ))}
-      </ul>
+      <PartnersGrid partners={partnerLogos.map(({ name, logo, href }) => ({ name, logo, href }))} />
     </article>
   );
 }

@@ -222,3 +222,19 @@
 
 /* ссылка «Все проекты» под карточками отраслей */
 .more { display: flex; justify-content: flex-end; margin-top: var(--space-24, 24px); }
+
+/* цифры — самостоятельная плашка над отраслями */
+.statsPanel {
+  padding: clamp(28px, 3vw, 44px) clamp(24px, 3.5vw, 56px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-28, 28px);
+  background: #f6f5f5;
+}
+.industriesHead {
+  margin-top: clamp(56px, 6vw, 96px);
+  margin-bottom: clamp(24px, 3vw, 40px);
+}
+.industriesHead > div { margin-bottom: 0; }
+@media (max-width: 760px) {
+  .statsPanel { padding: 24px; }
+}

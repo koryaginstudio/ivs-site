@@ -16,16 +16,17 @@ const stats = [
 export function Cards() {
   return (
     <Reveal as="section" className={s.cards} ariaLabel="Направления деятельности">
-      <header className={styles.intro}>
+      {/* Цифры отдельной плашкой, отрасли — своим блоком ниже (правка 09.12.2026: «преимущества и отрасли в одном») */}
+      <div className={`${styles.introStatement} ${styles.statsPanel}`} aria-label="ЗАО «ИВС-Сети» в цифрах">
+        {stats.map(({ value, label }) => (
+          <div className={styles.proof} key={value}>
+            <strong className={styles.proofValue}>{value}</strong>
+            <span className={styles.proofLabel}>{label}</span>
+          </div>
+        ))}
+      </div>
+      <header className={styles.industriesHead}>
         <SectionHead title="Отрасли" />
-        <div className={styles.introStatement} aria-label="ЗАО «ИВС-Сети» в цифрах">
-          {stats.map(({ value, label }) => (
-            <div className={styles.proof} key={value}>
-              <strong className={styles.proofValue}>{value}</strong>
-              <span className={styles.proofLabel}>{label}</span>
-            </div>
-          ))}
-        </div>
       </header>
       <ul className={`${s.cardGrid} ${s.cardGridGroups}`}>
         {industryGroups.map(({ slug, icon, label }) => (
