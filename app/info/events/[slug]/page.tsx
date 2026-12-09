@@ -5,7 +5,7 @@ import { EventRegistration } from "@/components/EventRegistration";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { legal } from "@/components/ivs-content";
-import { eventRegistrationEmails, events, eventsHref, findEvent, formatEventDate, isUpcoming } from "@/components/events-data";
+import { eventHref, eventRegistrationEmails, events, eventsHref, findEvent, formatEventDate, isUpcoming } from "@/components/events-data";
 import p from "../../../projects/projects.module.css";
 import s from "../events.module.css";
 
@@ -26,6 +26,7 @@ export default async function EventPage({ params }: Props) {
   const event = findEvent((await params).slug);
   if (!event) notFound();
   const upcoming = isUpcoming(event);
+  const nextEvent = events.filter((item) => item.slug !== event.slug && isUpcoming(item)).sort((a, b) => a.date.localeCompare(b.date))[0];
   const full = Boolean(event.about?.length || event.program?.length);
 
   return (
@@ -38,19 +39,35 @@ export default async function EventPage({ params }: Props) {
           <span aria-current="page">{event.title}</span>
         </nav>
 
+        {/* Поверх фото — только заголовок и подзаголовок; дата, место, формат и условия — строкой фактов ниже (правка 09.12.2026) */}
         <header className={s.hero}>
           <img src={event.cover} alt="" />
           <div className={s.heroInner}>
-            <div className={s.heroMeta}>
-              <time dateTime={event.date}>{formatEventDate(event.date)}</time>
-              {event.venue && <span>{event.venue}</span>}
-            </div>
-            <p className={s.heroFormat}>{event.format}</p>
             <h1>{event.title}</h1>
             {event.subtitle && <p className={s.heroSubtitle}>{event.subtitle}</p>}
-            <span className={s.free}>Участие бесплатное</span>
           </div>
         </header>
+
+        <dl className={s.facts}>
+          <div>
+            <dt>Дата</dt>
+            <dd><time dateTime={event.date}>{formatEventDate(event.date)}</time></dd>
+          </div>
+          {event.venue && (
+            <div>
+              <dt>Место</dt>
+              <dd>{event.venue}</dd>
+            </div>
+          )}
+          <div>
+            <dt>Формат</dt>
+            <dd>{event.format}</dd>
+          </div>
+          <div>
+            <dt>Участие</dt>
+            <dd>Бесплатное</dd>
+          </div>
+        </dl>
 
         <div className={s.body}>
           <div>
@@ -100,14 +117,29 @@ export default async function EventPage({ params }: Props) {
 
           <aside className={s.aside}>
             <dl className={s.asideCard}>
-              <dt>Дата</dt><dd>{formatEventDate(event.date)}</dd>
-              {event.venue && <><dt>Место</dt><dd>{event.venue}</dd></>}
               {event.address && <><dt>Адрес</dt><dd>{event.address}</dd></>}
               {event.partners && <><dt>Партнёры</dt><dd>{event.partners}</dd></>}
               <dt>Организатор</dt><dd>ЗАО «ИВС-Сети»</dd>
             </dl>
           </aside>
         </div>
+
+        {!upcoming && (
+          <section className={s.invite} aria-labelledby="event-next">
+            <div>
+              <h2 id="event-next">{nextEvent ? "Хотите на следующее мероприятие?" : "Ближайшее мероприятие готовится"}</h2>
+              <p>
+                Это мероприятие уже прошло. Оставьте контакты — пришлём приглашение и программу следующего, как только откроется регистрация.
+              </p>
+              {nextEvent && (
+                <p className={s.nextLink}>
+                  Ближайшее: <Link href={eventHref(nextEvent)}>{nextEvent.title}, {formatEventDate(nextEvent.date)}</Link>
+                </p>
+              )}
+            </div>
+            <EventRegistration eventTitle="Следующее мероприятие" emails={eventRegistrationEmails} policyHref={legal.policy} agreementHref={legal.agreement} />
+          </section>
+        )}
 
         {upcoming && (
           <section className={s.registration} id="registration">

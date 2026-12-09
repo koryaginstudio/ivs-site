@@ -118,7 +118,8 @@ export function createHeroScene(canvas,context) {
   const pitch = .566;
   const yaw = .545;
   const distance = 17;
-  const span = 10.18;
+  // 13.2 вместо 10.18: при повороте модель больше не упирается в края холста и не обрезается (правка 09.12.2026)
+  const span = 13.2;
   const camera = new T.OrthographicCamera(-span/2,span/2,span/2,-span/2,.1,95);
   camera.position.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch))
     .multiplyScalar(distance).add(look);

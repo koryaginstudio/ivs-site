@@ -75,3 +75,23 @@
 .gallery a:hover img { transform: scale(1.05); }
 .gallery a:focus-visible { outline: 2px solid var(--red_main); outline-offset: 2px; }
 @media (max-width: 640px) { .gallery ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } }
+
+/* Страница мероприятия: факты строкой под обложкой (правка 09.12.2026) */
+.hero .heroInner { justify-content: flex-end; min-height: clamp(280px, 30vw, 420px); gap: 12px; }
+.hero .heroSubtitle { max-width: 900px; opacity: .92; }
+.facts {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0;
+  margin: 16px 0 0; border: 1px solid var(--line); border-radius: 20px; background: #fff; overflow: hidden;
+}
+.facts > div { padding: 18px 24px; border-left: 1px solid var(--line); }
+.facts > div:first-child { border-left: 0; }
+.facts dt { color: var(--text-muted); font: 500 12px/1.4 var(--font-sans); text-transform: uppercase; letter-spacing: .06em; }
+.facts dd { margin: 4px 0 0; color: var(--Dark_text_elements); font: 600 16px/1.4 var(--font-sans); }
+.nextLink { margin-top: 16px !important; color: var(--Dark_text_elements) !important; }
+.nextLink a { color: var(--red_main); }
+@media (max-width: 640px) {
+  .facts { grid-template-columns: 1fr 1fr; }
+  .facts > div { border-left: 0; border-top: 1px solid var(--line); padding: 14px 16px; }
+  .facts > div:nth-child(-n + 2) { border-top: 0; }
+  .facts > div:nth-child(even) { border-left: 1px solid var(--line); }
+}

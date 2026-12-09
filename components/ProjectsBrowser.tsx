@@ -6,6 +6,23 @@ import { industryGroupOf, industryGroups } from "@/lib/project-filters";
 import s from "../app/home.module.css";
 
 const PAGE_SIZE = 8;
+
+// Иконки отраслей в выпадающем списке — те же 3D-картинки, что в блоке «Отрасли»
+const iconFile: Record<string, string> = { government: "government-large-flag" };
+const industryIcon = (icon?: string) => (icon ? `/industry-icons/gloss/${iconFile[icon] ?? icon}.webp` : null);
+
+function IndustryIcon({ icon }: { icon?: string }) {
+  const src = industryIcon(icon);
+  return (
+    <span className={s.projDropIcon} aria-hidden="true">
+      {src ? (
+        <img src={src} alt="" width={28} height={28} />
+      ) : (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5" /><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5" /><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5" /><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5" /></svg>
+      )}
+    </span>
+  );
+}
 const FADE_OUT_MS = 180;
 const SETTLE_MS = 420;
 
@@ -47,12 +64,13 @@ export function ProjectsBrowser({ projects }: { projects: ProjectPost[] }) {
   // «Все отрасли» + группы со счётчиками; пустые группы не показываем
   const nodes = useMemo(
     () => [
-      { key: "all", label: "Все отрасли", value: null as string | null, count: projects.length },
+      { key: "all", label: "Все отрасли", value: null as string | null, icon: undefined as string | undefined, count: projects.length },
       ...industryGroups
         .map((item) => ({
           key: item.slug,
           label: item.label,
           value: item.slug as string | null,
+          icon: item.icon as string | undefined,
           count: projects.filter((p) => item.industryIds.includes(p.industryId ?? -1)).length,
         }))
         .filter((node) => node.count > 0),
@@ -157,6 +175,7 @@ export function ProjectsBrowser({ projects }: { projects: ProjectPost[] }) {
             onClick={() => setOpen((v) => !v)}
             onKeyDown={(e) => { if (e.key === "Escape") setOpen(false); }}
           >
+            <IndustryIcon icon={nodes.find((n) => n.value === group)?.icon} />
             <span id="proj-industry-value">{nodes.find((n) => n.value === group)?.label ?? "Все отрасли"}</span>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
           </button>
@@ -172,7 +191,7 @@ export function ProjectsBrowser({ projects }: { projects: ProjectPost[] }) {
                     onClick={() => { setOpen(false); if (!selected) selectGroup(node.value); }}
                     onKeyDown={(e) => { if (e.key === "Escape") setOpen(false); }}
                   >
-                    {node.label}
+                    <span className={s.projDropName}><IndustryIcon icon={node.icon} />{node.label}</span>
                     {selected ? (
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7" /></svg>
                     ) : null}

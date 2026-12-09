@@ -3137,3 +3137,19 @@
 }
 .projDropList button:hover, .projDropList button:focus-visible { outline: none; background: var(--surface-200, #f5f4f4); }
 .projDropList button[data-selected] { color: var(--red_main); }
+.projDropButton { padding-left: 6px; }
+.projDropIcon { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--surface-200, #f5f4f4); color: var(--red_main); overflow: hidden; }
+.projDropIcon img { width: 28px; height: 28px; object-fit: contain; }
+.projDropName { display: inline-flex; align-items: center; gap: 10px; }
+.projDropList button { padding: 7px 12px 7px 7px; }
+.projDropList { min-width: 260px; }
+
+/* 3D-схема: камера отодвинута, холст больше — модель целиком в кадре при любом повороте.
+   Плашка ИВС сдвинута правее, к правому краю схемы (правка 09.12.2026) */
+.glassScene { width: min(148%, 1044px); }
+@media (min-width: 641px) { .heroBrand { right: calc(50% - min(123%, 870px) * 0.44); } }
+@media (min-width: 1200px) { .heroBrand { right: calc(50% - min(123%, 870px) * 0.44 + 48px); } }
+@media (max-width: 640px) {
+  .glassScene { width: min(134%, 528px); margin: -12% -17% -14%; transform: none; }
+}
+@media (min-width: 641px) and (max-width: 1199px) { .glassScene { transform: translateX(-28px); } }
