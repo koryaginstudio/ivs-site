@@ -35,7 +35,7 @@ export function Hero({ accent = false }: { accent?: boolean }) {
                 Знак не перерисован, слоган набран текстом, как в шапке старого сайта. */}
             <div className={s.heroBrand}>
               <img className={s.heroBrandMark} src="/ivs-mark-v2.svg" width={64} height={64} alt="ИВС" />
-              <span className={s.heroBrandSlogan}>Создаём будущее</span>
+              <span className={s.heroBrandSlogan}>Создаём<br />будущее</span>
             </div>
             <div className={s.glassScene}>
               <span className={s.blobA} aria-hidden="true" />

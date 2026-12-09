@@ -2835,36 +2835,32 @@
 /* --- Логотип «ИВС. Создаём будущее» над 3D-иллюстрацией --- */
 .heroBrand {
   position: absolute;
-  top: -8px;
+  top: 0;
   left: 50%;
   z-index: 2;
   display: inline-flex;
   align-items: center;
-  gap: 14px;
-  padding: 10px 22px 10px 10px;
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  border-radius: var(--radius-full);
-  background: rgba(255, 255, 255, 0.72);
-  box-shadow: 0 18px 40px -18px rgba(120, 20, 24, 0.35);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  white-space: nowrap;
+  gap: 10px;
+  /* без подложки: знак и слоган прямо над 3D (правка 09.12.2026) */
   transform: translateX(-50%);
   animation: heroBrandIn 0.9s var(--ease-hover, cubic-bezier(0.22, 1, 0.36, 1)) 0.35s both;
 }
 
 .heroBrandMark {
   flex: none;
-  width: 56px;
-  height: 56px;
+  width: 44px;
+  height: 44px;
   filter: drop-shadow(0 6px 14px rgba(216, 52, 55, 0.35));
   animation: heroBrandGlow 3.6s ease-in-out 1.2s infinite;
 }
 
 /* слоган с бегущим бликом фирменного красного */
 .heroBrandSlogan {
-  font: 700 clamp(18px, 1.6vw, 24px) / 1 var(--font-sans);
-  letter-spacing: 0.06em;
+  display: block;
+  /* межстрочный запас, чтобы точки «Ё» не срезались при background-clip: text */
+  padding-top: 0.12em;
+  font: 700 clamp(13px, 1.05vw, 16px) / 1.18 var(--font-sans);
+  letter-spacing: 0.01em;
   text-transform: uppercase;
   color: var(--Dark_text_elements);
   background: linear-gradient(100deg, var(--Dark_text_elements) 0 38%, var(--red_main) 48%, #ff8a8c 52%, var(--Dark_text_elements) 62% 100%);
@@ -2913,13 +2909,12 @@
     top: 0;
     left: 0;
     gap: 10px;
-    padding: 8px 16px 8px 8px;
     transform: none;
     animation-name: heroBrandInStatic;
   }
   .heroBrandMark {
-    width: 44px;
-    height: 44px;
+    width: 38px;
+    height: 38px;
   }
 }
 
@@ -3013,4 +3008,40 @@
 .sheetList .sheetOrder {
   color: var(--red_main);
   font-weight: 600;
+}
+
+/* --- «О компании»: ролик без рамки занимает всю правую половину плашки (правка 09.12.2026) --- */
+.aboutPanel {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0;
+  align-items: stretch;
+  padding: 0;
+}
+.aboutMain {
+  padding: 64px var(--space-48) 64px 64px;
+}
+.aboutMedia {
+  aspect-ratio: auto;
+  min-height: 100%;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+.aboutVideo {
+  position: absolute;
+  inset: 0;
+  object-position: center;
+}
+@media (max-width: 1100px) {
+  .aboutPanel { padding: 0; }
+  .aboutMain { padding: var(--space-48); }
+}
+@media (max-width: 940px) {
+  .aboutPanel { grid-template-columns: 1fr; gap: 0; padding: 0; }
+  .aboutMain { padding: var(--space-32); }
+  .aboutMedia { aspect-ratio: 16 / 9; min-height: 0; }
+}
+@media (max-width: 640px) {
+  .aboutPanel { padding: 0; }
+  .aboutMain { padding: var(--space-32) var(--space-24); }
 }

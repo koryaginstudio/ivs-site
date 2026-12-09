@@ -17,11 +17,7 @@ export function Cards() {
   return (
     <Reveal as="section" className={s.cards} ariaLabel="Направления деятельности">
       <header className={styles.intro}>
-        <SectionHead
-          title="Отрасли"
-          linkHref={projects}
-          linkLabel="Все проекты"
-        />
+        <SectionHead title="Отрасли" />
         <div className={styles.introStatement} aria-label="ЗАО «ИВС-Сети» в цифрах">
           {stats.map(({ value, label }) => (
             <div className={styles.proof} key={value}>
@@ -38,6 +34,15 @@ export function Cards() {
           </li>
         ))}
       </ul>
+      {/* «Все проекты» под карточками отраслей (правка 09.12.2026) */}
+      <div className={styles.more}>
+        <a href={projects} className={s.headLink}>
+          Все проекты
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M7 17 17 7M8 7h9v9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </a>
+      </div>
     </Reveal>
   );
 }

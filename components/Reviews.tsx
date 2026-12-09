@@ -239,7 +239,7 @@ export function Reviews({ standalone = false, reviews }: { standalone?: boolean;
               <footer className={styles.foot}>
                 <div className={styles.who}>
                   <span className={styles.author}>{review.author}</span>
-                  <span className={styles.role}>{review.role}</span>
+                  <span className={styles.role} title={review.role}>{review.role}</span>
                 </div>
                 {media?.doc ? (
                   <a
