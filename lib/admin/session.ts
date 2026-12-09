@@ -6,8 +6,13 @@ const enc = new TextEncoder();
 const b64url = (bytes: Uint8Array) =>
   btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 
+// ТЕСТОВЫЙ РЕЖИМ (по просьбе Антона 09.12.2026): пока входит кто угодно с любым логином и паролем.
+// Строгая проверка включается переменной ADMIN_STRICT=1 вместе с ADMIN_LOGIN, ADMIN_PASSWORD, ADMIN_SECRET.
+export const adminTestMode = () => process.env.ADMIN_STRICT !== "1";
+
+// В тестовом режиме без .env.local подпись делается запасным ключом — чтобы вход работал на любой копии сайта.
 function secret() {
-  return process.env.ADMIN_SECRET || "";
+  return process.env.ADMIN_SECRET || (adminTestMode() ? "ivs-admin-test-mode-only" : "");
 }
 
 async function sign(data: string) {

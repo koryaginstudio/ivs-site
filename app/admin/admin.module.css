@@ -122,3 +122,5 @@
   .aside { position: static; }
   .panel { grid-template-columns: 1fr; }
 }
+.testNote { display: flex; flex-direction: column; gap: 4px; margin-bottom: 20px; padding: 14px 16px; border: 1px solid #f1d3a7; border-radius: 14px; background: #fff8ec; color: #7a4f0e; font: 400 14px/1.5 var(--font-sans); text-align: left; }
+.testNote strong { font-weight: 600; color: #5e3b06; }

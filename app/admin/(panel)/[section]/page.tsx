@@ -67,6 +67,7 @@ export default async function SectionPage({ params, searchParams }: Props) {
       </header>
 
       {query.saved && <p className={`${a.notice} ${a.noticeOk}`}>Сохранено{savedTitle ? `: «${String(savedTitle)}»` : ""}. Изменения уже на сайте.</p>}
+      {query.error && <p className={`${a.notice} ${a.noticeErr}`} role="alert">{query.error}</p>}
       {query.deleted && <p className={`${a.notice} ${a.noticeOk}`}>Запись удалена.</p>}
       {query.reset && <p className={`${a.notice} ${a.noticeOk}`}>Раздел возвращён к исходным данным.</p>}
 

@@ -81,7 +81,13 @@ export async function readFields(fields: Field[], form: FormData): Promise<{ val
         break;
       case "image": {
         const file = form.get(`${field.name}__file`);
-        values[field.name] = file instanceof File && file.size > 0 ? await saveUpload(file, field.folder) : raw || null;
+        if (file instanceof File && file.size > 0) {
+          try {
+            values[field.name] = await saveUpload(file, field.folder);
+          } catch {
+            return { values, error: `Поле «${field.label}»: файл не загрузился — на этой копии сайта запись файлов недоступна. Укажите путь к файлу вручную.` };
+          }
+        } else values[field.name] = raw || null;
         break;
       }
       default:
