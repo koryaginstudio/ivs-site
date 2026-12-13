@@ -205,7 +205,7 @@
     transform var(--duration-base) var(--ease-out);
 }
 
-/* плашка «Заказать услугу» - ведёт на форму заявки */
+/* плашка «Задать вопрос» - ведёт на форму заявки */
 .directionLink {
   display: inline-flex;
   align-items: center;

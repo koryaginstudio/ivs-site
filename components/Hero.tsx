@@ -34,7 +34,7 @@ export function Hero({ accent = false }: { accent?: boolean }) {
             {/* Логотип «ИВС. Создаём будущее» над 3D - просьба руководства ИВС 24.11.2026.
                 Знак не перерисован, слоган набран текстом, как в шапке старого сайта. */}
             <div className={s.heroBrand}>
-              <img className={s.heroBrandMark} src="/ivs-mark-v2.svg" width={64} height={64} alt="ИВС" />
+              <img className={s.heroBrandMark} src="/ivs-mark-v2.svg" width={96} height={96} alt="ИВС" />
               <span className={s.heroBrandSlogan}>Создаём<br />будущее</span>
             </div>
             <div className={s.glassScene}>

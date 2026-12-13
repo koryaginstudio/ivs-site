@@ -1,8 +1,10 @@
 // Локальный снапшот полного каталога ivs-corp.ru (снят 23.11.2026).
 // Список, изображения и связи с фильтрами перенесены с четырёх страниц оригинального каталога.
+// Решение/Результат дотянуты со старого сайта 14.12.2026; featured — витрина главной.
 import type { ProjectPost } from "./projects";
 
-export const projectsSeed: ProjectPost[] = [
+export const projectsSeed: ProjectPost[] = 
+[
   {
     "slug": "tekhnicheskoe-perevooruzhenie-sistema-tekhnologicheskogo-videonablyudeniya-na-fabrike-i-proizvodstve",
     "title": "Техническое перевооружение. Система технологического видеонаблюдения на фабрике и производственном узле размола",
@@ -12,7 +14,10 @@ export const projectsSeed: ProjectPost[] = [
     "year": 2022,
     "description": "Техническое перевооружение системы видеонаблюдения за узлами и агрегатами, осуществляющими размол и транспортировку продукции",
     "image": "/projects/catalog/project-001.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/tekhnicheskoe-perevooruzhenie-sistema-tekhnologicheskogo-videonablyudeniya-na-fabrike-i-proizvodstve/"
+    "sourceUrl": "https://ivs-corp.ru/projects/tekhnicheskoe-perevooruzhenie-sistema-tekhnologicheskogo-videonablyudeniya-na-fabrike-i-proizvodstve/",
+    "solution": "В качестве ядра системы применены серверы Domination. Видеокамеры Hikvision и Айтек. Сети построены на коммутаторах Hikvision и TFortis. Источники питания Eaton. При монтаже применены оригинальные узлы крепления, устойчивые к агрессивной производственной среде",
+    "result": "Система обеспечивает дистанционный визуальный контроль за узлами и агрегатами. Обеспечивает своевременное обнаружение и предотвращение аварийных ситуаций",
+    "featured": false
   },
   {
     "slug": "montazh-i-puskonaladochnye-raboty-sistemy-razdeleniya-kholodnogo-i-goryachego-koridorov-i-modernizats",
@@ -23,7 +28,10 @@ export const projectsSeed: ProjectPost[] = [
     "year": 2022,
     "description": "Создание холодного коридора в ЦОДе. Установка нового источника бесперебойного питания и отключение уже существующих ИБП",
     "image": "/projects/catalog/project-002.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/montazh-i-puskonaladochnye-raboty-sistemy-razdeleniya-kholodnogo-i-goryachego-koridorov-i-modernizats/"
+    "sourceUrl": "https://ivs-corp.ru/projects/montazh-i-puskonaladochnye-raboty-sistemy-razdeleniya-kholodnogo-i-goryachego-koridorov-i-modernizats/",
+    "solution": "Выбрано оборудование: стеновые и потолочные панели C3 Solutions и ИБП Huawei. В действующем аппаратном зале собрали капсулу холодного коридора",
+    "result": "Без отключения электроснабжения встроили новый источник бесперебойного питания в систему электроснабжения ЦОДа. Установили капсулу холодного коридора. Тем самым повысили коэффициент полезного действия кондиционеров. Увеличили плотность установки вычислительного оборудования",
+    "featured": true
   },
   {
     "slug": "sozdanie-sistemy-bespereboynogo-pitaniya-servernogo-oborudovaniya-energosnabzhayushchey-kompanii-",
@@ -32,9 +40,12 @@ export const projectsSeed: ProjectPost[] = [
     "industryId": 102,
     "competencyIds": [],
     "year": 2023,
-    "description": null,
+    "description": "Повышение надежности, отказоустойчивости в работе серверного оборудования ИТ-инфраструктуры Заказчика, создание системы гарантированного электроснабжения",
     "image": "/projects/catalog/project-003.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/sozdanie-sistemy-bespereboynogo-pitaniya-servernogo-oborudovaniya-energosnabzhayushchey-kompanii-/"
+    "sourceUrl": "https://ivs-corp.ru/projects/sozdanie-sistemy-bespereboynogo-pitaniya-servernogo-oborudovaniya-energosnabzhayushchey-kompanii-/",
+    "solution": "Для выполнения задачи было принято решение: ∙ Организовать резервирование кабельной линии электропитания по схеме автоматического ввода резерва (АВР); ∙ Заменить источники бесперебойного питания, исходя из активной нагрузки на объектах; ∙ Организовать систему телекоммуникационных шкафов в серверных помещениях для размещения оборудования. ∙ Организовать распределительные сети гарантированного электроснабжения ответственных потребителей Заказчика (служба трейдинга, диспетчерская служба тепловых сетей и др.) ∙ Предоставить Заказчику возможность удаленного мониторинга параметров работы установленного оборудования электроснабжения. Ведение журнала событий в системе для разбора инцидентов и принятия оперативных решений. Для решения этих задач были выбраны поставщики оборудования C3 Solutions и ИБП Парус электро. Этот проект выполнен «под ключ», начиная с подготовки технического задания, проектной документации и реализации проекта",
+    "result": "Заказчик получил гарантированное электроснабжение ответственных потребителей, которое позволит им обеспечить бесперебойность работы всего активного оборудования независимо от того, что происходит на электросети",
+    "featured": true
   },
   {
     "slug": "postavka-oborudovaniya-obespechivayushchego-elektropitanie-klassa-a-na-predpriyatii-aviatsionnogo-i-",
@@ -45,7 +56,10 @@ export const projectsSeed: ProjectPost[] = [
     "year": 2019,
     "description": "· Организовать выделенное электропитание сетевого оборудования класса А, установленного в коммутационных шкафах от источника бесперебойного питания.",
     "image": "/projects/catalog/project-004.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/postavka-oborudovaniya-obespechivayushchego-elektropitanie-klassa-a-na-predpriyatii-aviatsionnogo-i-/"
+    "sourceUrl": "https://ivs-corp.ru/projects/postavka-oborudovaniya-obespechivayushchego-elektropitanie-klassa-a-na-predpriyatii-aviatsionnogo-i-/",
+    "solution": "В проекте использовалось оборудование российского производителя компании АО «Связь инжиниринг» ИБП Парус электро &nbsp;Были использованы: • Модульные 3-фазные источники бесперебойного питания, рассчитанные на полную мощность 200кВА/200кВт, с возможностью увеличения мощности и времени автономной работы • Стоечные 1-фазные источники бесперебойного питания. рассчитанные на полную мощность 6 кВт, с возможностью увеличения времени автономной работы",
+    "result": "Проект выполнен в полном соответствии с Техническим заданием, рекламаций не поступало. На данный момент реализуется второй этап, масштабирование решения на другие корпуса предприятия",
+    "featured": true
   },
   {
     "slug": "sistema-telefonnoy-svyazi-na-obektakh-proizvoditelya-kompleksnykh-udobreniy-",
@@ -54,9 +68,12 @@ export const projectsSeed: ProjectPost[] = [
     "industryId": 105,
     "competencyIds": [],
     "year": 2023,
-    "description": null,
+    "description": "Обеспечить связью объекты электроснабжения нового комбината",
     "image": "/projects/catalog/project-005.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/sistema-telefonnoy-svyazi-na-obektakh-proizvoditelya-kompleksnykh-udobreniy-/"
+    "sourceUrl": "https://ivs-corp.ru/projects/sistema-telefonnoy-svyazi-na-obektakh-proizvoditelya-kompleksnykh-udobreniy-/",
+    "solution": "Для выполнения требований безопасности и оперативных работ заказчику необходимо было установить сотовую и радиосвязь. Применили оборудование отечественного производителя «Агат». Установлена мини АТС. Выполнено подключение 150 телефонов Yealink",
+    "result": "На предприятии обеспечена оперативная связь, стабильная работа нового технологического оборудования. Благодаря связи обеспечена безопасность персонала от несчастных случаев",
+    "featured": true
   },
   {
     "slug": "proektirovanie-i-stroitelstvo-seti-svyazi-na-territorii-krupnogo-promyshlennogo-predpriyatiya-",
@@ -65,9 +82,12 @@ export const projectsSeed: ProjectPost[] = [
     "industryId": 105,
     "competencyIds": [],
     "year": 2023,
-    "description": null,
+    "description": "Обеспечить работу телефонной коммутированной связи общего назначения и подключить телефонную сеть общего пользования к другим телефонным станциям предприятия по потокам Е1, расширить план-нумерацию АТС",
     "image": "/projects/catalog/project-006.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/proektirovanie-i-stroitelstvo-seti-svyazi-na-territorii-krupnogo-promyshlennogo-predpriyatiya-/"
+    "sourceUrl": "https://ivs-corp.ru/projects/proektirovanie-i-stroitelstvo-seti-svyazi-na-territorii-krupnogo-promyshlennogo-predpriyatiya-/",
+    "solution": "Для решения задачи была выбрана АТС Агат. Выбор оборудования обусловлен соответствием требованиям к поставщикам услуг: отечественный производитель, грамотная техническая поддержка специалистов.&nbsp;&nbsp;Наши специалисты сертифицированы вендором и имеют право на участие в развёртывании, настройке, написании технической документации, связанной с аппаратным обеспечением производителя",
+    "result": "Модернизирована телефонная сеть: развёрнуто 208 аналоговых телефонов и 2048 IP-телефонов",
+    "featured": true
   },
   {
     "slug": "postavka-i-vnedrenie-v-infrastrukturu-otechestvennogo-ngfw-na-krupnom-promyshlennom-predpriyatii",
@@ -76,9 +96,12 @@ export const projectsSeed: ProjectPost[] = [
     "industryId": 105,
     "competencyIds": [],
     "year": 2023,
-    "description": null,
+    "description": "Выбрать и внедрить в инфраструктуру Российский NGFW для замены ушедшего с рынка зарубежного аналога&nbsp;",
     "image": "/projects/catalog/project-007.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/postavka-i-vnedrenie-v-infrastrukturu-otechestvennogo-ngfw-na-krupnom-promyshlennom-predpriyatii/"
+    "sourceUrl": "https://ivs-corp.ru/projects/postavka-i-vnedrenie-v-infrastrukturu-otechestvennogo-ngfw-na-krupnom-promyshlennom-predpriyatii/",
+    "solution": "Совместно с заказчиком протестированы несколько отечественных решений класса NGFW. В результате тестов был выбран NGFW UserGate",
+    "result": "Спроектирована, развернута и настроена защита периметра предприятия; Настроено управление доступом, межсетевое экранирование, обеспечено прозрачное использование интернет-канала. Обеспечены единые политики безопасности для 5 филиалов предприятия",
+    "featured": true
   },
   {
     "slug": "sozdanie-edinogo-pochtovogo-domena-dlya-gosudarstvennykh-i-munitsipalnykh-uchrezhdeniy",
@@ -89,7 +112,10 @@ export const projectsSeed: ProjectPost[] = [
     "year": 2021,
     "description": "Найти альтернативу Microsoft Exchange Server в рамках программы импортозамещения;",
     "image": "/projects/catalog/project-008.svg",
-    "sourceUrl": "https://ivs-corp.ru/projects/sozdanie-edinogo-pochtovogo-domena-dlya-gosudarstvennykh-i-munitsipalnykh-uchrezhdeniy/"
+    "sourceUrl": "https://ivs-corp.ru/projects/sozdanie-edinogo-pochtovogo-domena-dlya-gosudarstvennykh-i-munitsipalnykh-uchrezhdeniy/",
+    "solution": "На основе проведенных тестовых эксплуатаций была выбрана российская платформа объединенных коммуникаций Communigate Pro",
+    "result": "На текущий момент платформа насчитывает более 30 000 активных пользователей Настроены сервисы: электронная почта, обмен мгновенными сообщениями, корпоративное облако файлов, календари, задачи, заметки",
+    "featured": false
   },
   {
     "slug": "postavka-i-vnedrenie-sertifitsirovannoy-platformy-virtualizatsii-dlya-organov-gosudarstvennoy-vlasti",
@@ -98,9 +124,12 @@ export const projectsSeed: ProjectPost[] = [
     "industryId": 95,
     "competencyIds": [],
     "year": 2022,
-    "description": null,
+    "description": "Провести миграцию на Российскую платформу виртуализации в рамках программы импортозамещения",
     "image": "/projects/catalog/project-009.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/postavka-i-vnedrenie-sertifitsirovannoy-platformy-virtualizatsii-dlya-organov-gosudarstvennoy-vlasti/"
+    "sourceUrl": "https://ivs-corp.ru/projects/postavka-i-vnedrenie-sertifitsirovannoy-platformy-virtualizatsii-dlya-organov-gosudarstvennoy-vlasti/",
+    "solution": "Интегрировать российскую платформу виртуализации в инфраструктуру заказчика; Осуществить миграцию существующих информационных ресурсов на российскую платформу виртуализации",
+    "result": "Спроектирована, развернута и настроена российская платформа виртуализации; Проведена миграция более 10 000 виртуальных машин с платформы VMware и Hyper-V на Soft ZVirt; Настроен портал самообслуживания; Настроен портал офицера безопасности",
+    "featured": true
   },
   {
     "slug": "raboty-po-sozdaniyu-sistemy-zashchity-informatsionnoy-sistemy-personalnykh-dannykh-informatsionnaya-",
@@ -109,9 +138,12 @@ export const projectsSeed: ProjectPost[] = [
     "industryId": 95,
     "competencyIds": [],
     "year": 2018,
-    "description": null,
+    "description": "Обеспечить защиту персональных данных в информационных системах в «Департаменте земельных отношений администрации города Перми»",
     "image": "/projects/catalog/project-010.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/raboty-po-sozdaniyu-sistemy-zashchity-informatsionnoy-sistemy-personalnykh-dannykh-informatsionnaya-/"
+    "sourceUrl": "https://ivs-corp.ru/projects/raboty-po-sozdaniyu-sistemy-zashchity-informatsionnoy-sistemy-personalnykh-dannykh-informatsionnaya-/",
+    "solution": "Сотрудники отдела выполнили: •&nbsp;&nbsp;&nbsp;&nbsp;Анализ организационно-распорядительных документов в области информационной безопасности; •&nbsp;&nbsp;&nbsp;&nbsp;Анализ существующих мер защиты на соответствие требований регуляторов; •&nbsp;&nbsp;&nbsp;&nbsp;Анализ систем доступа и прав пользователей к информации; •&nbsp;&nbsp;&nbsp;&nbsp;Консультирование Заказчика по вопросам защиты персональных данных.",
+    "result": "Подготовлен полный комплект организационно-распорядительной документации по защите персональных данных, модель угроз безопасности, технический проект системы защиты информации",
+    "featured": true
   },
   {
     "slug": "obespechenie-zashchity-konfidentsialnoy-informatsii",
@@ -120,9 +152,12 @@ export const projectsSeed: ProjectPost[] = [
     "industryId": 95,
     "competencyIds": [],
     "year": 2021,
-    "description": null,
+    "description": "Обеспечить защиту&nbsp;конфиденциальной информации и персональных данных в информационной системе Заказчика",
     "image": "/projects/catalog/project-011.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/obespechenie-zashchity-konfidentsialnoy-informatsii/"
+    "sourceUrl": "https://ivs-corp.ru/projects/obespechenie-zashchity-konfidentsialnoy-informatsii/",
+    "solution": "Спроектировать систему защиты информации; Разработать организационно-распорядительную документацию; Подготовить систему к аттестации.",
+    "result": "Внедрена система защиты информации; Система успешно аттестована на соответствия требованиям информационной безопасности",
+    "featured": false
   },
   {
     "slug": "motazh-slabotochnykh-setey-i-avtomatizatsii-inzhenernykh-sistem-stendovoy-bazy-dlya-ispytaniy-agrega",
@@ -135,7 +170,10 @@ export const projectsSeed: ProjectPost[] = [
     "year": 2018,
     "description": "Выполнить монтаж и пуско-наладку обеспечивающих инженерных систем производственного здания на основании существующего проекта.",
     "image": "/projects/catalog/project-012.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/motazh-slabotochnykh-setey-i-avtomatizatsii-inzhenernykh-sistem-stendovoy-bazy-dlya-ispytaniy-agrega/"
+    "sourceUrl": "https://ivs-corp.ru/projects/motazh-slabotochnykh-setey-i-avtomatizatsii-inzhenernykh-sistem-stendovoy-bazy-dlya-ispytaniy-agrega/",
+    "solution": "В результате выполнения работ была осуществлена: Автоматизация системы водоснабжения (АВК) систем пожаротушения ( Система автоматического включения пожарных насосов по нажатию одной из кнопок у пожарных кранов, Система заполнения резервуаров и поддержка поддержания уровня воды); Автоматизации системы вентиляции административно-бытовых помещений и производственного корпуса (АОВ) &nbsp;- системой автоматизации приточных и вытяжных вентиляционных систем предусмотрены: система автоматического регулирования температуры приточного воздуха, поступающего в вентилируемых помещениях, &nbsp;система управления противопожарными клапанами по сигналу пожарной сигнализации, система управления вентиляцией дымоудаления); Монтаж и пуск в эксплуатацию структурированных кабельных сетей (СКС) &nbsp;для подключения телефонии, компьютеров и периферийных устройств; Монтаж и пуск в эксплуатацию автоматизации тепломеханических решений индивидуального теплового пункта; Монтаж и пуск в эксплуатацию пожарной и охранной сигнализации и системы оповещения (АПС); Монтаж и пуск в эксплуатацию автоматического пожаротушения (АПТ); Монтаж и пуск в эксплуатацию автоматизации оборудования резервуаров (АТК) &nbsp;(системой автоматизации оборудования предусмотрена система контроля и сигнализации уровня при переполнении емкостей для слива продукта).",
+    "result": "Все необходимые работы были выполненны в полном объеме. Заказчиком оценены представленные и &nbsp;реализованные в дальнейшем предложения &nbsp;по расширению, дополнению и оптимизации решений существующего проекта, направленные на увеличение надежности реализуемых систем.",
+    "featured": false
   },
   {
     "slug": "obespechenie-zashchity-personalnykh-dannykh",
@@ -148,7 +186,10 @@ export const projectsSeed: ProjectPost[] = [
     "year": 2019,
     "description": "Обеспечить защиту персональных данных в информационных системах Организации в соответствии с требованиями 152-ФЗ «О персональных данных»",
     "image": "/projects/catalog/project-013.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/obespechenie-zashchity-personalnykh-dannykh/"
+    "sourceUrl": "https://ivs-corp.ru/projects/obespechenie-zashchity-personalnykh-dannykh/",
+    "solution": "Сотрудники отдела выполнили: Анализ организационно-распорядительных документов в области информационной безопасности; Анализ существующих мер защиты на соответствие требований регуляторов; Анализ систем доступа и прав пользователей к информации; Инвентаризацию; Консультирование Заказчика по вопросам защиты ПДн.",
+    "result": "Подготовлен полный комплект организационно-распорядительной документации по защите персональных данных в соответствии с требованиями 152-ФЗ, технический проект системы защиты информации. Заказчик успешно прошел проверку Роскомнадзор по соблюдению требований 152-ФЗ «О персональных данных».",
+    "featured": false
   },
   {
     "slug": "tsentralnoe-obsluzhivanie-arm-polzovateley",
@@ -161,7 +202,10 @@ export const projectsSeed: ProjectPost[] = [
     "year": 2015,
     "description": "Обеспечить функционирование технических средств обработки информации.",
     "image": "/projects/catalog/project-014.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/tsentralnoe-obsluzhivanie-arm-polzovateley/"
+    "sourceUrl": "https://ivs-corp.ru/projects/tsentralnoe-obsluzhivanie-arm-polzovateley/",
+    "solution": "Обслужить стационарные АРМ; Обслужить переносные АРМ; Обслужить мобильные АРМ; Обслужить устройства печати и сканирования документов; Обслужить источники бесперебойного питания; Обслужить копировально-множительную технику.",
+    "result": "Внедрена система учета обращений пользователей; Заявки на обслуживание технических средств и ПО выполняются в рамках SLA.",
+    "featured": false
   },
   {
     "slug": "ogranizatsiya-zashchishchennogo-i-kontroliruemogo-dostupa-k-lokalnym-setevym-resursam",
@@ -172,9 +216,12 @@ export const projectsSeed: ProjectPost[] = [
       415
     ],
     "year": 2019,
-    "description": null,
+    "description": "Произвести замену Microsoft TMG",
     "image": "/projects/catalog/project-015.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/ogranizatsiya-zashchishchennogo-i-kontroliruemogo-dostupa-k-lokalnym-setevym-resursam/"
+    "sourceUrl": "https://ivs-corp.ru/projects/ogranizatsiya-zashchishchennogo-i-kontroliruemogo-dostupa-k-lokalnym-setevym-resursam/",
+    "solution": "Организовать защищенный контролируемый доступ к локальным сетевым ресурсам",
+    "result": "Произведены монтаж и пуско-наладка сертифицированных технических средств; Перенесены правила доступа и публикаций.",
+    "featured": false
   },
   {
     "slug": "montazh-i-pusko-naladka-oborudovaniya",
@@ -187,7 +234,10 @@ export const projectsSeed: ProjectPost[] = [
     "year": 2019,
     "description": "Произвести монтаж и пуско-наладку оборудования.",
     "image": "/projects/catalog/project-016.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/montazh-i-pusko-naladka-oborudovaniya/"
+    "sourceUrl": "https://ivs-corp.ru/projects/montazh-i-pusko-naladka-oborudovaniya/",
+    "solution": "Разработать проект по монтажу необходимого оборудования; Произвести монтаж этого оборудования; Произвести пуско-наладку; Произвести конфигурацию и настройку.",
+    "result": "Разработан проект монтажа оборудования исходя из конфигурации объектов ЦОД; Собрано и смонтировано оборудование, произведена настройка компонентов согласно требованиям проекта.",
+    "featured": false
   },
   {
     "slug": "litsenzii-dlya-oborudovaniya-i-smartnet-cisco-na-pao-permenergosbyt",
@@ -196,9 +246,12 @@ export const projectsSeed: ProjectPost[] = [
     "industryId": 102,
     "competencyIds": [],
     "year": 2019,
-    "description": null,
+    "description": "Продлить ежегодную техническую поддержку оборудования CISCO на ПАО \"Пермэнергосбыт\".",
     "image": "/projects/catalog/project-017.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/litsenzii-dlya-oborudovaniya-i-smartnet-cisco-na-pao-permenergosbyt/"
+    "sourceUrl": "https://ivs-corp.ru/projects/litsenzii-dlya-oborudovaniya-i-smartnet-cisco-na-pao-permenergosbyt/",
+    "solution": "Нашей компанией были проведены все необходимые работы по продлению ТО оборудования заказчика и подобраны оптимальные лицензии для успешной работы оборудования.",
+    "result": "Проведена и продлена ежегодная техническая поддержка оборудования; Поставлены лицензии SmartNet на необходимые устройства.",
+    "featured": false
   },
   {
     "slug": "modernizatsiya-sistemy-ucheta-obrashcheniy-polzovateley",
@@ -211,7 +264,10 @@ export const projectsSeed: ProjectPost[] = [
     "year": 2021,
     "description": "Обновить ПО службы по централизованному приему всех обращений пользователей.",
     "image": "/projects/catalog/project-018.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/modernizatsiya-sistemy-ucheta-obrashcheniy-polzovateley/"
+    "sourceUrl": "https://ivs-corp.ru/projects/modernizatsiya-sistemy-ucheta-obrashcheniy-polzovateley/",
+    "solution": "Обновить сервис по приему и обработке обращений; Мигрировать необходимые процессы; Предоставить отчетность.",
+    "result": "Обновлена и настроена система на базе бесплатного ПО; Мигрированы процессы; Расширен каталог услуг.",
+    "featured": false
   },
   {
     "slug": "povysheniya-bystrodeystviya-formirovaniya-otchetov-v-biznes-sisteme-na-baze-1s-predpriyatie-8-0",
@@ -224,7 +280,10 @@ export const projectsSeed: ProjectPost[] = [
     "year": 2007,
     "description": "Повышение быстродействия бизнес - системы 1С: Предприятие 8.0 с настройками дисковой подсистемы сервера СУБД, ОС Windows Server 2003 для сервера СУБД и терминального сервера, а также СУБД SQL Server 2005.",
     "image": "/projects/catalog/project-019.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/povysheniya-bystrodeystviya-formirovaniya-otchetov-v-biznes-sisteme-na-baze-1s-predpriyatie-8-0/"
+    "sourceUrl": "https://ivs-corp.ru/projects/povysheniya-bystrodeystviya-formirovaniya-otchetov-v-biznes-sisteme-na-baze-1s-predpriyatie-8-0/",
+    "solution": "Повысить отказоустойчивость и доступность данных Снизить дисковые очереди на сервере СУБД; Настроить отсутствие взаимных блокировок в базе данных; Уменьшить время выполнения ночной обработки документов; Создать общий комфорт при работе в бизнес-системе; Значительно уменьшить время при вызове дерева структуры подчиненности документов; Уменьшить время при проведении документов; Предоставить возможность использования устаревших моделей ПК для работы с бизнес приложением за счет использования терминального сервера.",
+    "result": "Формирование целевых количественных критериев (метрик) и методов оценки быстродействия бизнес-приложений на базе 1С:Предприятие 8.0; Сбор и анализ данных о текущем состоянии вычислительных платформ бизнес-системы 1С:Предприятие 8.0; Формирование отчета о текущем состоянии, на основе анализа конфигурации серверов СУБД и терминального сервера, а также параметров настроек СУБД MS SQL 2005; Разработка решений для повышения быстродействия бизнес-системы 1С:Предприятие 8.0 на основе результатов анализа обработанных данных: Разработка решений для СУБД MS SQL 2005; Разработка решений для вычислительной платформы СУБД MS SQL 2005; Разработка решений для терминального сервера; Разработка решений для дисковых подсистем.",
+    "featured": false
   },
   {
     "slug": "sozdanie-sistemy-ucheta-polzovateley",
@@ -237,7 +296,10 @@ export const projectsSeed: ProjectPost[] = [
     "year": 2013,
     "description": "Создать службу по централизованному приему всех обращений пользователей.",
     "image": "/projects/catalog/project-020.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/sozdanie-sistemy-ucheta-polzovateley/"
+    "sourceUrl": "https://ivs-corp.ru/projects/sozdanie-sistemy-ucheta-polzovateley/",
+    "solution": "Создать сервис по приему и обработке обращений; Внедрить необходимые процессы; Предоставить отчетность.",
+    "result": "Развернута и настроена система на базе бесплатного ПО; Разработаны и внедрены регламенты обращений; Произведено обучение пользователей по работе в системе.",
+    "featured": false
   },
   {
     "slug": "nastroyka-rabochego-mesta-polzovatelya-v-permskoy-finansovo-proizvodstvennoy-gruppe",
@@ -248,9 +310,12 @@ export const projectsSeed: ProjectPost[] = [
       415
     ],
     "year": 0,
-    "description": null,
+    "description": "Создать типовое рабочее место с возможностью работы в корпоративной сети.",
     "image": "/projects/catalog/project-021.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/nastroyka-rabochego-mesta-polzovatelya-v-permskoy-finansovo-proizvodstvennoy-gruppe/"
+    "sourceUrl": "https://ivs-corp.ru/projects/nastroyka-rabochego-mesta-polzovatelya-v-permskoy-finansovo-proizvodstvennoy-gruppe/",
+    "solution": "Созданы два типовых рабочих места: для работы через терминальный доступ и для операционной деятельности",
+    "result": "Установлено необходимо ПО; Проведено обучение работе пользователей с АРМ.",
+    "featured": false
   },
   {
     "slug": "servis-korporativnoy-pochty-i-gruppovoy-raboty-dlya-ooo-uk-eks",
@@ -261,9 +326,12 @@ export const projectsSeed: ProjectPost[] = [
       415
     ],
     "year": 2013,
-    "description": null,
+    "description": "Отказаться от использования локальных почтовых серверов.",
     "image": "/projects/catalog/project-022.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/servis-korporativnoy-pochty-i-gruppovoy-raboty-dlya-ooo-uk-eks/"
+    "sourceUrl": "https://ivs-corp.ru/projects/servis-korporativnoy-pochty-i-gruppovoy-raboty-dlya-ooo-uk-eks/",
+    "solution": "Мигрировать данные с собственных серверов на облачного провайдера; Настроить политики доставки и хранения почтовых сообщений; Обеспечить доступ к электронной почте.",
+    "result": "Разработан проект сервиса корпоративной почты и групповой работы; Настроен террант Office 365; Перенесены все данные в облачный сервис с локальных почтовых серверов; Произведено обучение пользователей работе с облачными сервисами.",
+    "featured": false
   },
   {
     "slug": "predostavlenie-servisa-tsentralizovannoy-pechati",
@@ -274,9 +342,12 @@ export const projectsSeed: ProjectPost[] = [
       415
     ],
     "year": 2013,
-    "description": null,
+    "description": "Оптимизировать эксплуатационные затраты; Улучшить эргономику и экологию офисных помещений; Вывести сервис на аутсорсинг.",
     "image": "/projects/catalog/project-023.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/predostavlenie-servisa-tsentralizovannoy-pechati/"
+    "sourceUrl": "https://ivs-corp.ru/projects/predostavlenie-servisa-tsentralizovannoy-pechati/",
+    "solution": "Создать комфортную и эргономичную офисную среду за счет: Перехода с распределенной на централизованную схему размещения печатного оборудования, что позволит снизить общее количество устройств печати в 10-20 раз; Создание выделенных помещений (Центров печати) для печатного оборудования с созданием необходимых условий эксплуатации.",
+    "result": "Резкое снижение парка печатного оборудования, с предоставлением оборудования повышенной производительностью и, соответствующей потребности, устойчивостью к нагрузкам. Снижение эксплуатационных затрат (расходные материалы, запасные части, работы по обслуживанию и ремонту, без стоимости бумаги) ориентировочно с 128’000 руб. (1,60 руб. за оттиск) до 48’000 руб.(0,60 руб. за оттиск). Оптимизация затрат и облесение комфортной и экологической офисной среды. Переход с распределенной схемы размещения печатного оборудования на централизованную; Внедрение Систем авторизации пользователей на доступ к оборудованию и учета выполненных работ; Возможность масштабировать сервис печати в рамках одного здания и тиражировать по всем зданиям.",
+    "featured": false
   },
   {
     "slug": "modernizatsiya-seti-peredachi-dannykh",
@@ -287,9 +358,12 @@ export const projectsSeed: ProjectPost[] = [
       415
     ],
     "year": 2007,
-    "description": null,
+    "description": "Интеграция локальной сети передачи данных с единой федеральной сетью передачи данных с централизованным управлением в филиале АО \"Гознак\" в г. Краснокамск.",
     "image": "/projects/catalog/project-024.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/modernizatsiya-seti-peredachi-dannykh/"
+    "sourceUrl": "https://ivs-corp.ru/projects/modernizatsiya-seti-peredachi-dannykh/",
+    "solution": "Объединить Пермский филиал с сетью регионов; Перенастроить активное сетевое оборудование; Перенастроить базовые сетевые службы и сервисы; Обеспечить доступность служб и сервисов с АРМ пользователей.",
+    "result": "Региональная сеть интегрирована с федеральной; Настроено сетевое оборудование и сервисы; АРМ пользователей успешно интегрированы в федеральную сеть.",
+    "featured": false
   },
   {
     "slug": "zakupka-litsenziy-dlya-ministerstva-territorialnoy-bezopasnosti-permskogo-kraya",
@@ -298,9 +372,12 @@ export const projectsSeed: ProjectPost[] = [
     "industryId": 95,
     "competencyIds": [],
     "year": 2019,
-    "description": null,
+    "description": "Легализовать купленные и расположенные на территории заказчика персональные компьютеры, поставленные иной компанией без програмного обеспечения.",
     "image": "/projects/catalog/project-025.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/zakupka-litsenziy-dlya-ministerstva-territorialnoy-bezopasnosti-permskogo-kraya/"
+    "sourceUrl": "https://ivs-corp.ru/projects/zakupka-litsenziy-dlya-ministerstva-territorialnoy-bezopasnosti-permskogo-kraya/",
+    "solution": "Наша компания изучила возникшую проблему, оценила рынок ПО и предложила заказчику несколько вариантов лицензирования парка его персональных компьютеров.",
+    "result": "Нашей компанией было предложено лицензионное програмное обеспечение Microsoft: неисключительные права на лицензионное ПО Microsoft. Министерству территориальной безопасности была предложена лицензионная операционная система Microsoft Windows 10.",
+    "featured": false
   },
   {
     "slug": "postavka-sistemy-khraneniya-dannykh-storage-huawei-dlya-ao-permskiy-porokhovoy-zavod",
@@ -309,9 +386,12 @@ export const projectsSeed: ProjectPost[] = [
     "industryId": 105,
     "competencyIds": [],
     "year": 0,
-    "description": null,
+    "description": "Получить дополнительное место для хранения и повысить скорость обработки производственных данных на промышленном предприятии Кировского района города Перми.",
     "image": "/projects/catalog/project-026.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/postavka-sistemy-khraneniya-dannykh-storage-huawei-dlya-ao-permskiy-porokhovoy-zavod/"
+    "sourceUrl": "https://ivs-corp.ru/projects/postavka-sistemy-khraneniya-dannykh-storage-huawei-dlya-ao-permskiy-porokhovoy-zavod/",
+    "solution": "Нашей компанией было решено расширить систему хранения данных на крупном заводе в Кировском районе города Перми за счет поставки необходимого оборудования.",
+    "result": "Под требования и задачи предприятия была выбрана для поставки система хранения данных Storage Head Huawei OceanStorage.",
+    "featured": false
   },
   {
     "slug": "postavka-oborudovaniya-dispetchirovaniya-proizvodstva-na-chaykovskiy-filial-ao-gazprom-bytovye-siste",
@@ -320,9 +400,12 @@ export const projectsSeed: ProjectPost[] = [
     "industryId": 96,
     "competencyIds": [],
     "year": 2019,
-    "description": null,
+    "description": "Автоматизировать внесение данных и внедрение пооперационного учета в ERP систему на АО Газпром бытовые системы.",
     "image": "/projects/catalog/project-027.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/postavka-oborudovaniya-dispetchirovaniya-proizvodstva-na-chaykovskiy-filial-ao-gazprom-bytovye-siste/"
+    "sourceUrl": "https://ivs-corp.ru/projects/postavka-oborudovaniya-dispetchirovaniya-proizvodstva-na-chaykovskiy-filial-ao-gazprom-bytovye-siste/",
+    "solution": "Нашей компанией было решено подключить оборудование ERP, что позволило минимизировать ошибки и внедрить партионный и пооперационный учет на предприятии.",
+    "result": "На АО Газпром бытовые системы было поставлено ERP оборудование: Принтер штрихкода Citizen Сканер штрихкода Datalogic PowerScan Сканер штрихкода Solaris Терминал сбора данных Point Mobile Промышленный компьютер \"Регистратор производственных данных\" с закрытым корпусом Стенд для установки",
+    "featured": false
   },
   {
     "slug": "postavka-komplektov-personalnogo-kompyutera-tonkogo-klienta-i-monoblokov-na-ao-permskiy-porokhovoy-z",
@@ -331,9 +414,12 @@ export const projectsSeed: ProjectPost[] = [
     "industryId": 105,
     "competencyIds": [],
     "year": 2018,
-    "description": null,
+    "description": "Модернизировать компьютерный парк промышленного предприятия Кировского района города Перми",
     "image": "/projects/catalog/project-028.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/postavka-komplektov-personalnogo-kompyutera-tonkogo-klienta-i-monoblokov-na-ao-permskiy-porokhovoy-z/"
+    "sourceUrl": "https://ivs-corp.ru/projects/postavka-komplektov-personalnogo-kompyutera-tonkogo-klienta-i-monoblokov-na-ao-permskiy-porokhovoy-z/",
+    "solution": "При выполнении поставленной задачи нашей компанией был использован тонкий клиент. Это позволило снизить затраты на модернизацию и продлить жизненный цикл техники за счет виртуализации рабочих мест.",
+    "result": "Наша компания произвела поставку на промышленное предприятие Кировского района города Перми всю необходимую технику: комплекты персонального компьютера, комплекты тонкого клиента, моноблоки Lenovo и ноутбуки HP",
+    "featured": false
   },
   {
     "slug": "migratsiya-na-rossiyskuyu-platformu-virtualizatsii",
@@ -344,9 +430,12 @@ export const projectsSeed: ProjectPost[] = [
       415
     ],
     "year": 2019,
-    "description": null,
+    "description": "В рамках программы импортозамещения провести миграцию на Российскую платформу виртуализации",
     "image": "/projects/catalog/project-029.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/migratsiya-na-rossiyskuyu-platformu-virtualizatsii/"
+    "sourceUrl": "https://ivs-corp.ru/projects/migratsiya-na-rossiyskuyu-platformu-virtualizatsii/",
+    "solution": "Развернуть российскую платформу виртуализации; Мигрировать существующие ресурсы на российскую платформу виртуализации.",
+    "result": "Спроектирована развернута и настроена российская платформа виртуализации; Проведена миграция всех ВМ с платформы VMware и Hyper-V; Настроен портал самообслуживания; Настроен портал офицера безопасности.",
+    "featured": false
   },
   {
     "slug": "sozdanie-infrastruktury-udalennogo-dostupa-mobilnykh-polzovateley-k-integrirovannomu-banku-dannykh-i",
@@ -357,9 +446,12 @@ export const projectsSeed: ProjectPost[] = [
       415
     ],
     "year": 0,
-    "description": null,
+    "description": "Доступ мобильных пользователей к интегрированному банку данных ИЦ ГУВД Пермского края используется Notebook, Tablet PC или Pocket PC оснащенный оборудованием для подключения к сети CDMA. Данное оборудование обеспечивает подключение к сети провайдера со скоростью до 153 Кбит/c, которой достаточно для работы с интегрированным банком данных даже с учетом загруженности каналов связи и скорости передвижения мобильных пользователей.",
     "image": "/projects/catalog/project-030.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/sozdanie-infrastruktury-udalennogo-dostupa-mobilnykh-polzovateley-k-integrirovannomu-banku-dannykh-i/"
+    "sourceUrl": "https://ivs-corp.ru/projects/sozdanie-infrastruktury-udalennogo-dostupa-mobilnykh-polzovateley-k-integrirovannomu-banku-dannykh-i/",
+    "solution": "Организовать передачу данных от мобильных пользователей к интегрированному банку данных; Разграничить права доступа и обеспечить достаточную степень безопасности ИТ-инфраструктуры ГУВД; Снизить затраты на почтовые расходы и междугородную телефонную связь; Сократить время реагирования сотрудников органов внутренних дел на сообщения о чрезвычайных ситуациях.",
+    "result": "Подготовка проектно-сметной документации по проекту: &nbsp; &nbsp; &nbsp; &nbsp;• Разработка технического решения; &nbsp; &nbsp; &nbsp; &nbsp;• Разработка технического проекта.",
+    "featured": false
   },
   {
     "slug": "unifikatsiya-bazovykh-servisov-v-sootvetstvii-s-korporativnymi-standartami-na-baze-platformy-windows",
@@ -370,9 +462,12 @@ export const projectsSeed: ProjectPost[] = [
       415
     ],
     "year": 0,
-    "description": null,
+    "description": "Внедрить сервисы на базе Microsoft Windows Server 2003 с Active Directory и почтовой системой Microsoft Exchange. Стандартизировать программные средства согласно корпоративным стандартам ОАО «Лукойл», организация единой точки регистрации в системе, повышение эффективности и качества предоставляемых услуг обмена сообщениями, а также подключение к общекорпоративному каталогу ресурсов организаций Группы «Лукойл».",
     "image": "/projects/catalog/project-031.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/unifikatsiya-bazovykh-servisov-v-sootvetstvii-s-korporativnymi-standartami-na-baze-platformy-windows/"
+    "sourceUrl": "https://ivs-corp.ru/projects/unifikatsiya-bazovykh-servisov-v-sootvetstvii-s-korporativnymi-standartami-na-baze-platformy-windows/",
+    "solution": "Подготовить проектно-сметную документацию по проекту: &nbsp; &nbsp; &nbsp; &nbsp;• Разработка технического задания; &nbsp; &nbsp; &nbsp; &nbsp;• Разработка эскизного проекта; &nbsp; &nbsp; &nbsp; &nbsp;• Разработка технического проекта. Выполненить работы по развертыванию инфраструктуры согласно технической документации в ЦОД; Выполненить работы по развертыванию инфраструктуры согласно технической документации в предприятиях региональной группы ОАО «ЛУКОЙЛ»: &nbsp; &nbsp; &nbsp; &nbsp;• ООО «ЛУКОЙЛ-Пермь»; &nbsp; &nbsp; &nbsp; &nbsp;• ООО «ЛУКОЙЛ-Пермнефтеоргсинтез»; &nbsp; &nbsp; &nbsp; &nbsp;• ООО «ЛУКОЙЛ-Пермнефтепродукт»; &nbsp; &nbsp; &nbsp; &nbsp;• ООО «Пермнефтегазпереработка». Настроить программное обеспечение и оборудование согласно технической документации с разработкой рабочего проекта; Разработать проект миграции пользователей в новую инфраструктуру; Выполненить работы по миграции пользователей в новую инфраструктуру.",
+    "result": "Предоставлен каталог различных приложений, которые используются на предприятиях региональной группы; Обеспечена единая регистрация бизнес-пользователей для доступа к базовым сервисам, ресурсам и унифицированной почтовой системе; Обеспечены бизнес-пользователи единой адресной книгой; Уменьшено общее количество обслуживающих почту серверов; Повышена безопасность и управляемость почтовой системы и сетевой инфраструктуры в целом; Снижены риски, связанные с потерей информации, ненадлежащим функционированием почтового сервиса компании, являющиеся основным средством информационного обмена; Созданы предпосылки для дальнейшей стандартизации в масштабах всей компании. Проект охватывает пять основных предприятий Группы «ЛУКОЙЛ» Пермского края: &nbsp; &nbsp; &nbsp; &nbsp;• Филиал ООО «ЛУКОЙЛ-ИНФОРМ» в г. Пермь – 4 площадки, 898 пользователей; &nbsp; &nbsp; &nbsp; &nbsp;• ООО «ЛУКОЙЛ-Пермь» – 68 площадок, 2 591 пользователь; &nbsp; &nbsp; &nbsp; &nbsp;• ООО «ЛУКОЙЛ-Пермнефтеоргсинтез» – 3 площадки, 2 492 пользователя; &nbsp; &nbsp; &nbsp; &nbsp;• ООО «ЛУКОЙЛ-Пермнефтепродукт» – 20 площадок, 1 115 пользователей; &nbsp; &nbsp; &nbsp; &nbsp;• ООО «Пермнефтегазпереработка» – 2 площадки, 220 пользователей.",
+    "featured": false
   },
   {
     "slug": "proektirovanie-realizatsiya-i-peredacha-v-promyshlennuyu-ekspluatatsiyu-korporativnoy-seti-peredachi",
@@ -383,9 +478,12 @@ export const projectsSeed: ProjectPost[] = [
       415
     ],
     "year": 0,
-    "description": null,
+    "description": "Обеспечить доступность прикладных сервисов, используемых в повседневной работе всех предприятий Холдинга. Создать эффективную инфраструктуру передачи, хранения и обработки информации для внедрения новых видов приложений и средств коллективной работы.",
     "image": "/projects/catalog/project-032.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/proektirovanie-realizatsiya-i-peredacha-v-promyshlennuyu-ekspluatatsiyu-korporativnoy-seti-peredachi/"
+    "sourceUrl": "https://ivs-corp.ru/projects/proektirovanie-realizatsiya-i-peredacha-v-promyshlennuyu-ekspluatatsiyu-korporativnoy-seti-peredachi/",
+    "solution": "Соединить локальные вычислительные сетей (ЛВС) дочерних компаний в корпоративную сеть передачи данных; Организовать централизованные ИТ-сервисы (Интернет/Интранет, электронная почта, передача данных, идентификация пользователей с предоставлением определенных прав, обеспечение безопасности, антивирусная защита, удаленное администрирование коммуникационного оборудования и серверов ИТ-сервисов); Организовать возможность централизованного использования прикладных систем (1С:Архив, 1С:Предприятие, Консультант&nbsp;+, синхронизация и репликация баз данных SQL Server, удаленное администрирование серверов приложений).",
+    "result": "Разработана техническая документация для организации в ООО «Нефтьсервисхолдинг» центрального узла «Корпоративной сети передачи данных»; Выполнены работы по развертыванию инфраструктуры согласно технической документации; Выполнены работы по развертыванию инфраструктуры согласно технической документации в предприятиях Холдинга: &nbsp; &nbsp; &nbsp; &nbsp;• ООО «ПермАвтоТрансСервис»; &nbsp; &nbsp; &nbsp; &nbsp;• ООО «ФЛЭК»; &nbsp; &nbsp; &nbsp; &nbsp;• ООО «Универсал-Сервис»; &nbsp; &nbsp; &nbsp; &nbsp;• ООО «Универсал-Сервис» п. Полазна; &nbsp; &nbsp; &nbsp; &nbsp;• ООО «Универсал-Сервис» п.Чернушка; &nbsp; &nbsp; &nbsp; &nbsp;• ООО «Сервис подземного оборудования»; &nbsp; &nbsp; &nbsp; &nbsp;• ООО «Сервис Трубопроводного Транспорта»; &nbsp; &nbsp; &nbsp; &nbsp;• ООО «Центр Технического Сервиса»; &nbsp; &nbsp; &nbsp; &nbsp;• ООО «Сервис», ООО «УТТ Полазнанефть»; &nbsp; &nbsp; &nbsp; &nbsp;• ООО «Пермнефтеотдача»; &nbsp; &nbsp; &nbsp; &nbsp;• ООО «Теплосервис».",
+    "featured": false
   },
   {
     "slug": "predostavlenie-it-infrastruktury-i-rabochikh-mest-dlya-rabotnikov-bukhgalterskikh-i-kadrovykh-sluzhb",
@@ -396,9 +494,12 @@ export const projectsSeed: ProjectPost[] = [
       415
     ],
     "year": 2015,
-    "description": null,
+    "description": "Перевод рабочих мест для работников бухгалтерских и кадровых служб на предоставление по подписке",
     "image": "/projects/catalog/project-033.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/predostavlenie-it-infrastruktury-i-rabochikh-mest-dlya-rabotnikov-bukhgalterskikh-i-kadrovykh-sluzhb/"
+    "sourceUrl": "https://ivs-corp.ru/projects/predostavlenie-it-infrastruktury-i-rabochikh-mest-dlya-rabotnikov-bukhgalterskikh-i-kadrovykh-sluzhb/",
+    "solution": "Оптимизировать затраты на рабочее место бухгалтера и кадровых служб.",
+    "result": "Спроектирована и развернута инфраструктура предоставления рабочих мест; Тонкие клиенты и виртуальные рабочие места&nbsp; предоставляются по запросу; Обеспечена возможность перемещения сотрудников между рабочими местами с сохранением рабочего окружения и настроек.",
+    "featured": false
   },
   {
     "slug": "razrabotka-i-razvertyvanie-virtualnoy-infrastruktury-na-baze-vmware-i-vgate-na-oborudovanii-ibm",
@@ -409,9 +510,12 @@ export const projectsSeed: ProjectPost[] = [
       415
     ],
     "year": 2021,
-    "description": null,
+    "description": "Развернуть защищенную виртуальную инфраструктуру",
     "image": "/projects/catalog/project-034.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/razrabotka-i-razvertyvanie-virtualnoy-infrastruktury-na-baze-vmware-i-vgate-na-oborudovanii-ibm/"
+    "sourceUrl": "https://ivs-corp.ru/projects/razrabotka-i-razvertyvanie-virtualnoy-infrastruktury-na-baze-vmware-i-vgate-na-oborudovanii-ibm/",
+    "solution": "Произвести пуско-наладку&nbsp;оборудования IBM; Спроектировать и развернуть VMware; Установить средства защиты.",
+    "result": "Оборудование скоммутировано и настроено; Развернута защищенная инфраструктура на базе VMware; Установлены средства защита информации vGate, DallasLock; Установлены средства антивирусной защиты – Kaspersky; Все технические средства интегрированы в систему мониторинга; Проведена защита всей инфраструктуры при помощи VipNET.",
+    "featured": false
   },
   {
     "slug": "razrabotka-i-razvertyvanie-virtualnoy-infrastruktury-na-baze-microsoft-hyper-v-server-i-vgate-na-obo",
@@ -422,9 +526,12 @@ export const projectsSeed: ProjectPost[] = [
       415
     ],
     "year": 0,
-    "description": null,
+    "description": "Развернуть защищенную виртуальную инфраструктуру",
     "image": "/projects/catalog/project-035.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/razrabotka-i-razvertyvanie-virtualnoy-infrastruktury-na-baze-microsoft-hyper-v-server-i-vgate-na-obo/"
+    "sourceUrl": "https://ivs-corp.ru/projects/razrabotka-i-razvertyvanie-virtualnoy-infrastruktury-na-baze-microsoft-hyper-v-server-i-vgate-na-obo/",
+    "solution": "Произвести пуско-наладку оборудования IBM; Сроектировать и развернуть Hyper-V; Установить средства защиты.",
+    "result": "Оборудование скоммутировано и настроено; Развернута защищенная инфраструктура на базе Hyper-V; Установлены средства защита информации vGate; становлены средства антивирусной защиты – Kaspersky; Все технические средства интегрированы в систему мониторинга; Проведена защита всей инфраструктуры при помощи VipNET.",
+    "featured": false
   },
   {
     "slug": "proektirovanie-i-razvertyvanie-it-infrastruktury-v-filialakh-mfts-permskogo-kraya",
@@ -435,9 +542,12 @@ export const projectsSeed: ProjectPost[] = [
       415
     ],
     "year": 2015,
-    "description": null,
+    "description": "Создание проекта по типовому филиалу МФЦ",
     "image": "/projects/catalog/project-036.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/proektirovanie-i-razvertyvanie-it-infrastruktury-v-filialakh-mfts-permskogo-kraya/"
+    "sourceUrl": "https://ivs-corp.ru/projects/proektirovanie-i-razvertyvanie-it-infrastruktury-v-filialakh-mfts-permskogo-kraya/",
+    "solution": "Сроектировать типовой филиала МФЦ; Произвести пуско-наладку оборудования и программного обеспечения; Настроить базовыхе сетевые службы и сервисы; Произвести интеграцию с ресурсами корпоративной сети.",
+    "result": "Разработан проект типового МФЦ включающего взаимодействие с эл.очередью и звуковыми оповещателями; Произведен монтаж и пусконаладка оборудования с настройками базовых сетевых служб и сервисов; АРМ пользователей интегрированы в корпоративную сеть.",
+    "featured": false
   },
   {
     "slug": "obnovlenie-versii-mezhsetevogo-ekrana",
@@ -448,9 +558,12 @@ export const projectsSeed: ProjectPost[] = [
       415
     ],
     "year": 0,
-    "description": null,
+    "description": "Обновить встроенное ПО в межсетевой экран CheckPoint",
     "image": "/projects/catalog/project-037.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/obnovlenie-versii-mezhsetevogo-ekrana/"
+    "sourceUrl": "https://ivs-corp.ru/projects/obnovlenie-versii-mezhsetevogo-ekrana/",
+    "solution": "Установить актуальную версию CheckPoint; Мигрировать текущие правила доступа и публикаций.",
+    "result": "Проведено обновление ПО в межсетевой экран CheckPoint; Сохранены правила доступа и публикаций.",
+    "featured": false
   },
   {
     "slug": "servis-korporativnoy-pochty-i-gruppovoy-raboty",
@@ -461,9 +574,12 @@ export const projectsSeed: ProjectPost[] = [
       415
     ],
     "year": 2021,
-    "description": null,
+    "description": "Отказ от использования облачного сервиса по предоставлению почты",
     "image": "/projects/catalog/project-038.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/servis-korporativnoy-pochty-i-gruppovoy-raboty/"
+    "sourceUrl": "https://ivs-corp.ru/projects/servis-korporativnoy-pochty-i-gruppovoy-raboty/",
+    "solution": "Развернуть локальный сервис корпоративной почты и групповой работы; Мигрировать данные из коммерческого облака на собственные сервера; Настроить политику доставки и хранения почтовых сообщений; Обеспечить контролируемый доступ к электронной почте.",
+    "result": "Разработан проект сервиса корпоративной почты и групповой работы; Развернут и настроен локальный сервис корпоративной почты и групповой работы; Перенесены все данные из облачного сервиса; Обеспечено хранение почты с контролем доставки согласно политике внутренней информационной безопасности.&nbsp;",
+    "featured": false
   },
   {
     "slug": "tsentralizovannaya-antivirusnaya-zashchita",
@@ -474,9 +590,12 @@ export const projectsSeed: ProjectPost[] = [
       415
     ],
     "year": 2021,
-    "description": null,
+    "description": "Обеспечить централизованную антивирусную защиту",
     "image": "/projects/catalog/project-039.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/tsentralizovannaya-antivirusnaya-zashchita/"
+    "sourceUrl": "https://ivs-corp.ru/projects/tsentralizovannaya-antivirusnaya-zashchita/",
+    "solution": "Обеспечить защиту хостов гипервизора; Обеспечить защиту ВМ виртуальной инфраструктуры; Организовать централизованную точку управления антивирусной защитой; Интегрироваться с системой контроля несанкционированного доступа платформы виртуализации.",
+    "result": "Внедрено сертифицированное решение по централизованной антивирусной защите виртуальных Windows/Linux машин под управлением VMware. Защита обеспечивается антивирусом Касперского сертифицированным ФСЭК. Проект включал в себя проработку архитектуры решения, с учётом инфраструктуры Заказчика с последующей инсталляцией и настройкой программного обеспечения: Установка Kaspersky Security Center Установка Сервера защиты Kaspersky Security на 49 хостах VMware Установка Агентов агентов администрирования и Легкого агента защиты на виртуальные машины Заказчика Передача решения в промышленную эксплуатацию",
+    "featured": false
   },
   {
     "slug": "zashchita-korporativnoy-seti",
@@ -487,9 +606,12 @@ export const projectsSeed: ProjectPost[] = [
       415
     ],
     "year": 2021,
-    "description": null,
+    "description": "Обеспечить защиту сети передачи данных согласно требованиям регулятора",
     "image": "/projects/catalog/project-040.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/zashchita-korporativnoy-seti/"
+    "sourceUrl": "https://ivs-corp.ru/projects/zashchita-korporativnoy-seti/",
+    "solution": "Поставить необходимое оборудование; Произвести монтаж и пуско-наладку оборудования; Организовать миграцию доступов с переносом публикаций общих ресурсов в сети Интернет.",
+    "result": "Спроектировано и развернуто кластерное решение сертифицированного межсетевого экрана; Проведена настройка доступов в сеть Интернет с инпектированием трафика по доступам; Опубликованы внутренние ресурсы корпоративной сети в защищенном исполнении; Настроен доступ по VPN ответственным лицам; Настроенs уведомления по электронной почте по инцидентам.",
+    "featured": false
   },
   {
     "slug": "sozdanie-tsentralizovannogo-servisa-rezervnogo-kopirovaniya",
@@ -500,9 +622,12 @@ export const projectsSeed: ProjectPost[] = [
       415
     ],
     "year": 2021,
-    "description": null,
+    "description": "Создать сервис централизованного резервного копирования. В рамках программы импортозамещения, провести миграцию на Российское ПО.",
     "image": "/projects/catalog/project-041.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/sozdanie-tsentralizovannogo-servisa-rezervnogo-kopirovaniya/"
+    "sourceUrl": "https://ivs-corp.ru/projects/sozdanie-tsentralizovannogo-servisa-rezervnogo-kopirovaniya/",
+    "solution": "Обеспечить резервирование данных; Обеспечить гарантийное восстановление данных; Реализовать процедуру уведомлений о процессах РК.",
+    "result": "Спроектирована, развернута и настроена российская платформа резервного копирования; Проведена настройка архивации данных; Настроены уведомления по электронной почте ответственным лицам; Развернута песочница для тестирования процедуры восстановления данных.",
+    "featured": false
   },
   {
     "slug": "razvertyvanie-virtualnoy-infrastruktury-na-baze-rossiyskogo-po",
@@ -513,9 +638,12 @@ export const projectsSeed: ProjectPost[] = [
       415
     ],
     "year": 2021,
-    "description": null,
+    "description": "В рамках программы импортозамещения, создать российскую платформу виртуализации",
     "image": "/projects/catalog/project-042.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/razvertyvanie-virtualnoy-infrastruktury-na-baze-rossiyskogo-po/"
+    "sourceUrl": "https://ivs-corp.ru/projects/razvertyvanie-virtualnoy-infrastruktury-na-baze-rossiyskogo-po/",
+    "solution": "Выбрать платформы виртуализации; Спроектировать инфраструктуру; Развернуть платформы виртуализации.",
+    "result": "Спроектирована, развернута и настроена российская платформа виртуализации; Настроен портал самообслуживания; Настроен портал офицера безопасности.",
+    "featured": false
   },
   {
     "slug": "sozdanie-servisa-obmena-faylami-s-vneshnimi-i-vnutrennimi-polzovatelyami-iz-seti-internet",
@@ -526,9 +654,12 @@ export const projectsSeed: ProjectPost[] = [
       415
     ],
     "year": 2021,
-    "description": null,
+    "description": "Отказ от использования облачных сервисов для хранения и передачи файлов по проектам",
     "image": "/projects/catalog/project-043.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/sozdanie-servisa-obmena-faylami-s-vneshnimi-i-vnutrennimi-polzovatelyami-iz-seti-internet/"
+    "sourceUrl": "https://ivs-corp.ru/projects/sozdanie-servisa-obmena-faylami-s-vneshnimi-i-vnutrennimi-polzovatelyami-iz-seti-internet/",
+    "solution": "Создать ресурс с возможностью размещения документов с любого устройства; Дать возможность делиться документами с внешними клиентами; Предоставить возможность загрузки документов внешними клиентами. Уменьшить объем сообщений передаваемых через эл.почту.",
+    "result": "Развернут и настроен сервис обмена файлами с внешними и внутренними пользователями; Доступ предоставлен из корпоративной сети и сети Интернет; Рабочие документы не выкладываются на Google.DISK, Mail.DISK, Yandex.DISK; Появилась возможность OnLine обсуждения/работы с документом совместной с Заказчиком. Как следствие вырос «уровень доверия» при работе с Заказчиком над проектами.",
+    "featured": false
   },
   {
     "slug": "sozdanie-sistemy-predstavleniya-dinamicheskikh-otchetov-ot-sistemy-monitoringa-dlya-biznes-polzovate",
@@ -539,9 +670,12 @@ export const projectsSeed: ProjectPost[] = [
       415
     ],
     "year": 2021,
-    "description": null,
+    "description": "Визуализация объектов ЦОД",
     "image": "/projects/catalog/project-044.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/sozdanie-sistemy-predstavleniya-dinamicheskikh-otchetov-ot-sistemy-monitoringa-dlya-biznes-polzovate/"
+    "sourceUrl": "https://ivs-corp.ru/projects/sozdanie-sistemy-predstavleniya-dinamicheskikh-otchetov-ot-sistemy-monitoringa-dlya-biznes-polzovate/",
+    "solution": "Создать динамические дашборды ЦОД Сформировать ежедневные отчеты по работе объектов ЦОД.",
+    "result": "Спроектирована, развернута и настроена распределенная система представления динамических отчетов от системы мониторинга для бизнес пользователей. Созданы дашборды представления по использованию объектов ЦОД: Обеспечивающих системы ЦОД Технических средств ЦОД Базовых сетевых служб Прикладных сервисов Смежных систем Информационных систем размещающихся в ЦОД Предоставлен персонифицированный доступ к дашбоардам ответственным лицам. Настроено формирование и оправка отчетов по электронной почте ответственным лицам.",
+    "featured": false
   },
   {
     "slug": "sozdanie-raspredelennoy-sistemy-monitoringa",
@@ -552,9 +686,12 @@ export const projectsSeed: ProjectPost[] = [
       415
     ],
     "year": 2019,
-    "description": null,
+    "description": "Контроль доступности и работоспособности объектов ЦОД",
     "image": "/projects/catalog/project-045.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/sozdanie-raspredelennoy-sistemy-monitoringa/"
+    "sourceUrl": "https://ivs-corp.ru/projects/sozdanie-raspredelennoy-sistemy-monitoringa/",
+    "solution": "Произвести учет всех объектов ЦОД Провести контроль работоспособности Организовать сбор данных по работоспособности Настроить систему оповещений при внештатной ситуации Провести онтроль доступности смежных систем.",
+    "result": "Спроектирована, развернута и настроена распределенная система мониторинга. В систему подключены: Обеспечивающие системы ЦОД: СКУД, АСПТ, микроклимат, электропитание; Технические средства ЦОД: активное сетевое оборудование, серверное оборудование, системы хранения данных, системы резервного копирования; Базовые сетевые службы ЦОД: DNS, DHCP, Единая служба каталога, Центр сертификации, Служба виртуализации. Прикладные сервисы ЦОД: Почтовый сервис, Сервис терминального доступа, Сервис совместного доступа к файлам. Смежные системы Для каждого объекта определённые элементы мониторинга и настроены триггеры. Уведомление по триггерам настроено через почту и телеграм.",
+    "featured": false
   },
   {
     "slug": "obespechenie-mikroklimata-i-bespereboynogo-elektropitaniya-ao-permskiy-zavod-mashinostroitel",
@@ -565,9 +702,12 @@ export const projectsSeed: ProjectPost[] = [
       425
     ],
     "year": 0,
-    "description": null,
+    "description": "Обеспечение безотказной работы кондиционеров и бесперебойного электропитания критически важных объектов (серверных)",
     "image": "/projects/catalog/project-046.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/obespechenie-mikroklimata-i-bespereboynogo-elektropitaniya-ao-permskiy-zavod-mashinostroitel/"
+    "sourceUrl": "https://ivs-corp.ru/projects/obespechenie-mikroklimata-i-bespereboynogo-elektropitaniya-ao-permskiy-zavod-mashinostroitel/",
+    "solution": "Обеспечить комплексное обслуживание, регламенты и ремонт оборудования кондиционирования в серверных, а также бесперебойного электропитания. Контракт охватывает 8 единиц мощных кондиционеров разного уровня и ИБП APC Symmetra мощностью 160 кВа. Наши службы выполняют регламентные и внеплановые работы по обслуживанию и ремонту оборудования, обеспечивают поставку расходных материалов и запасных частей. Контракт предусматривает жёсткий контроль качества услуги, регулярную отчётность и ответственность исполнителя.",
+    "result": "В результате перехода на новую модель обслуживания повысилась эффективность функционирования серверных, сократились сроки устранения неисправностей, исключились простои, существенно снизилось количество заявок в сервисную службу Заказчика. При этом Заказчик оплачивает услугу по фиксированным тарифам.",
+    "featured": false
   },
   {
     "slug": "optimizatsiya-zatrat-na-pechat-v-krupnoy-neftyanoy-kompanii",
@@ -578,9 +718,12 @@ export const projectsSeed: ProjectPost[] = [
       425
     ],
     "year": 2015,
-    "description": null,
+    "description": "Существенное снижение затрат на печать и управление ими при текущем среднемесячном объеме печати в 1 млн. отпечатков",
     "image": "/projects/catalog/project-047.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/optimizatsiya-zatrat-na-pechat-v-krupnoy-neftyanoy-kompanii/"
+    "sourceUrl": "https://ivs-corp.ru/projects/optimizatsiya-zatrat-na-pechat-v-krupnoy-neftyanoy-kompanii/",
+    "solution": "Внедрение Системы управления печатью YSoft SafeQ, которая позволит: Организовать учет всех объемов и эксплуатационных затрат на печати/копирования в разрезе: оборудования, отделов, сотрудников Произвести оптимизацию парка печатного оборудования Внедрить корпоративные политики печати. Для обеспечения персонализации печати и копирования Система YSoft SafeQ обеспечила авторизацию на устройствах печати по пропускам сотрудников, а для повышения доступности оборудования - конфиденциальный роуминг документов.",
+    "result": "Общие затраты на печать снизились на 19%. Затраты на бумагу снизились на 17%. На высокие результаты повлияло эффективное использование всех инструментов YSoft SafeQ. Так, всесторонний учет позволил производить регулярный анализ распределения затрат и принимать организационные меры по оптимизации парка печатного оборудования. Внедрение корпоративных политик печати позволило избавиться от нецелевой печати, принудительно перераспределить объемы в пользу высокоэффективного оборудования, гибко управлять доступом к цветной печати, а также избирательно применять двухстороннюю печать. Также Заказчик высоко оценил: Стабильно высокую эффективность инструментов оптимизации и управление затратами в постоянном режиме Инструмент постоянного поддержания парка печатного оборудования в оптимальном состоянии и, как следствие, возможность скорректировать закупочную политику Высокий уровень безопасности бумажного документооборота Всегда пустой выходной лоток «коридорных» устройств Высокую отказоустойчивость ИТ-архитектуру Системы.",
+    "featured": false
   },
   {
     "slug": "to-parka-pechatnoy-tekhniki-ooo-sveza-uralskiy",
@@ -591,9 +734,12 @@ export const projectsSeed: ProjectPost[] = [
       425
     ],
     "year": 0,
-    "description": null,
+    "description": "Обеспечение бесперебойной работы печатного оборудования и оптимизация затрат на печать через комплексную услугу «из одних рук»",
     "image": "/projects/catalog/project-048.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/to-parka-pechatnoy-tekhniki-ooo-sveza-uralskiy/"
+    "sourceUrl": "https://ivs-corp.ru/projects/to-parka-pechatnoy-tekhniki-ooo-sveza-uralskiy/",
+    "solution": "На основе методологии и инструментов MPS (Managed Print Services), наша компания внедрила новую модель обслуживания. Контракт охватывает контроль за всеми 180 печатными устройствами Заказчика. Наши службы выполняют регламентные и внеплановые работы по обслуживанию и ремонту оборудования, обеспечивают поставку и управление складом расходных материалов и запасных частей на территории Заказчика, а в случае задержки ремонта оперативно предоставляют собственное подменное оборудование. Контракт предусматривает жёсткий контроль качества услуги, регулярную отчётность и ответственность исполнителя.",
+    "result": "В результате перехода на новую эффективную модель обслуживания сократились сроки устранения неисправностей, количество простоев, возросло качество печати, существенно снизилось количество заявок в сервисную службу Заказчика. При этом Заказчик оплачивает услугу по фиксированным тарифам. Также Заказчик высоко оценил: Стабильно высокий уровень сервиса Отсутствие инвестиций в создание запаса расходных материалов Все работы и ответственность сконцентрированы на одном исполнителе Услуга оплачивается по одному платежному документу Никаких форс-мажоров, все платежи прозрачны и прогнозируемы.",
+    "featured": false
   },
   {
     "slug": "to-parka-pechatnoy-tekhniki-filiala-avisma-pao-korporatsiya-vsmpo-avisma",
@@ -604,9 +750,12 @@ export const projectsSeed: ProjectPost[] = [
       425
     ],
     "year": 2013,
-    "description": null,
+    "description": "Обеспечение бесперебойной работы печатного оборудования и оптимизация затрат на печать через комплексную услугу «из одних рук»",
     "image": "/projects/catalog/project-049.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/to-parka-pechatnoy-tekhniki-filiala-avisma-pao-korporatsiya-vsmpo-avisma/"
+    "sourceUrl": "https://ivs-corp.ru/projects/to-parka-pechatnoy-tekhniki-filiala-avisma-pao-korporatsiya-vsmpo-avisma/",
+    "solution": "На основе методологии и инструментов компании Xerox, наша компания внедрила новую модель обслуживания. Контракт охватывает контроль за более чем 600 печатными устройствами Заказчика, бо́льшая часть которых — производства Xerox. Наши службы выполняют регламентные и внеплановые работы по обслуживанию и ремонту оборудования, обеспечивают поставку и управление складом расходных материалов и запасных частей на территории Заказчика, а в случае задержки ремонта оперативно предоставляют собственное подменное оборудование. Контракт предусматривает жёсткий контроль качества услуги, регулярную отчётность и ответственность исполнителя.",
+    "result": "В результате перехода на новую эффективную модель обслуживания сократились сроки устранения неисправностей, количество простоев, возросло качество печати, соблюдается согласованный SLA. При этом Заказчик платит только за количество напечатанных документов. Также Заказчик высоко оценил: Стабильно высокий уровень сервиса Отсутствие инвестиций в создание запаса расходных материалов Услуга оплачивается по одному платежному документу по фиксированным тарифам Никаких форс-мажоров, все платежи прозрачны и прогнозируемы Все работы и ответственность за результат сконцентрированы на одном исполнителе Персональный сервисный инженер (on-site), персональный сервис-менеджер. Высокая оценка работы нашей компании и объективные выгоды позволяют филиалу «АВИСМА» ежегодно пролонгировать контракт уже восьмой год подряд.",
+    "featured": false
   },
   {
     "slug": "obespechenie-raboty-sistem-bespereboynogo-garantirovannogo-elektropitaniya-pao-uralkaliy",
@@ -617,9 +766,12 @@ export const projectsSeed: ProjectPost[] = [
       425
     ],
     "year": 2021,
-    "description": null,
+    "description": "Обеспечение безотказной работы Систем бесперебойного гарантированного электропитания в серверных",
     "image": "/projects/catalog/project-050.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/obespechenie-raboty-sistem-bespereboynogo-garantirovannogo-elektropitaniya-pao-uralkaliy/"
+    "sourceUrl": "https://ivs-corp.ru/projects/obespechenie-raboty-sistem-bespereboynogo-garantirovannogo-elektropitaniya-pao-uralkaliy/",
+    "solution": "Обеспечить комплексное обслуживание, регламенты и ремонт оборудования бесперебойного и гарантированного электропитания. Контракт охватывает более 770 единиц ИБП разного уровня и 28 ДГУ Заказчика. Наши службы выполняют регламентные и внеплановые работы по обслуживанию и ремонту оборудования, обеспечивают поставку и управление складом расходных материалов и запасных частей на территории Заказчика. Контракт предусматривает жёсткий контроль качества услуги, регулярную отчётность и ответственность исполнителя.",
+    "result": "В результате перехода на новую модель обслуживания повысилась эффективность функционирования серверных, сократились сроки устранения неисправностей, исключились простои, существенно снизилось количество заявок в сервисную службу Заказчика. При этом Заказчик оплачивает услугу по фиксированным тарифам.",
+    "featured": false
   },
   {
     "slug": "postavka-24-kh-komplektov-tvv-10-na-ao-pz-mashinostroitel",
@@ -628,9 +780,12 @@ export const projectsSeed: ProjectPost[] = [
     "industryId": 99,
     "competencyIds": [],
     "year": 2019,
-    "description": null,
+    "description": "Осуществить мониторинг и контроль выполнения операций станков с ЧПУ.",
     "image": "/projects/catalog/project-051.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/postavka-24-kh-komplektov-tvv-10-na-ao-pz-mashinostroitel/"
+    "sourceUrl": "https://ivs-corp.ru/projects/postavka-24-kh-komplektov-tvv-10-na-ao-pz-mashinostroitel/",
+    "solution": "На каждый станок установить комплект специального оборудования для снятия данных о правильности и порядке выполнения станком с ЧПУ работ. Мониторинг позволит выявить тонкое место в процессе изготовления детали, проблемах простоя станка и устранения этих недостатков.",
+    "result": "Поставка, установка и эксплуатация первой крупной партии комплектов устройств ТВВ-10 являются начальным этапом к мониторингу всего работоспособного парка станков.",
+    "featured": false
   },
   {
     "slug": "montazh-sistemy-tekhnologicheskogo-videonablyudeniya-v-tsekhakh-filiala-azot-ao-okhk-uralkhim-v-g-b",
@@ -641,9 +796,12 @@ export const projectsSeed: ProjectPost[] = [
       415
     ],
     "year": 2021,
-    "description": null,
+    "description": "Монтаж системы технологического видеонаблюдения в цехах карбамида, 3А, 3, ННС (отделение КС, отделение ННС), КрАК с целью контроля качества выполняемых работ сотрудниками заказчика и подрядными организациями",
     "image": "/projects/catalog/project-052.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/montazh-sistemy-tekhnologicheskogo-videonablyudeniya-v-tsekhakh-filiala-azot-ao-okhk-uralkhim-v-g-b/"
+    "sourceUrl": "https://ivs-corp.ru/projects/montazh-sistemy-tekhnologicheskogo-videonablyudeniya-v-tsekhakh-filiala-azot-ao-okhk-uralkhim-v-g-b/",
+    "solution": "Участие в конкурсе на выполнение вышеуказанных работ согласно проекту подрядчика АО «Форт Диалог» г. Уфа.",
+    "result": "По факту монтажа появилась возможность службе охраны труда и службе безопасности завода контролировать качество выполняемых работ технологической линии сотрудниками заказчика и подрядными организациями. Смонтированный комплекс передан на обслуживание подрядной организации.",
+    "featured": false
   },
   {
     "slug": "modernizatsiya-oborudovaniya-v-tsekhakh-ao-pz-mashinostroitel",
@@ -654,9 +812,12 @@ export const projectsSeed: ProjectPost[] = [
       425
     ],
     "year": 2019,
-    "description": null,
+    "description": "Модернизация коммутационного оборудования цехов.",
     "image": "/projects/catalog/project-053.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/modernizatsiya-oborudovaniya-v-tsekhakh-ao-pz-mashinostroitel/"
+    "sourceUrl": "https://ivs-corp.ru/projects/modernizatsiya-oborudovaniya-v-tsekhakh-ao-pz-mashinostroitel/",
+    "solution": "Предложено активное оборудование производителя Huawei с целью унификации всего существующего парка коммутаторов, простоты его обслуживания. Пассивное коммутационное оборудование, имеет такую же цель, но представлено отечественным производителем SNR.",
+    "result": "Обновление эксплуатируемого парка оборудования на ближайшие 5-7 лет дает экономию средств поддержания его в работоспособном состоянии и предотвращения выхода его из строя, и, как факт, предупреждение простоя работ и потери информации.",
+    "featured": false
   },
   {
     "slug": "postavka-antivirusa-eset-na-ooo-galo-polimer-kirovo-chepetsk",
@@ -667,9 +828,12 @@ export const projectsSeed: ProjectPost[] = [
       420
     ],
     "year": 2021,
-    "description": null,
+    "description": "Осуществить защиту рабочих станций и серверов холдинга от внешних и внутренних угроз Программным продутом одного производителя.",
     "image": "/projects/catalog/project-054.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/postavka-antivirusa-eset-na-ooo-galo-polimer-kirovo-chepetsk/"
+    "sourceUrl": "https://ivs-corp.ru/projects/postavka-antivirusa-eset-na-ooo-galo-polimer-kirovo-chepetsk/",
+    "solution": "Тестирование инструментов безопасности, дополнительных функций, простоту использования и предлагаемые варианты поддержки ESET и Kaspersky в течение нескольких недель. Изучение эффективности защиты от вредоносных программ и наличие и влияние их на производительность систем.",
+    "result": "По результатам тестирования антивирусных ПО ESET и Kaspersky, в том числе и ценовым условиям, выбран ПО ESET NOD32, т.к. этот антивирус обеспечивает потрясающую защиту от вредоносного ПО, обнаружил 100% угроз, не допустил ни одного ложного срабатывания&nbsp;на платформах и оказал&nbsp;минимальное влияние&nbsp;на производительность систем",
+    "featured": false
   },
   {
     "slug": "rekonstruktsiyu-aktovogo-zala-permskoy-gres",
@@ -680,9 +844,12 @@ export const projectsSeed: ProjectPost[] = [
       421
     ],
     "year": 0,
-    "description": null,
+    "description": "Из актового зала 90-х годов прошлого века сделать современный зал, оснащенный: • Звуковыми системами •&nbsp;Системами отображения видео •&nbsp;Системой видеоконференцсвязи •&nbsp;Освещение сцены и зала •&nbsp;Климатическими системы •&nbsp;Система автоматизированного управления всем залом",
     "image": "/projects/catalog/project-055.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/rekonstruktsiyu-aktovogo-zala-permskoy-gres/"
+    "sourceUrl": "https://ivs-corp.ru/projects/rekonstruktsiyu-aktovogo-zala-permskoy-gres/",
+    "solution": "Специалисты ЗАО «ИВС-СЕТИ» произвели полный демонтаж всех конструкций, возвели&nbsp;новый&nbsp;конструктив, монтаж и пусконаладку систем вентиляции и кондиционирования, электроснабжения более 100 КВт, автоматической пожарной сигнализации, мультимедийных систем, отображение информации (проектор и экран не хуже, чем в кинотеатрах) и трансляции для проведения ВКС. Установлены звуковая система более 4 КВт, освещение сцены и зала, а также система управления, позволяющая управлять всеми системами с одного планшета.",
+    "result": "Сейчас зал превратился в современную площадку, где можно проводить совещания, в том числе по видеоконференцсвязи со всеми филиалами компании, проводить обучение до 220 сотрудников одновременно, корпоративные мероприятия с выступлениями артистов высокого уровня. Оборудование позволяет обеспечить звучание на уровне концертных залов, а освещение сцены – усилить восприятие выступлений.",
+    "featured": false
   },
   {
     "slug": "uslugi-po-vnedreniyu-kompleksnoy-sistemy-monitoringa-i-upravleniya-it-infrastrukturoy",
@@ -691,9 +858,12 @@ export const projectsSeed: ProjectPost[] = [
     "industryId": 96,
     "competencyIds": [],
     "year": 0,
-    "description": null,
+    "description": "Была необходима подготовка серверного помещения с организацией бесперебойного электропитания и кондиционирования. А также замена существующей АТС АО «СНПЗ», выработавшей свой ресурс, на новую с установкой в подготовленное помещение.",
     "image": "/projects/catalog/project-056.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/uslugi-po-vnedreniyu-kompleksnoy-sistemy-monitoringa-i-upravleniya-it-infrastrukturoy/"
+    "sourceUrl": "https://ivs-corp.ru/projects/uslugi-po-vnedreniyu-kompleksnoy-sistemy-monitoringa-i-upravleniya-it-infrastrukturoy/",
+    "solution": "Предложено решение на базе оборудования «Avaya»",
+    "result": "Повышена отказоустойчивость и надежность ведомственной сети связи заказчика.",
+    "featured": false
   },
   {
     "slug": "modernizatsiya-dispetcherskogo-kommutatora-dlya-inter-rao-elektrogeneratsiya-permskaya-gres",
@@ -702,9 +872,11 @@ export const projectsSeed: ProjectPost[] = [
     "industryId": 102,
     "competencyIds": [],
     "year": 2018,
-    "description": null,
+    "description": "Привести системы пожаротушения, пожарной сигнализации и помещения серверной в соответствие требованиям норм пожарной&nbsp; безопасности c интеграцией систем в единый комплекс противопожарной защиты и обеспечить безопасное нахождение персонала в примыкающем помещении.",
     "image": "/projects/catalog/project-057.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/modernizatsiya-dispetcherskogo-kommutatora-dlya-inter-rao-elektrogeneratsiya-permskaya-gres/"
+    "sourceUrl": "https://ivs-corp.ru/projects/modernizatsiya-dispetcherskogo-kommutatora-dlya-inter-rao-elektrogeneratsiya-permskaya-gres/",
+    "solution": " привели системы пожаротушения, пожарной сигнализации и помещения серверной в соответствие требованиям норм пожарной безопасности;  интегрировали&nbsp;системы в единый комплекс противопожарной защиты;  обеспечили&nbsp;безопасное нахождение персонала в примыкающем помещении;",
+    "featured": false
   },
   {
     "slug": "montazh-sistem-svyazi-novobereznikovskoy-tets-i-vypolnenie-rabot-po-modernizatsii-seti-peredachi-dan",
@@ -715,9 +887,10 @@ export const projectsSeed: ProjectPost[] = [
       415
     ],
     "year": 2013,
-    "description": null,
+    "description": "Исследование информационных потоков в опорной сети передачи данных в Пермском Крае, составление и утверждение оптимальной резервируемой матрицы коммуникаций информационных потоков. Разработка программы испытаний модернизированной сети передачи Демонтаж, установка новых систем электропитания в телекоммуникационные шкафы. Монтаж, настройка телекоммуникационного оборудования.",
     "image": "/projects/catalog/project-058.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/montazh-sistem-svyazi-novobereznikovskoy-tets-i-vypolnenie-rabot-po-modernizatsii-seti-peredachi-dan/"
+    "sourceUrl": "https://ivs-corp.ru/projects/montazh-sistem-svyazi-novobereznikovskoy-tets-i-vypolnenie-rabot-po-modernizatsii-seti-peredachi-dan/",
+    "featured": false
   },
   {
     "slug": "vnedrenie-sistemy-upravleniya-elektronnym-bukhgalterskim-dokumentooborotom-na-baze-produktov-1s-v-pa",
@@ -728,9 +901,12 @@ export const projectsSeed: ProjectPost[] = [
       418
     ],
     "year": 2018,
-    "description": null,
+    "description": "Своевременное принятие к учету расходов Сокращение сроков закрытия периода Своевременный сбор документов Сокращение территориальных ограничений Ускорение процессов поиска, сбора и предоставления документов по требованиям налоговых органов",
     "image": "/projects/catalog/project-059.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/vnedrenie-sistemy-upravleniya-elektronnym-bukhgalterskim-dokumentooborotom-na-baze-produktov-1s-v-pa/"
+    "sourceUrl": "https://ivs-corp.ru/projects/vnedrenie-sistemy-upravleniya-elektronnym-bukhgalterskim-dokumentooborotom-na-baze-produktov-1s-v-pa/",
+    "solution": "Настройка электронного документооборота с обслуживаемыми организациями Создание электронного архива документов У этой компании документооборот порядка 150 000 бумажных документов в месяц Наши специалисты предложили доработку основной конфигурации 1С ERP",
+    "result": "Все поставленные перед нами задачи выполнены в полном объеме",
+    "featured": false
   },
   {
     "slug": "audit-informatsionnykh-sistem-tfoms-permskogo-kraya-",
@@ -739,9 +915,12 @@ export const projectsSeed: ProjectPost[] = [
     "industryId": 95,
     "competencyIds": [],
     "year": 2018,
-    "description": null,
+    "description": "Провести обследование информационных систем Заказчика и разработать техническую документацию по способу перехода информационных систем Заказчика на использование отечественного программного обеспечения (импортозамещение)",
     "image": "/projects/catalog/project-060.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/audit-informatsionnykh-sistem-tfoms-permskogo-kraya-/"
+    "sourceUrl": "https://ivs-corp.ru/projects/audit-informatsionnykh-sistem-tfoms-permskogo-kraya-/",
+    "solution": "Обследование 138 АРМ, серверной инфраструктуры. Формирование отчета по результатам обследования. Формирование обще-справочных документов. Предоставление оценки стоимости импортозамещения. Подготовка ТЗ на оказание услуг по импортозамещению.",
+    "result": "Составлен отчет об обследовании, включающий список используемых на предприятии сервисов и приложений. Описание их настроек и особенностей использования. А также выводы по результатам обследования. Предоставлена аналитическая справка, включающая в себя: • варианты лицензирования нового (отечественного) ПО; • оценка стоимости ПО (на дату оказания услуг); • оценка стоимости техподдержки; • несколько способов замещения отечественным ПО; • стоимость переподготовки системных администраторов; • стоимость переподготовки пользователей; • оценка «совокупной стоимости владения» (как изменится в каждом варианте) с учетом положений ГОСТ Р 27.202-2012 «Национальный стандарт Российской Федерации. Надежность в технике. Управление надежностью. Стоимость жизненного цикла» и Методическими материалами по применению оценки стоимости жизненного цикла продукции при подготовке к закупке ранее не закупавшейся, в том числе инновационной, высокотехнологичной продукции, Составлено ТЗ на внедрение и миграцию.",
+    "featured": false
   },
   {
     "slug": "modernizatsiya-sistemy-okhrannogo-televideniya-proizvodstva-metanola-metafraks",
@@ -750,9 +929,12 @@ export const projectsSeed: ProjectPost[] = [
     "industryId": 105,
     "competencyIds": [],
     "year": 2018,
-    "description": null,
+    "description": "Модернизация системы охранного телевидения производства метанола. Видеонаблюдение за работой динамического оборудования. Создание единого качественного комплексного решения от одного производителя.",
     "image": "/projects/catalog/project-061.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/modernizatsiya-sistemy-okhrannogo-televideniya-proizvodstva-metanola-metafraks/"
+    "sourceUrl": "https://ivs-corp.ru/projects/modernizatsiya-sistemy-okhrannogo-televideniya-proizvodstva-metanola-metafraks/",
+    "solution": "Было предложено комплексное решение на основе оборудования AXIS (видеокамеры во взрывозащищенных корпусах), которое позволит совершить постепенную замену старого оборудования на новое и обеспечить&nbsp;необходимое качество работы системы. Вся система охранного видеонаблюдения, от IP-камер и периферийных устройств коммутации до центрального ядра-записи, построена на базе оборудования AXIS.",
+    "result": "Комплексное решений IDIS&nbsp;— спроектированных, разработанных и произведенных на&nbsp;одном предприятии имеет ряд преимуществ. Среди таких преимуществ&nbsp;—&nbsp;полная совместимость между собой всех изделий и абсолютно «бесшовная» работа системы, все это в конечном счете значительно снизило трудозатраты на развертывание, пуск и наладку системы.",
+    "featured": false
   },
   {
     "slug": "napolnenie-tsentra-obrabotki-dannykh-filial-azot-ao-okhk-uralkhim",
@@ -761,9 +943,12 @@ export const projectsSeed: ProjectPost[] = [
     "industryId": 105,
     "competencyIds": [],
     "year": 2013,
-    "description": null,
+    "description": "Поставить оборудование и провести пусконаладочные работы (ПНР). Настроить бесперебойную работу ЦОД.",
     "image": "/projects/catalog/project-062.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/napolnenie-tsentra-obrabotki-dannykh-filial-azot-ao-okhk-uralkhim/"
+    "sourceUrl": "https://ivs-corp.ru/projects/napolnenie-tsentra-obrabotki-dannykh-filial-azot-ao-okhk-uralkhim/",
+    "solution": "Для обеспечения бесперебойной работы ЦОД было выбрано и решено поставить оборудование для следующих инженерных систем: Система вентиляции, кондиционирования, охлаждения. Основное, резервное и бесперебойное электропитание. Система видеонаблюдения. Охранно-пожарная сигнализация. Противопожарная система.",
+    "result": "В результате реализации проекта компания-заказчик получила не только современный ЦОД, объединяющий и контролирующий работу распределенного информационного центра, но и обеспечила дополнительное удобство, функциональность и управляемость. Существенно снизилось время стандартных операций, повысилась общая надежность и доступность Центра обработки данных.",
+    "featured": false
   },
   {
     "slug": "stroitelno-montazhnye-i-puskonaladochnye-raboty-na-obekte-razvitie-it-infrastruktury-oao-syzranskiy-",
@@ -774,9 +959,12 @@ export const projectsSeed: ProjectPost[] = [
       421
     ],
     "year": 0,
-    "description": null,
+    "description": "Развитие ИТ-инфраструктуры ОАО «СНПЗ»г. Сызрань. Общестроительные, монтажные и пуско-наладочные работы.",
     "image": "/projects/catalog/project-063.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/stroitelno-montazhnye-i-puskonaladochnye-raboty-na-obekte-razvitie-it-infrastruktury-oao-syzranskiy-/"
+    "sourceUrl": "https://ivs-corp.ru/projects/stroitelno-montazhnye-i-puskonaladochnye-raboty-na-obekte-razvitie-it-infrastruktury-oao-syzranskiy-/",
+    "solution": "Все работы велись в два этапа. Первым этапом производилось согласование проектной документации с городскими службами и ОАО «Транснефть» строительства ВОЛС между АКС цеха №17 и водонапорной башней цеха № 19. А также согласование проектной документации с заводскими службами строительства кабельной канализации. Второй этап - непосредственно строительство и пусконаладочные работы. Строительство коммуникаций — построено. Организация коммутационных узлов — 16 узлов. Строительство структурированных кабельных систем — 160 км. Конфигурирование общезаводской сети передачи данных и реконструкция систем СКУД, видеонаблюдения, мониторинга и оповещения.",
+    "result": "Комплексное развитие ИТ-Инфраструктуры на предприятии ОАО «СНПЗ», укрепило преимущество компании за счет использования современных информационных систем и ресурсов, позволяющих решать весь комплекс задач на всех уровнях управления, учитывающих особенности системы управления, цели и перспективы развития компании.",
+    "featured": false
   },
   {
     "slug": "sistemy-pozharnoy-bezopasnosti-na-ao-okhk-uralkhim",
@@ -785,9 +973,12 @@ export const projectsSeed: ProjectPost[] = [
     "industryId": 105,
     "competencyIds": [],
     "year": 0,
-    "description": null,
+    "description": "Модернизация системы пожарной безопасности. Обновление противопожарных систем, различных средств и оборудования, предназначенных для предупреждения и тушения пожаров. АПС должна отвечать современным требованиям.",
     "image": "/projects/catalog/project-064.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/sistemy-pozharnoy-bezopasnosti-na-ao-okhk-uralkhim/"
+    "sourceUrl": "https://ivs-corp.ru/projects/sistemy-pozharnoy-bezopasnosti-na-ao-okhk-uralkhim/",
+    "solution": "Был составлен проект систем пожаротушения, пожарной сигнализации, оповещения и управления эвакуацией при пожаре отделений компрессии и насосных на агрегатах 51 цеха. Проект прошел успешную экспертизу в ФГБУ ВНИИПО МЧС России. В 2016 году команда ИВС в кратчайшие сроки выполнила перепланировку, осуществлен демонтаж старых устройств. Произведены строительно-монтажные и пусконаладочные работы систем АПС и СОУЭ с интеграцией сопутствующего оборудования INDUSTRONIC в существующую поисковую связь.",
+    "result": "Произведена модернизация системы автоматической пожарной сигнализации и оповещения при пожаре. Выполнен ряд инженерных мероприятий по противопожарной безопасности. Произведено инженерное усиление помещений, направленное на повышение степени защиты состояния противопожарной системы. Руководство предприятия отметило высокий уровень квалификации сотрудников ИВС, выполнивших необходимые работы. Все системы функционируют с 2016 года.",
+    "featured": false
   },
   {
     "slug": "stroitelstvo-korporativnoy-seti-telefonnoy-svyazi-gruppy-predpriyatiy-sputnik",
@@ -798,7 +989,10 @@ export const projectsSeed: ProjectPost[] = [
     "year": 0,
     "description": null,
     "image": "/projects/catalog/project-065.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/stroitelstvo-korporativnoy-seti-telefonnoy-svyazi-gruppy-predpriyatiy-sputnik/"
+    "sourceUrl": "https://ivs-corp.ru/projects/stroitelstvo-korporativnoy-seti-telefonnoy-svyazi-gruppy-predpriyatiy-sputnik/",
+    "featured": false,
+    "solution": "Был предложен проект сети связи, основанный на УПАТС «Hipath 3000» (Siemens). Модульная система, позволяющая в любое время добавлять функциональные возможности. УПАТС соединены между собой посредством защищенных IP-каналов. Управление возможно, как локально - непосредственно из филиала, так и централизованно — по IP из центрального офиса. &nbsp;",
+    "result": "ГП «Спутник» имеет разветвленную сель филиалов по России, в результате внедрения проекта в Перми, в каждом филиале (Москва, Санкт-Петербург, Екатеринбург, Пермь, Березники) был реализован типовой проект телефонной сети на базе оборудования Siemens. Гибкость IP-коммуникаций позволило удовлетворить потребности работающих на дому сотрудников. Использование новейших технологий, дало возможность выбирать наиболее подходящие способы организации работы голосовых служб и внедрять последние разработки в сфере передачи голоса через IP (VoIP) в удобном темпе. Услуга «единый номер» позволяет принимать вызовы где угодно. Где бы ни находился сотрудник, он может принять вызов клиента, который звонит на офисный номер — IP-система HiPath 3000 обо всем позаботится. Более того, при исходящих вызовах HiPath 3000 регулирует настройки и направляет вызов по наиболее экономичному маршруту, даже если звонок с мобильного телефона. Сейчас Центр производства систем связи компании «ИВС» ведет сопровождение всей телефонной сети во всех филиалах предприятия «Спутник»."
   },
   {
     "slug": "stroitelstvo-vols-uralenergo-soyuz",
@@ -807,9 +1001,12 @@ export const projectsSeed: ProjectPost[] = [
     "industryId": 102,
     "competencyIds": [],
     "year": 2013,
-    "description": null,
+    "description": "Модернизация телекоммуникационных узлов ПО НТЭС (ВОЛС – ВЛ Н.Тагил – Н.Тура; ВОЛС ВЛ Екатеринбург – Н.Тагил-Качканар – Серов – Чусовой – Пермь). Строительство волоконно-оптических линий&nbsp;с использованием одномодового кабеля для объектов, которые нуждаются в высокоскоростной передаче информации на больших расстояниях.&nbsp;",
     "image": "/projects/catalog/project-066.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/stroitelstvo-vols-uralenergo-soyuz/"
+    "sourceUrl": "https://ivs-corp.ru/projects/stroitelstvo-vols-uralenergo-soyuz/",
+    "solution": "Строительство межрегиональной технологической магистральной ВОЛС Екатеринбург – Н.Тагил – Качканар – Серов – Чусовой – Пермь. Нашим предприятием осуществлялось строительство сети по территории Перми.",
+    "result": "Сформирована технологическая сеть филиала «УралЭнерго-Союз» — «Пермэнерго» по дистанционному управлению и контролю 19 силовыми понизительным станциям и распределительными подстанциями Пермских городских электрических сетей,&nbsp;электрических сетей Камского района,&nbsp;электрических сетей Восточного района. Информация о техническом состоянии подстанций и, самое главное, о балансах передаваемых электрических мощностей уже отслеживается аппаратурой Пермского регионального диспетчерского управления и аппаратурой Объединенного диспетчерского управления Урала г. Екатеринбург. Начала работать в полной мере автоматизированная система «Мониторинг запасов устойчивости силовых и распределительных подстанций». Эта информация позволила рационально использовать сетевую инфраструктуру электроэнергетики региона и избежать перегрузок в периоды пикового потребления электроэнергии на отдельных участках сети.",
+    "featured": false
   },
   {
     "slug": "vnedrenie-programmnogo-kompleksa-dlya-monitoringa-prokhodyashchego-transporta-upravlenie-mvd-rossii-",
@@ -818,9 +1015,12 @@ export const projectsSeed: ProjectPost[] = [
     "industryId": 95,
     "competencyIds": [],
     "year": 0,
-    "description": null,
+    "description": "Внедрение программного комплекса для мониторинга проходящего транспорта. Необходимо обеспечить сбор, накопление, анализ данных, поступающих из разнородных систем АПК «Безопасный город», в едином информационном пространстве с единым интерфейсом.",
     "image": "/projects/catalog/project-067.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/vnedrenie-programmnogo-kompleksa-dlya-monitoringa-prokhodyashchego-transporta-upravlenie-mvd-rossii-/"
+    "sourceUrl": "https://ivs-corp.ru/projects/vnedrenie-programmnogo-kompleksa-dlya-monitoringa-prokhodyashchego-transporta-upravlenie-mvd-rossii-/",
+    "solution": "Для решения этой задачи специалисты группы компаний ИВС использовали интеграционную платформу «Сокол», разработанную непосредственно для обеспечения взаимодействия с системами мониторинга, входящими в состав АПК «Безопасный город». Основные возможности решения:&nbsp; Единый интерфейс мониторинга визуальной и атрибутивной информации, поступающей от различных систем АПК «Безопасный город», что позволяет выполнять рабочие операции по одному сценарию без необходимости подстраиваться под особенности выполнения аналогичных операций в подключаемых системах; Единая база данных для хранения поступающей информации; Возможность визуального отображения мест расположения элементов АПК «Безопасный город» на карте города/региона; Возможность просмотра «живого» видео с камер наружного видеонаблюдения, в том числе с выгрузкой из архива; Мониторинг средств транспорта с возможностью поиска и информирования пользователей о прохождении; Получение информации о собственнике транспортного средства из ведомственных баз данных; Инструменты для работы с данными, включая поиск, формирование отчетов и печать; Возможность управление элементами АПК «Безопасный город».",
+    "result": "Уменьшение затрат на обработку данных за счет исключения необходимости сбора и агрегации разнородной информации из различных источников; Уменьшение затрат на обучение операторов за счет исключения необходимости изучения принципов работы специализированных систем; Повышение оперативности реагирования на происшествия за счет использования унифицированного визуального интерфейса без необходимости одновременной работы с несколькими специализированными системами.",
+    "featured": false
   },
   {
     "slug": "sistema-elektronnogo-dokumentooborota-zapadno-uralskogo-banka-sberbanka-rossii-modul-obrabotka-intsi",
@@ -829,9 +1029,12 @@ export const projectsSeed: ProjectPost[] = [
     "industryId": 95,
     "competencyIds": [],
     "year": 0,
-    "description": null,
+    "description": "Важнейшей составляющей деятельности Западно-Уральского банка Сбербанка России является работа на рынке обслуживания частных клиентов, в связи с этим у заказчика возникла необходимость создания системы для автоматизации и организации взаимодействия подразделений, задействованных в обработке инцидентов по устройствам самообслуживания.",
     "image": "/projects/catalog/project-068.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/sistema-elektronnogo-dokumentooborota-zapadno-uralskogo-banka-sberbanka-rossii-modul-obrabotka-intsi/"
+    "sourceUrl": "https://ivs-corp.ru/projects/sistema-elektronnogo-dokumentooborota-zapadno-uralskogo-banka-sberbanka-rossii-modul-obrabotka-intsi/",
+    "solution": "Для решения проблемы был разработан модуль «Обработка инцидентов» на платформе системы DIRECTUM. Модуль используется для регистрации, ведения инцидентов, формирования запросов на получение необходимых документов в соответствующие подразделения, и подготовку документов. Решение поддерживает процессы обработки инцидентов при обнаружении недостач и излишков денежной наличности, а также работу с поступившими претензиями. Документы подписываются ЭЦП.",
+    "result": "Автоматизация операций по обработке инцидентов в устройствах самообслуживания позволила существенно повысить эффективность выполнения деловых процессов, включающих работу по обработке инцидентов: время выполнения операций с момента выявления инцидента до его урегулирования стало предсказуемым, обеспечено снижение рисков, связанных с несвоевременным решением деловых задач, существенно снижены риски неисполнительности, сокращены затраты времени на работу с документами.",
+    "featured": false
   },
   {
     "slug": "avtomatizatsiya-protsessov-soglasovaniya-dokumentov-v-ufrs-pk",
@@ -840,9 +1043,12 @@ export const projectsSeed: ProjectPost[] = [
     "industryId": 95,
     "competencyIds": [],
     "year": 0,
-    "description": null,
+    "description": "Возникла необходимость в автоматизации процесса согласования распорядительных документов.",
     "image": "/projects/catalog/project-069.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/avtomatizatsiya-protsessov-soglasovaniya-dokumentov-v-ufrs-pk/"
+    "sourceUrl": "https://ivs-corp.ru/projects/avtomatizatsiya-protsessov-soglasovaniya-dokumentov-v-ufrs-pk/",
+    "solution": "Для автоматизации процесса согласования распорядительных документов в Управлении Федеральной регистрационной службы по Пермскому краю специалистами компании «ИВС» был разработан маршрут согласования приказов и распоряжений, а также необходимые отчеты, с помощью которых пользователи смогли получать информацию по общему количеству приказов и распоряжений за период, по количеству возвращенных на доработку приказов и распоряжений, по количеству отклоненных руководством приказов и распоряжений и другую необходимую информацию.",
+    "result": "Автоматизации процесса согласования распорядительных документов привела к повышению производительности, более быстрому принятию решений, и позволила существенно сэкономить рабочее время сотрудников, связанное с созданием и согласованием приказов и распоряжений.",
+    "featured": false
   },
   {
     "slug": "informatsionno-analiticheskaya-sistema-dlya-priemnoy-kompanii-pgmu",
@@ -853,9 +1059,12 @@ export const projectsSeed: ProjectPost[] = [
       418
     ],
     "year": 2018,
-    "description": null,
+    "description": "Разработка, внедрение, сопровождение информационной системы для проведения приемной компании",
     "image": "/projects/catalog/project-070.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/informatsionno-analiticheskaya-sistema-dlya-priemnoy-kompanii-pgmu/"
+    "sourceUrl": "https://ivs-corp.ru/projects/informatsionno-analiticheskaya-sistema-dlya-priemnoy-kompanii-pgmu/",
+    "solution": "Для решения задачи была использована платформа Microsoft SharePoint 2010. Автоматизированные процессы: Прием заявлений абитуриентов. Автоматизация работы приемной комиссии. Обработка результатов вступительных испытаний. Анализ информации об абитуриентах и о результатах сданных экзаменов, предоставление данных для принятия решения о зачислении абитуриентов в ВУЗ. Формирование приказов о приеме абитуриентов. Формирование и выдача аналитической, справочной и контрольной информации управленческому аппарату ВУЗа, приемной комиссии, контролирующим органам.",
+    "result": "Ускорены рутинные процессы при работе с абитуриентами. Программа&nbsp;автоматизировала все циклы задач приемной комиссии вуза:&nbsp;регистрация данных абитуриентов, формирование списков допущенных к вступительным экзаменам, экзаменационных ведомостей, плана приема, списков зачисленных, приказа о зачислении, а также предоставление отчетности по итогам работы. При этом программа предоставляет: Сохранность данных. Эффективное проведение приемных компаний. Гибкость при изменениях внутренних регламентов&nbsp; и федерального законодательства в отношении проведения приемных компаний.",
+    "featured": false
   },
   {
     "slug": "razrabotka-sistemy-avtomatizatsii-zakonotvorcheskoy-deyatelnosti-zakonodatelnogo-sobraniya-permskogo",
@@ -864,9 +1073,12 @@ export const projectsSeed: ProjectPost[] = [
     "industryId": 95,
     "competencyIds": [],
     "year": 2013,
-    "description": null,
+    "description": "Деятельность Законодательного Собрания Пермского края требует систематизированного и оперативного документационного обеспечения. В частности, рассмотрение правовых актов, подготовка пакетов документов на заседание Законодательного Собрания, комитетов, рабочих групп и т.д., информационное обеспечение депутатов и сотрудников аппарата, планирование и контроль исполнения документов и поручений Законодательного Собрания. Необходимо было разработать и внедрить Систему автоматизации законотворческой деятельности, которая бы позволила достичь следующих целей: Повысить эффективности документационного обеспечения процессов законотворческой деятельности ЗС ПК. Повысить эффективности процессов внутреннего взаимодействия в рамках организационной структуры ЗС ПК.",
     "image": "/projects/catalog/project-071.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/razrabotka-sistemy-avtomatizatsii-zakonotvorcheskoy-deyatelnosti-zakonodatelnogo-sobraniya-permskogo/"
+    "sourceUrl": "https://ivs-corp.ru/projects/razrabotka-sistemy-avtomatizatsii-zakonotvorcheskoy-deyatelnosti-zakonodatelnogo-sobraniya-permskogo/",
+    "solution": "Специфика законотворческой деятельности представительного органа власти потребовала комплексного подхода к автоматизации её документооборота. Система автоматизации законотворческой деятельности Законодательного собрания Пермского края (САЗД ЗСПК) автоматизирует полный жизненный цикл документов — от поступления в Законодательное Собрание до завершения контроля исполнения. Можно выделить три крупных блока процессов в рамках деятельности Законодательного Собрания, автоматизируемых в рамках САЗД ЗСПК: «классический» документооборот, работа с договорами, автоматизация процессов законотворческой деятельности. САЗД ЗСПК функционально состоит из следующих модулей: Системы обеспечения исполнения процессов документооборота, Электронных шаблонов документов, Интерактивных отчетов, Аналитических отчетов, Электронного проекта повестки пленарного заседания, Виртуального кабинета депутата, Система построена с использованием портальных технологий, которые значительно повышают эффективность информационного обеспечения процессов законотворчества.",
+    "result": "Сокращение сроков доставки информации до пользователей. Полнота, достоверность и актуальность хранимой информации. Безопасность процедур хранения и обращения информации в рамках системы. Соответствие документов действующим требованиям к их оформлению. Перевод на технологии безбумажной работы с документами максимально возможного количества участников. Взаимосвязанность процессов, охватывающих весь жизненный цикл документов. Распределение ролей и полномочий в ходе выполнения процессов. Автоматизация прохождения документа по организационной структуре. Сокращение времени рассмотрения документов за счет процесса электронного согласования. Оперативный контроль исполнения поручений, резолюций, в том числе, автоматический контроль по регламентным срокам. Доступ каждого участника процессов в любой момент к информации об этапах и состоянии прохождения документа. Полное отображение в истории процессов участников, заданий, принятых решений, сроков обработки документов.",
+    "featured": false
   },
   {
     "slug": "oborudovanie-kompleksami-tekhnicheskikh-sredstv-severo-kavkazskikh-pogranichnykh-zastav-rossii-genpod",
@@ -875,9 +1087,12 @@ export const projectsSeed: ProjectPost[] = [
     "industryId": 95,
     "competencyIds": [],
     "year": 2007,
-    "description": null,
+    "description": "Строительно-монтажные работы и ввод в эксплуатацию комплекса технических средств Северо-Кавказских пограничных застав России на условиях генерального подряда.",
     "image": "/projects/catalog/project-072.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/oborudovanie-kompleksami-tekhnicheskikh-sredstv-severo-kavkazskikh-pogranichnykh-zastav-rossii-genpod/"
+    "sourceUrl": "https://ivs-corp.ru/projects/oborudovanie-kompleksami-tekhnicheskikh-sredstv-severo-kavkazskikh-pogranichnykh-zastav-rossii-genpod/",
+    "solution": "Предоставляя услуги генподряда, мы гарантируем качество всех выполняемых работ. Контролируем выполнение хода всех работ, отвечаем за результат и своевременный ввод завершённого объекта в эксплуатацию.",
+    "result": "Было привлечено 5 субподрядчиков. Комплекс технических средств пограничных застав в составе: комплекс средств автоматизации; комплекс технических средств автоматизации границы; комплект собственной безопасности объекта; Выполнен в соответствии с проектом, отвечает всем санитарно-эпидемиологическим, экологическим, пожарным, строительным нормам и правилам, государственным стандартам. Введен в действие.",
+    "featured": false
   },
   {
     "slug": "modernizatsiya-videonablyudeniya-na-obektakh-azot-ao-okhk-uralkhim-v-bereznikakh",
@@ -886,9 +1101,12 @@ export const projectsSeed: ProjectPost[] = [
     "industryId": 105,
     "competencyIds": [],
     "year": 0,
-    "description": null,
+    "description": "Добиться минимизации расходов при обеспечении высокой четкости и разрешения системы видеонаблюдения, увеличить архив хранения информации, сделать просмотр и поиск необходимого эпизода удобным, организовать дополнительные места для удаленного просмотра, обеспечить конфиденциальность получаемой и хранимой информации.",
     "image": "/projects/catalog/project-073.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/modernizatsiya-videonablyudeniya-na-obektakh-azot-ao-okhk-uralkhim-v-bereznikakh/"
+    "sourceUrl": "https://ivs-corp.ru/projects/modernizatsiya-videonablyudeniya-na-obektakh-azot-ao-okhk-uralkhim-v-bereznikakh/",
+    "solution": "Внедрение комплексной системы безопасности. Модернизация видеонаблюдения. Установлено более 100 видеокамер, которые работают в цифровом формате, поставлено 3 сервера, новейшей модификации.",
+    "result": "Модернизированная система значительно повысила уровень безопасности предприятия. Доказала свою важность и продемонстрировала возможность оперативно решать возникающие проблемы. Ее централизованная архитектура позволяет операторам&nbsp;центра управления&nbsp;извещать сотрудников службы безопасности о происшествиях на раннем этапе их развития, контролировать ситуацию и обеспечивать безопасность более эффективно.",
+    "featured": false
   },
   {
     "slug": "sistema-zvukovogo-veshchaniya-fkp-permskiy-porokhovoy-zavod",
@@ -899,9 +1117,12 @@ export const projectsSeed: ProjectPost[] = [
       424
     ],
     "year": 0,
-    "description": null,
+    "description": "Одному из крупнейших промышленных предприятий Кировского района города Перми в рамках развития производства, выполняется техническое перевооружение — цифровизация. Для проведения совещаний и обучения сотрудников Завода в конференц-зале завода требуется профессиональная звуковая система.",
     "image": "/projects/catalog/project-074.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/sistema-zvukovogo-veshchaniya-fkp-permskiy-porokhovoy-zavod/"
+    "sourceUrl": "https://ivs-corp.ru/projects/sistema-zvukovogo-veshchaniya-fkp-permskiy-porokhovoy-zavod/",
+    "solution": "В ноябре специалисты компании ИВС внедрили систему звукового вещания на оборудовании itC, которая имеет простую архитектуру, функции выступления, голосования, управления встречами, установки времени и времени выступления. Хост, коммутатор, беспроводной маршрутизатор и несколько конференц-пультов могут быть построены в конференц-системе WiFi.",
+    "result": "Профессиональный подход специалистов ИВС помог в кратчайшие сроки произвести поставку оборудования, выполнить строительно-монтажные и пусконаладочные работы системы звукового вещания.",
+    "featured": false
   },
   {
     "slug": "pereezd-i-nastroyka-tsod-reduktor-pm-v-novyy-ofis",
@@ -912,9 +1133,12 @@ export const projectsSeed: ProjectPost[] = [
       421
     ],
     "year": 0,
-    "description": null,
+    "description": "Перед специалистами стояли задачи: в короткие сроки (2 выходных дня) перевезти IТ-инфраструктуру ЦОД головного офиса компании на новую площадку, выполнить проектирование новой функциональности ИT-инфраструктуры нового офиса Провести подготовку нового помещения ЦОД для переезда За выходные дни произвести перемещение оборудования (20 единиц оборудования) заказчика из старой серверной в новую Выполнить подключение и перенастройку оборудования Осуществить развертывание и настройку сетевого оборудования Протестировать работоспособность всех систем и сервисов Переезд должен производится без остановки производства предприятия.",
     "image": "/projects/catalog/project-075.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/pereezd-i-nastroyka-tsod-reduktor-pm-v-novyy-ofis/"
+    "sourceUrl": "https://ivs-corp.ru/projects/pereezd-i-nastroyka-tsod-reduktor-pm-v-novyy-ofis/",
+    "solution": "Для организации миграции в дата-центр, был необходим четкий план поэтапных действий. Этот план включает в себя основные технические характеристики и требования оборудования, сроки транспортировки, точный план коммутации, список оборудования и т.д. Важно указать, кто и как выполняет переезд, сколько времени он займет и какие действия предполагаются в случае непредвиденной ситуации. Неправильно составленный план может привести к некорректной синхронизации процессов: в том числе, прерыванию работ по установке аппаратуры или дополнительным расходам на хранение в случае задержки с транспортировкой. Техническая подготовка Эта процедура – критически важна для успешного переноса ЦОД. Требуется произвести опись всей техники, предусмотреть запчасти для критического оборудования. Работа на площадке Перед транспортировкой следует произвести маркировку оборудования по плану новой площадки, следующий этап – это упаковка и решение логистических задач. Важно предусмотреть ряд очевидных технических мер (например, резервное копирование данных), а также юридическую защиту. В том числе, зафиксировать зону ответственности перевозчика техники, чтобы в случае некачественной перевозки можно было предъявить претензию. Установка, запуск и проверка После транспортировки оборудование размещается на новой площадке по заранее подготовленной схеме. Выполняется проверка его работоспособности, устраняются выявленные неисправности.",
+    "result": "Благодаря тщательной проработке проекта, внимательности к особенностям инфраструктуры заказчика и высокому профессионализму инженеров ИВС — все работы были выполнены. IТ-инфраструктура нового офисного помещения запущена в срок. Оперативно и корректно осуществлены новые настройки сети. При переезде сохранены вычислительные и функциональные свойства оборудования ЦОДа, избежали потерь, связанных с простоем. Повышена эффективность управления сетями, что позволило Заказчику оптимизировать затраты на технический персонал.",
+    "featured": false
   },
   {
     "slug": "to-parka-pechatnoy-tekhniki-filial-yayvinskaya-gres-pao-yunipro",
@@ -925,9 +1149,12 @@ export const projectsSeed: ProjectPost[] = [
       425
     ],
     "year": 2018,
-    "description": null,
+    "description": "Обеспечение бесперебойной работы печатного оборудования, авторизованной печати и оптимизация затрат через комплексную услугу «из одних рук».",
     "image": "/projects/catalog/project-076.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/to-parka-pechatnoy-tekhniki-filial-yayvinskaya-gres-pao-yunipro/"
+    "sourceUrl": "https://ivs-corp.ru/projects/to-parka-pechatnoy-tekhniki-filial-yayvinskaya-gres-pao-yunipro/",
+    "solution": "На основе методологии и инструментов MPS (ManagedPrintServices) наша компания внедрила новую модель обслуживания. Контракт охватывает контроль&nbsp;более&nbsp;100 печатных устройств&nbsp;заказчика. Наши службы выполняют регламентные и внеплановые работы по обслуживанию и ремонту оборудования, обеспечивают поставку и управление складом расходных материалов и запасных частей на территории заказчика, а в случае задержки ремонта оперативно предоставляют собственное подменное оборудование. Контракт предусматривает жёсткий контроль качества услуги, регулярную отчётность и ответственность исполнителя. Для управления доступом сотрудников к «коридорным» устройствам печати наши специалисты внедрили систему управления печатью YSoft SafeQ. Система позволяет персонализировать печать и копирование по пропускам сотрудников, обеспечивает роуминг конфиденциальных документов, ведёт учет всего объема печати и копирования по всему парку, избавляет от нецелевой печати.",
+    "result": "В результате перехода на новую эффективную модель обслуживания сократились сроки устранения неисправностей, количество простоев, возросло качество печати, существенно снизилось количество заявок в сервисную службу заказчика. Кроме этого, обеспечивается «печать по пропуску», роуминг печати между «коридорными» устройствами печати. При этом заказчик платит только за количество напечатанных документов. Также заказчик высоко оценил: стабильно высокий уровень сервиса, высокий уровень безопасности бумажного документооборота, отсутствие инвестиций в создание запаса расходных материалов, все работы и ответственность сконцентрированы на одном исполнителе, услуга оплачивается по одному платежному документу по фиксированным тарифам, никаких форс-мажоров, все платежи прозрачны и прогнозируемы, всегда пустой выходной лоток «коридорных» устройств.",
+    "featured": false
   },
   {
     "slug": "tsifrovaya-operativnaya-radiosvyaz-ao-inter-rao-elektrogeneratsiya",
@@ -938,9 +1165,12 @@ export const projectsSeed: ProjectPost[] = [
       415
     ],
     "year": 2019,
-    "description": null,
+    "description": "организовать девять разговорных групп и одну группу для передачи телеметрических данных; выстроить устойчивую радиосвязь с покрытием более 95% территории предприятия; обеспечить передачу телеметрических данных с удаленных объектов (состояние насосных установок, контроль открытия дверей и т. д.). Система должна соответствовать правилам по обеспечению безопасности и антитеррористической защищенности объектов ТЭК. Необходимо было учитывать, что объект имеет сложную железобетонную конструкцию с большим количеством «минусовых» отметок (точки ниже земли), много удаленных объектов (среднее удаление 7-12 км).",
     "image": "/projects/catalog/project-077.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/tsifrovaya-operativnaya-radiosvyaz-ao-inter-rao-elektrogeneratsiya/"
+    "sourceUrl": "https://ivs-corp.ru/projects/tsifrovaya-operativnaya-radiosvyaz-ao-inter-rao-elektrogeneratsiya/",
+    "solution": "На объекте построена 10-канальная транкинговая система радиосвязи с резервированием и возможностью расширения на основе оборудования Hytera и диспетчерского приложения Hyterus. По радиоканалу при помощи контроллера Онега DMR реализована передача телеметрических данных. Предусмотрен контроль местоположения абонентского оборудования по GPS и ГЛОНАСС. За безопасность сотрудников дополнительно отвечают функции радиостанций «Упавший человек» и «Одинокий работник».",
+    "result": "Осуществлен переход от существующей аналоговой системы диспетчерской радиосвязи, от ограниченного режима использования частотного ресурса к системе цифровой технологической радиосвязи и передачи данных стандарта DMR с применением аппаратно-программного комплекса диспетчеризации и администрирования системы.",
+    "featured": false
   },
   {
     "slug": "to-parka-pechatnoy-tekhniki-ooo-evrokhim-ukk",
@@ -951,9 +1181,12 @@ export const projectsSeed: ProjectPost[] = [
       425
     ],
     "year": 2019,
-    "description": null,
+    "description": "Обеспечение бесперебойной работы печатного оборудования и оптимизация затрат на печать через комплексную услугу «из одних рук»",
     "image": "/projects/catalog/project-078.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/to-parka-pechatnoy-tekhniki-ooo-evrokhim-ukk/"
+    "sourceUrl": "https://ivs-corp.ru/projects/to-parka-pechatnoy-tekhniki-ooo-evrokhim-ukk/",
+    "solution": "На основе методологии и инструментов компании Xerox, наша компания внедрила новую модель обслуживания. Контракт охватывает контроль за всеми 125 печатными устройствами Заказчика, бо́льшая часть которых — производства Xerox. Наши службы выполняют регламентные и внеплановые работы по обслуживанию и ремонту оборудования, обеспечивают поставку и управление складом расходных материалов и запасных частей на территории Заказчика, а в случае задержки ремонта оперативно предоставляют собственное подменное оборудование. Контракт предусматривает жёсткий контроль качества услуги, регулярную отчётность и ответственность исполнителя.",
+    "result": "В результате перехода на новую эффективную модель обслуживания сократились сроки устранения неисправностей, количество простоев, возросло качество печати. Кроме этого, соблюдается согласованный SLA и существенно снизилось количество заявок в сервисную службу Заказчика. При этом Заказчик платит только за количество напечатанных документов. Также Заказчик высоко оценил: Стабильно высокий уровень сервиса Отсутствие инвестиций в создание запаса расходных материалов Все работы и ответственность за результат сконцентрированы на одном исполнителе Услуга оплачивается по одному платежному документу по фиксированным тарифам (при долгосрочных обязательствах исполнителя по поддержанию согласованного ценового уровня услуги) Никаких форс-мажоров, все платежи прозрачны и прогнозируемы.",
+    "featured": false
   },
   {
     "slug": "postavka-oborudovaniya-dlya-mnogofunktsionalnogo-migratsionnogo-tsentra",
@@ -964,21 +1197,11 @@ export const projectsSeed: ProjectPost[] = [
       420
     ],
     "year": 2018,
-    "description": null,
+    "description": "Организация единой взаимосвязанной ИТ-инфраструктуры для Многофункционального миграционного центра и обеспечение поддержки выполнения ГБУ ПК «ММЦ» работ по оказанию содействия по предоставлению государственной услуги по оформлению и выдаче иностранным гражданам патентов в качестве уполномоченной организации с использованием информационной системы ММЦ. Для поддержки основных бизнес-процессов в ГБУ ПК «ММЦ» необходимо обеспечить развертывания следующих информационных систем: ИС ММЦ – Информационная система многофункционального миграционного центра. 1С бухгалтерия –&nbsp;информационная система для бухгалтерского учета. Система управления и мониторинга услугой Электронная очередь. Система тестирования мигрантов",
     "image": "/projects/catalog/project-079.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/postavka-oborudovaniya-dlya-mnogofunktsionalnogo-migratsionnogo-tsentra/"
-  },
-  {
-    "slug": "tsentr-obrabotki-dannykh-tsod-pao-permenergosbyt",
-    "title": "Центр Обработки Данных (ЦОД) ПАО «ПЕРМЭНЕРГОСБЫТ»",
-    "industry": "Энергетика",
-    "industryId": 102,
-    "competencyIds": [
-      418
-    ],
-    "year": 0,
-    "description": null,
-    "image": "/projects/catalog/project-080.webp",
-    "sourceUrl": "https://ivs-corp.ru/projects/tsentr-obrabotki-dannykh-tsod-pao-permenergosbyt/"
+    "sourceUrl": "https://ivs-corp.ru/projects/postavka-oborudovaniya-dlya-mnogofunktsionalnogo-migratsionnogo-tsentra/",
+    "solution": "Проектирование, закупка оборудования, пусконаладочные работы и внедрение ПО: Слаботочных систем здания; ИТ-инфраструктуры; Видеонаблюдения; Систем электроснабжения; Сетей связи.",
+    "result": "Комплексный подход компании ИВС к организации и ведению проекта помог в наиболее короткие сроки спроектировать, построить и внедрить в эксплуатацию ГБУ ПК «ММЦ». Поставлено оборудование для создания ИТ-инфраструктуры от наших партнёров Dell, Microsoft, XEROX, APC, Аквариус и др. Была разработана информационная система для автоматизации бизнес-процессов миграционного центра. Для работы ИС ММЦ, системы управления и мониторинга услугой \"Электронная очередь\", системы тестирования мигрантов, систем информационной защиты и резервного копирования данных были инсталлированы операционные системы на серверах и оборудовании.&nbsp;&nbsp;",
+    "featured": false
   }
 ];

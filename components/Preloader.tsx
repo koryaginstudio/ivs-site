@@ -70,7 +70,7 @@ export function Preloader() {
     <div className="preloader" data-fading={fading || undefined} aria-hidden="true">
       <div className="preloaderInner">
         {/* актуальный знак компании - тот же, что в шапке */}
-        <img src="/ivs-mark-v2.svg" width={72} height={72} alt="" className="preloaderLogo" />
+        <img src="/ivs-mark-v2.svg" width={168} height={168} alt="" className="preloaderLogo" />
         <div className="preloaderTrack">
           <div className="preloaderFill" style={{ transform: `scaleX(${progress / 100})` }} />
         </div>

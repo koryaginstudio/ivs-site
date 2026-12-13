@@ -31,5 +31,9 @@ async function published<T>(table: string, fallback: T[]): Promise<T[]> {
 }
 export const baseReviews = reviewSeed as Review[];
 export const baseVacancies = vacancySeed as Vacancy[];
-export const getReviews = cache(() => published<Review>("reviews", reviewSeed));
+// Новые сверху: sortOrder меньше = новее (письмо 10–11.12.2026)
+export const getReviews = cache(async () => {
+  const items = await published<Review>("reviews", reviewSeed);
+  return [...items].sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+});
 export const getVacancies = cache(() => published<Vacancy>("vacancies", vacancySeed as Vacancy[]));

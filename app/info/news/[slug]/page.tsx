@@ -68,7 +68,7 @@ export default async function NewsArticlePage({ params }: PageProps) {
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                   <path d="m15 18-6-6 6-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
-                Все новости
+                Все новости и мероприятия
               </Link>
               {article.sourceUrl ? (
                 <a href={article.sourceUrl} target="_blank" rel="noopener noreferrer" className={s.sourceLink}>

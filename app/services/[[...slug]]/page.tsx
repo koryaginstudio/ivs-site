@@ -96,7 +96,7 @@ export default async function ServicePage({ params }: Props) {
                 </span>
                 <h2><Link href={entry.href}>{entry.label}</Link></h2>
                 <ul>{entry.items.map((sub) => <li key={sub.href}><Link href={sub.href}>{sub.label}</Link></li>)}</ul>
-                <Link href={orderHref(entry.label)} className={styles.orderSmall}>Заказать услугу ↗︎</Link>
+                <Link href={orderHref(entry.label)} className={styles.orderSmall}>Задать вопрос ↗︎</Link>
               </article>
             ))}
           </div>
@@ -140,12 +140,12 @@ export default async function ServicePage({ params }: Props) {
                       </p>
                     </div>
                   )}
-                  <section className={styles.cta} aria-label="Заказать услугу">
+                  <section className={styles.cta} aria-label="Задать вопрос">
                     <div>
                       <h2>Обсудим вашу задачу</h2>
                       <p>Оставьте заявку — свяжемся в ближайшее время и ответим на вопросы.</p>
                     </div>
-                    <Link href={orderHref(title)} className={styles.button}>Заказать услугу</Link>
+                    <Link href={orderHref(title)} className={styles.button}>Задать вопрос</Link>
                   </section>
                   {group.items.length > 1 && (
                     <section aria-label="Другие услуги направления">

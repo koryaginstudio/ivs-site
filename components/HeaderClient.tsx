@@ -191,9 +191,9 @@ export function HeaderClient({ nav }: { nav: NavItem[] }) {
                     </li>
                   ))}
                 </ul>
-                {/* плашка «Заказать услугу» вместо перехода к проектам (письмо заказчика 24.11.2026) */}
+                {/* плашка «Задать вопрос» вместо перехода к проектам (письмо заказчика 24.11.2026) */}
                 <a href={orderHref(item.groups[group].label)} onClick={close} className={s.megaOrder}>
-                  Заказать услугу
+                  Задать вопрос
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                     <path d="M7 17 17 7M8 7h9v9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
@@ -322,7 +322,7 @@ export function HeaderClient({ nav }: { nav: NavItem[] }) {
                             </summary>
                             <ul>
                               {g.items.map(l => <li key={l.href}><a href={l.href} tabIndex={sheet ? 0 : -1}>{l.label}</a></li>)}
-                              <li><a href={orderHref(g.label)} className={s.sheetOrder} tabIndex={sheet ? 0 : -1}>Заказать услугу ↗</a></li>
+                              <li><a href={orderHref(g.label)} className={s.sheetOrder} tabIndex={sheet ? 0 : -1}>Задать вопрос ↗</a></li>
                             </ul>
                           </details>
                         </li>

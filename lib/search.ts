@@ -66,7 +66,7 @@ export function newsEntries(news: NewsPost[]): SearchEntry[] {
   return news.map((n) => ({
     title: n.title,
     category: n.kind === "event" ? "Мероприятия" : "Новости",
-    href: newsItemHref(n.slug),
+    href: newsItemHref(n.slug, n.kind),
     text: n.excerpt,
   }));
 }

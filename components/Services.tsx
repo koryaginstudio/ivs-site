@@ -42,7 +42,7 @@ export function Services({ label = "Компетенции", href = "/services/"
   const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
   const [open, setOpen] = useState(-1); // по умолчанию все направления закрыты
   // аккордеон: клик раскрывает панель и переключает видео, повторный клик закрывает;
-  // внутри панели - плашка «Заказать услугу» (письмо заказчика 24.11.2026), подуслуги ведут на свои описания
+  // внутри панели - плашка «Задать вопрос» (письмо заказчика 24.11.2026), подуслуги ведут на свои описания
   const toggle = (index: number) => {
     if (open === index) {
       setOpen(-1);
@@ -257,7 +257,7 @@ export function Services({ label = "Компетенции", href = "/services/"
                         ))}
                       </ul>
                       <a className={styles.directionLink} href={orderHref(group.label)} tabIndex={isOpen ? 0 : -1}>
-                        Заказать услугу
+                        Задать вопрос
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                           <path d="M7 17 17 7M8 7h9v9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
                         </svg>

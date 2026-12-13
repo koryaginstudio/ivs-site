@@ -69,9 +69,13 @@ body {
   padding: 0;
 }
 
-/* якорные переходы внутри страницы: отступ, чтобы блок не прятался под шапкой */
+/* якорные переходы: отступ под sticky-шапку (письмо 10–11.12.2026 — скролл в начало блока) */
 html {
-  scroll-padding-top: 96px;
+  scroll-padding-top: 112px;
+}
+
+[id] {
+  scroll-margin-top: 112px;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -180,12 +184,12 @@ a {
 
 .preloaderLogo {
   display: block;
-  width: 72px;
-  height: 72px;
+  width: 168px;
+  height: 168px;
 }
 
 .preloaderTrack {
-  width: 132px;
+  width: 168px;
   height: 2px;
   border-radius: var(--radius-full);
   background: var(--line);

@@ -1,4 +1,4 @@
-import type { NewsKind } from "./news";
+import type { NewsKind, NewsPost } from "./news";
 
 const dateFmt = new Intl.DateTimeFormat("ru-RU", {
   day: "numeric",
@@ -8,7 +8,9 @@ const dateFmt = new Intl.DateTimeFormat("ru-RU", {
 });
 
 export const formatNewsDate = (iso: string) => dateFmt.format(new Date(iso));
-export const newsItemHref = (slug: string) => `/info/news/${slug}/`;
+export const newsItemHref = (slug: string, kind: NewsKind = "news") =>
+  kind === "event" ? `/info/events/${slug}/` : `/info/news/${slug}/`;
+export const feedItemHref = (item: Pick<NewsPost, "slug" | "kind">) => newsItemHref(item.slug, item.kind);
 
 export const kindLabel: Record<NewsKind, string> = {
   news: "Новость",

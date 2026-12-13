@@ -36,8 +36,10 @@ function findPartner(slug?: string[]) {
 }
 
 export function generateStaticParams() {
+  // только страницы под /company/… (Контакты в меню «О нас» ведут на /contacts/ — их сюда не кладём)
+  const companyPages = pages.filter((page) => page.href.startsWith("/company/"));
   return [
-    ...pages.map(({ href }) => ({ slug: href.split("/").filter(Boolean).slice(1) })),
+    ...companyPages.map(({ href }) => ({ slug: href.split("/").filter(Boolean).slice(1) })),
     ...basePartners.map(({ slug }) => ({ slug: ["partners", slug] })),
   ];
 }
@@ -119,6 +121,10 @@ function PartnerDetail({ partner }: { partner: PartnerPage }) {
               Официальный сайт: {partner.site.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}
             </a>
           )}
+          {/* кнопка «Заказать» → форма (письмо 10–11.12.2026); подпись как везде — «Задать вопрос» */}
+          <Link className={c.partnerOrder} href={`/order/?service=${encodeURIComponent(partner.name)}`}>
+            Задать вопрос
+          </Link>
           <Link className={c.partnerBack} href={partnersHref}>← Все партнёры</Link>
         </aside>
         <div className={c.partnerBody}>
@@ -151,7 +157,7 @@ const qualityIcons: Record<string, ReactNode> = {
 };
 
 function AboutCompany({ label }: { label: string }) {
-  const { founded, outro } = aboutPage;
+  const { founded } = aboutPage;
   const years = new Date().getFullYear() - Number(founded.year);
   return (
     <article className={s.page}>
@@ -205,15 +211,7 @@ function AboutCompany({ label }: { label: string }) {
           </li>
         ))}
       </ul>
-      <section className={c.outro} aria-label="Наш принцип">
-        <svg width="40" height="32" viewBox="0 0 40 32" fill="currentColor" aria-hidden="true"><path d="M0 32V19.2C0 8.3 6 1.9 16.2 0l1.8 4.3C12.2 6 9.3 9.4 9 14h8v18H0Zm22 0V19.2C22 8.3 28 1.9 38.2 0L40 4.3C34.2 6 31.3 9.4 31 14h8v18H22Z" /></svg>
-        <blockquote>{outro.quote}</blockquote>
-        <p>{outro.text} {outro.cta}.</p>
-        <Link href={outro.button.href} className={c.outroButton}>
-          {outro.button.label}
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
-        </Link>
-      </section>
+      {/* красный блок с цитатой «Бизнес будет жить…» убран — письмо 10–11.12.2026 */}
     </article>
   );
 }

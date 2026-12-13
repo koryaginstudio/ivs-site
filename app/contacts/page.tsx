@@ -40,13 +40,13 @@ export default function ContactsPage() {
               </div>
               <div>
                 <dt>E-mail</dt>
-                <dd><a href="mailto:sales@ivs-corp.ru">sales@ivs-corp.ru</a></dd>
+                <dd><a href="mailto:info@ivs-corp.ru">info@ivs-corp.ru</a></dd>
               </div>
             </dl>
 
             <a
               className={s.questionLink}
-              href="mailto:sales@ivs-corp.ru?subject=%D0%92%D0%BE%D0%BF%D1%80%D0%BE%D1%81%20%D1%81%20%D1%81%D0%B0%D0%B9%D1%82%D0%B0"
+              href="mailto:info@ivs-corp.ru?subject=%D0%92%D0%BE%D0%BF%D1%80%D0%BE%D1%81%20%D1%81%20%D1%81%D0%B0%D0%B9%D1%82%D0%B0"
             >
               Задать вопрос
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">

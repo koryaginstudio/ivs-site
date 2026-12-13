@@ -31,7 +31,14 @@ export default async function ProjectPage({ params }: Props) {
   const project = await findProject(params);
   if (!project) notFound();
   const group = industryGroupOf(project.industryId);
-  const paragraphs = (project.description ?? "").split(/\n\s*\n/).map((text) => text.trim()).filter(Boolean);
+  const task = (project.description ?? "").trim();
+  const solution = (project.solution ?? "").trim();
+  const result = (project.result ?? "").trim();
+  const sections = [
+    { title: "Задача", text: task },
+    { title: "Решение", text: solution },
+    { title: "Результат", text: result },
+  ].filter((section) => section.text);
 
   return (
     <>
@@ -43,7 +50,7 @@ export default async function ProjectPage({ params }: Props) {
             <Link href="/projects/">Опыт</Link><span aria-hidden="true">/</span>
             <span aria-current="page">{project.title}</span>
           </nav>
-          {/* Карточка кейса: фото и описание рядом, факты и действие — справа (правка 09.12.2026) */}
+          {/* Карточка кейса: Задача / Решение / Результат (письмо 10–11.12.2026) */}
           <header className={s.caseHead}>
             {group && <span className={s.caseEyebrow}>{group.label}</span>}
             <h1>{project.title}</h1>
@@ -53,8 +60,18 @@ export default async function ProjectPage({ params }: Props) {
               {project.image ? <img src={project.image} alt="" /> : <span className={s.caseMediaEmpty} aria-hidden="true" />}
             </figure>
             <div className={s.caseBody}>
-              <h2>О проекте</h2>
-              {paragraphs.length ? paragraphs.map((text) => <p key={text}>{text}</p>) : <p>Подробности проекта уточняйте у специалистов ЗАО «ИВС-Сети».</p>}
+              {sections.length ? (
+                sections.map((section) => (
+                  <section key={section.title} className={s.caseSection}>
+                    <h2>{section.title}</h2>
+                    {section.text.split(/\n\s*\n/).map((text) => (
+                      <p key={text}>{text}</p>
+                    ))}
+                  </section>
+                ))
+              ) : (
+                <p>Подробности проекта уточняйте у специалистов ЗАО «ИВС-Сети».</p>
+              )}
               <dl className={s.caseFacts}>
                 {group && <div><dt>Направление</dt><dd>{group.label}</dd></div>}
                 {project.industry && <div><dt>Отрасль</dt><dd>{project.industry}</dd></div>}

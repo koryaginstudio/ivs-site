@@ -9,11 +9,14 @@ import s from "../app/home.module.css";
 // Данные - из слоя lib/projects (Supabase, пока - локальный снапшот каталога ivs-corp.ru).
 export async function Projects({ title = "Опыт" }: { title?: string }) {
   const projects = await getProjects();
+  // На главной — только избранные; если никто не отмечен, показываем как раньше.
+  const featured = projects.filter((project) => project.featured);
+  const showcase = featured.length ? featured : projects;
 
   return (
     <Reveal as="section" className={s.section} ariaLabel="Опыт">
       <SectionHead title={title} linkHref={projectsCatalogHref} linkLabel="Все проекты" />
-      <ProjectsBrowser projects={projects} />
+      <ProjectsBrowser projects={showcase} />
     </Reveal>
   );
 }

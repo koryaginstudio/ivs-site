@@ -2191,18 +2191,22 @@
   transition: color var(--duration-fast) var(--ease-soft);
 }
 
-/* --- Футер: тёмная подложка --- */
+/* --- Футер: плашка, серый (письмо 10–11.12.2026) --- */
 
 .footer {
   margin-top: 0;
-  background: var(--surface-inverse);
-  color: var(--white_text_elements);
+  padding: 0 var(--gutter) 40px;
+  background: transparent;
+  color: var(--Dark_text_elements);
 }
 
 .footerInner {
   max-width: var(--container);
   margin: 0 auto;
-  padding: 64px var(--gutter) 40px;
+  padding: 56px 40px 36px;
+  border-radius: var(--radius-28);
+  background: #3a3939; /* чуть темнее плашки «Как мы можем помочь…» (surface-inverse-ish) */
+  color: var(--white_text_elements);
 }
 
 .footerTop {
@@ -2431,6 +2435,11 @@
   }
   .footer {
     margin-top: 0;
+    padding: 0 var(--gutter) 24px;
+  }
+  .footerInner {
+    padding: 40px 24px 28px;
+    border-radius: var(--radius-20);
   }
   .footerTop {
     grid-template-columns: 1fr;
@@ -2857,8 +2866,8 @@
 
 .heroBrandMark {
   flex: none;
-  width: 44px;
-  height: 44px;
+  width: 72px;
+  height: 72px;
   filter: drop-shadow(0 6px 14px rgba(216, 52, 55, 0.35));
   animation: heroBrandGlow 3.6s ease-in-out 1.2s infinite;
 }
@@ -2924,8 +2933,8 @@
     animation-name: heroBrandInStatic;
   }
   .heroBrandMark {
-    width: 38px;
-    height: 38px;
+    width: 56px;
+    height: 56px;
   }
 }
 
@@ -2988,7 +2997,7 @@
   }
 }
 
-/* --- «Заказать услугу» в меню компетенций (24.11.2026) --- */
+/* --- «Задать вопрос» в меню компетенций (24.11.2026) --- */
 .megaOrder {
   display: inline-flex;
   align-items: center;

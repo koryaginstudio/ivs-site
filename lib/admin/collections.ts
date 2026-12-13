@@ -2,7 +2,7 @@
 // Форма, список и сохранение строятся по этому описанию — новый раздел добавляется здесь же.
 import { baseNewsArticles } from "@/lib/news";
 import { projectsSeed } from "@/lib/projects-seed";
-import { industryFilters } from "@/lib/project-filters";
+import { competencyFilters, industryFilters, industryGroups } from "@/lib/project-filters";
 import { baseReviews, baseVacancies } from "@/lib/company-content";
 import { events as baseEvents, eventRegistrationEmails } from "@/components/events-data";
 import { baseServiceGroups, baseProducts, basePartners, baseRequisiteRows, getServiceGroups, getServicePageEntries } from "@/lib/site-data";
@@ -53,7 +53,9 @@ export type Collection = {
   description: string;
 };
 
-const industryOptions = industryFilters.map((item) => ({ value: item.label, label: item.label }));
+// В админке — те же 5 групп, что на главной (письмо 10–11.12.2026). Детальные отрасли старого каталога остаются в данных.
+const industryOptions = industryGroups.map((item) => ({ value: item.label, label: item.label }));
+const competencyOptions = competencyFilters.map((item) => ({ value: String(item.id), label: item.label }));
 const directionOptions = () => getServiceGroups().map((group) => ({ value: group.href, label: group.label }));
 
 export const collections: Collection[] = [
@@ -108,7 +110,7 @@ export const collections: Collection[] = [
     fields: [
       { name: "groupHref", label: "Направление", type: "select", options: directionOptions, placeholder: "Выберите направление", required: true, hint: "В меню «Компетенции» услуга появится внутри этого направления." },
       { name: "title", label: "Название услуги", type: "text", required: true },
-      { name: "photo", label: "Фото страницы", type: "image", folder: "services", hint: "Слева, на треть ширины. Пусто — аккуратная заглушка." },
+      { name: "photo", label: "Фото страницы", type: "image", folder: "services", hint: "Слева, на треть ширины. Пусто — заглушка. На Vercel файлы не сохраняются — правьте локально (npm run local)." },
       { name: "text", label: "Текст страницы", type: "html", wide: true, hint: "Абзацы — через пустую строку. «## » в начале строки — подзаголовок, «- » — пункт списка." },
     ],
     base: () => getServicePageEntries(),
@@ -152,10 +154,14 @@ export const collections: Collection[] = [
     ],
     fields: [
       { name: "title", label: "Название проекта", type: "text", required: true, wide: true },
-      { name: "industry", label: "Отрасль", type: "select", options: industryOptions, placeholder: "Выберите отрасль" },
+      { name: "industry", label: "Отрасль", type: "select", options: industryOptions, placeholder: "Выберите отрасль", hint: "Пять групп, как на главной." },
+      { name: "featured", label: "Избранный — показывать на главной", type: "checkbox", hint: "На главной в «Опыте» видны только избранные." },
       { name: "year", label: "Год", type: "number", placeholder: "2026", hint: "На сайте год сейчас не показывается." },
       { name: "image", label: "Фото проекта", type: "image", folder: "projects" },
-      { name: "description", label: "Описание кейса", type: "textarea", wide: true, hint: "Задача, решение, результат — абзацы через пустую строку." },
+      { name: "description", label: "Задача", type: "textarea", wide: true },
+      { name: "solution", label: "Решение", type: "textarea", wide: true },
+      { name: "result", label: "Результат", type: "textarea", wide: true },
+      { name: "competencyIds", label: "Компетенции (id через запятую)", type: "text", wide: true, hint: competencyOptions.map((o) => `${o.value} — ${o.label}`).join("; "), placeholder: "421, 415" },
       { name: "slug", label: "Адрес страницы", type: "slug", prefix: "/projects/", hint: "Пусто — соберётся из названия." },
     ],
     base: () => projectsSeed,
@@ -212,7 +218,7 @@ export const collections: Collection[] = [
       { name: "venue", label: "Место", type: "text", placeholder: "Отель «Хилтон»" },
       { name: "address", label: "Адрес", type: "text", placeholder: "Пермь, ул. …" },
       { name: "partners", label: "Партнёры", type: "text", wide: true },
-      { name: "cover", label: "Обложка", type: "image", folder: "events" },
+      { name: "cover", label: "Обложка", type: "image", folder: "events", hint: "Главное фото карточки. Сохраняется в /uploads/events/ — на Vercel загрузка не пишется на диск, правьте локально (npm run local)." },
       { name: "about", label: "Описание", type: "list", multiline: true, addLabel: "Добавить абзац", placeholder: "Абзац описания" },
       {
         name: "program",

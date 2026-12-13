@@ -107,37 +107,9 @@ export function ProjectsBrowser({ projects }: { projects: ProjectPost[] }) {
       return;
     }
 
-    // пока высота сцены перетекает, держим переключатель групп на том же месте экрана -
-    // иначе страница «проваливается» под него при сжатии сетки
+    // pin-scroll убран: из-за него страница «прыгала» и попадала не в начало блока (письмо 10–11.12.2026)
     pinCancel.current?.();
-    const tabs = tabsRef.current;
-    let stopPin = () => {};
-    if (tabs) {
-      const initialTop = tabs.getBoundingClientRect().top;
-      const startedAt = performance.now();
-      let raf = 0;
-      let cancelled = false;
-      const cancelOnUserScroll = () => {
-        cancelled = true;
-      };
-      const pin = () => {
-        if (!cancelled) {
-          const delta = tabs.getBoundingClientRect().top - initialTop;
-          if (Math.abs(delta) > 0.5) window.scrollBy({ top: delta, behavior: "instant" });
-        }
-        if (!cancelled && performance.now() - startedAt < 1200) raf = requestAnimationFrame(pin);
-      };
-      raf = requestAnimationFrame(pin);
-      window.addEventListener("wheel", cancelOnUserScroll, { once: true, passive: true });
-      window.addEventListener("touchmove", cancelOnUserScroll, { once: true, passive: true });
-      stopPin = () => {
-        cancelled = true;
-        cancelAnimationFrame(raf);
-        window.removeEventListener("wheel", cancelOnUserScroll);
-        window.removeEventListener("touchmove", cancelOnUserScroll);
-      };
-    }
-    pinCancel.current = stopPin;
+    pinCancel.current = null;
 
     // фиксируем текущую высоту, чтобы она анимировалась, а не прыгала
     const stage = stageRef.current;

@@ -15,7 +15,13 @@ export type ProjectPost = {
   competencyIds: number[];
   // 0 означает, что год не указан в оригинальном каталоге.
   year: number;
+  /** Задача (раньше единственное поле description) */
   description: string | null;
+  /** Решение и результат — с ivs-corp.ru; в раннем переносе часто не попали */
+  solution?: string | null;
+  result?: string | null;
+  /** Избранные — витрина на главной вместо перемешивания (письмо 10–11.12.2026) */
+  featured?: boolean;
   image: string | null;
   sourceUrl: string;
 };

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { NewsPost } from "@/lib/news";
-import { formatNewsDate, kindLabel, newsItemHref } from "@/lib/news-format";
+import { formatNewsDate, kindLabel, feedItemHref } from "@/lib/news-format";
 import s from "@/app/info/news/news.module.css";
 
 function plural(n: number) {
@@ -66,7 +66,7 @@ export function NewsArchive({ items }: { items: NewsPost[] }) {
                   data-active={active || undefined}
                 >
                   <Link
-                    href={newsItemHref(item.slug)}
+                    href={feedItemHref(item)}
                     className={s.newsRowLink}
                     onPointerEnter={(event) => {
                       if (event.pointerType === "mouse") setPreviewSlug(item.slug);
@@ -99,7 +99,7 @@ export function NewsArchive({ items }: { items: NewsPost[] }) {
 
           {preview ? (
             <aside className={s.previewPane} aria-label="Превью выбранной публикации" data-switching={!previewVisible || undefined}>
-              <Link href={newsItemHref(preview.slug)} className={s.previewLink} tabIndex={-1} aria-hidden="true" title="Открыть материал">
+              <Link href={feedItemHref(preview)} className={s.previewLink} tabIndex={-1} aria-hidden="true" title="Открыть материал">
                 <span className={s.previewMedia} key={preview.slug}>
                   {preview.image ? <img src={preview.image} alt="" /> : null}
                 </span>

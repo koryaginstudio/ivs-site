@@ -8,7 +8,11 @@ const iconNames: Record<string, string> = {
   building: "Стройка", code: "Код", server: "Сервер", shield: "Защита", network: "Сеть", bolt: "Энергия", support: "Поддержка", box: "Поставка",
 };
 
-const str = (value: unknown) => (value === null || value === undefined ? "" : String(value));
+const str = (value: unknown) => {
+  if (value === null || value === undefined) return "";
+  if (Array.isArray(value)) return value.join(", ");
+  return String(value);
+};
 /** Простой HTML (только абзацы и переносы) показываем обычным текстом — так удобнее править. */
 function htmlToText(html: string) {
   if (!html || /<(?!\/?(p|br)\b)[a-z]/i.test(html)) return html.replace(/<\/p>\s*<p>/g, "</p>\n\n<p>");

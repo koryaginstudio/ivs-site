@@ -2,7 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { readStore, writeStore, hasStore } from "./store";
-import { industryFilters } from "@/lib/project-filters";
+import { industryFilters, industryGroups } from "@/lib/project-filters";
 import type { Collection, Field } from "./collections";
 
 export type Item = Record<string, unknown>;
@@ -123,8 +123,21 @@ export function normalize(col: Collection, item: Item, existing: Item[]): Item {
     if (!out.poster) delete out.poster;
   }
   if (col.key === "projects") {
-    out.industryId = industryFilters.find((option) => option.label === out.industry)?.id ?? null;
-    out.competencyIds = (out.competencyIds as number[]) ?? [];
+    const group = industryGroups.find((item) => item.label === out.industry);
+    // отрасль может быть группой (новая админка) или старой детальной меткой
+    out.industryId =
+      group?.industryIds[0] ??
+      industryFilters.find((option) => option.label === out.industry)?.id ??
+      null;
+    const rawIds = out.competencyIds;
+    if (typeof rawIds === "string") {
+      out.competencyIds = rawIds.split(/[,\s]+/).map(Number).filter((n) => Number.isFinite(n) && n > 0);
+    } else {
+      out.competencyIds = (rawIds as number[]) ?? [];
+    }
+    out.featured = Boolean(out.featured);
+    out.solution = (out.solution as string) || null;
+    out.result = (out.result as string) || null;
     out.sourceUrl = (out.sourceUrl as string) ?? "";
   }
   if (col.key === "news") {
@@ -138,6 +151,7 @@ export function normalize(col: Collection, item: Item, existing: Item[]): Item {
     out.sourceUrl = (out.sourceUrl as string) ?? "";
     for (const key of ["subtitle", "venue", "address", "externalUrl"]) if (!out[key]) delete out[key];
     for (const key of ["about", "program", "photos", "registrationEmails"]) if (Array.isArray(out[key]) && !(out[key] as unknown[]).length) delete out[key];
+    // пустая обложка → заглушка; загруженный /uploads/… не трогаем
     if (!out.cover) out.cover = "/ivs-mark-backing.svg";
   }
   if (col.key === "partners") {

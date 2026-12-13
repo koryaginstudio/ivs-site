@@ -64,10 +64,7 @@ export function Footer() {
               Опыт
             </a>
             <a href="/info/news/" className={s.footerLink}>
-              Новости
-            </a>
-            <a href="/info/events/" className={s.footerLink}>
-              Мероприятия
+              Новости и мероприятия
             </a>
             <a href="/contacts/" className={s.footerLink}>
               Контакты
