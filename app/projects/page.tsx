@@ -5,6 +5,7 @@ import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { ProjectsCatalog } from "@/components/ProjectsCatalog";
 import { getProjects } from "@/lib/projects";
+import { getIndustryGroups } from "@/lib/site-data";
 import s from "./projects.module.css";
 
 export const metadata: Metadata = {
@@ -18,7 +19,7 @@ type SearchParams = Record<string, string | string[] | undefined>;
 const first = (value: string | string[] | undefined) => Array.isArray(value) ? value[0] : value;
 
 export default async function ProjectsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
-  const [projects, params] = await Promise.all([getProjects(), searchParams]);
+  const [projects, params, industries] = await Promise.all([getProjects(), searchParams, Promise.resolve(getIndustryGroups())]);
 
   return (
     <>
@@ -37,6 +38,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
 
         <ProjectsCatalog
           projects={projects}
+          industries={industries}
           initialFilters={{
             industries: first(params.industries) ?? "all",
             competencies: first(params.competencies) ?? "all",

@@ -11,4 +11,5 @@ next-env.d.ts
 
 # Локальные данные админки (контент, загруженные файлы)
 .data/
-public/uploads/
+public/uploads/*
+!public/uploads/.gitkeep

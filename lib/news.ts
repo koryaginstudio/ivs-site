@@ -21,6 +21,8 @@ export type NewsPost = {
 
 export type NewsArticle = NewsPost & {
   contentHtml: string;
+  /** Дополнительные фото в материале (локальные /uploads/news/…) */
+  photos?: string[];
 };
 
 type NewsRow = {

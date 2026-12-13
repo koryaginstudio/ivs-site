@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { findCollection } from "@/lib/admin/collections";
 import { decodeId, loadList, loadSingle, type Item } from "@/lib/admin/data";
-import { FieldInput } from "@/components/admin/FieldInput";
+import { FormFields } from "@/components/admin/FormFields";
 import { saveItem } from "../../../actions";
 import a from "../../../admin.module.css";
 
@@ -23,7 +23,9 @@ export default async function EditPage({ params, searchParams }: Props) {
     if (!found) notFound();
     item = found;
   } else if (col.key === "news") {
-    item = { kind: "news", publishedAt: new Date().toISOString().slice(0, 10) };
+    item = { kind: query.kind === "event" ? "event" : "news", publishedAt: new Date().toISOString().slice(0, 10) };
+  } else if (col.key === "industries") {
+    item = { icon: "engineering" };
   } else if (col.key === "service-pages" && query.group) {
     item = { groupHref: query.group };
   }
@@ -52,9 +54,11 @@ export default async function EditPage({ params, searchParams }: Props) {
         <input type="hidden" name="__section" value={col.key} />
         {!singleton && !isNew && <input type="hidden" name="__id" value={id} />}
         <div className={a.panel}>
-          {col.fields
-            .filter((field) => !(col.key === "service-pages" && field.name === "groupHref" && item.isGroup))
-            .map((field) => <FieldInput key={field.name} field={field} item={item} isNew={isNew} />)}
+          <FormFields
+            fields={col.fields.filter((field) => !(col.key === "service-pages" && field.name === "groupHref" && item.isGroup))}
+            item={item}
+            isNew={isNew}
+          />
         </div>
         <aside className={a.aside}>
           <button type="submit" className={`${a.btn} ${a.btnPrimary}`}>{isNew ? "Добавить на сайт" : "Сохранить"}</button>

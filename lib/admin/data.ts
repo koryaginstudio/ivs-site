@@ -1,14 +1,41 @@
 // Чтение и запись разделов админки поверх локального хранилища.
-import fs from "node:fs";
-import path from "node:path";
 import { readStore, writeStore, hasStore } from "./store";
 import { industryFilters, industryGroups } from "@/lib/project-filters";
+import { getIndustryGroups } from "@/lib/site-data";
+import { saveUploadFile } from "./uploads";
 import type { Collection, Field } from "./collections";
+import { baseNewsArticles } from "@/lib/news";
+import { events as baseEvents } from "@/components/events-data";
 
 export type Item = Record<string, unknown>;
 
-export const loadList = (col: Collection): Item[] =>
-  col.derived ? (col.base() as Item[]) : readStore<Item[]>(col.key, col.base() as Item[]);
+/** Единый список новостей + мероприятий для админки. */
+function loadFeed(): Item[] {
+  const news: Item[] = readStore<Item[]>("news", baseNewsArticles as unknown as Item[]).map((item) => ({
+    ...item,
+    kind: (item.kind as string) || "news",
+    publishedAt: item.publishedAt ?? item.date,
+    image: item.image ?? item.cover ?? null,
+  }));
+  const newsSlugs = new Set(news.map((item) => String(item.slug)));
+  const fromEvents: Item[] = readStore<Item[]>("events", baseEvents as unknown as Item[])
+    .filter((event) => !newsSlugs.has(String(event.slug)))
+    .map((event) => ({
+      ...event,
+      kind: "event",
+      publishedAt: event.date,
+      image: event.cover ?? null,
+      aboutHtml: Array.isArray(event.about)
+        ? (event.about as string[]).map((p) => `<p>${p}</p>`).join("")
+        : String(event.aboutHtml ?? ""),
+    }));
+  return [...news, ...fromEvents].sort((a, b) => (String(b.publishedAt ?? "") > String(a.publishedAt ?? "") ? 1 : -1));
+}
+
+export const loadList = (col: Collection): Item[] => {
+  if (col.key === "news") return loadFeed();
+  return col.derived ? (col.base() as Item[]) : readStore<Item[]>(col.key, col.base() as Item[]);
+};
 export const loadSingle = (col: Collection): Item => readStore<Item>(col.key, col.base() as Item);
 export const isEdited = (col: Collection) => hasStore(col.key);
 
@@ -32,15 +59,6 @@ export function slugify(text: string) {
     .slice(0, 90) || `item-${Date.now()}`;
 }
 
-async function saveUpload(file: File, folder: string) {
-  const ext = (path.extname(file.name) || ".bin").toLowerCase().replace(/[^.a-z0-9]/g, "");
-  const name = `${Date.now()}-${slugify(path.basename(file.name, path.extname(file.name)))}${ext}`;
-  const dir = path.join(process.cwd(), "public", "uploads", folder);
-  fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(path.join(dir, name), Buffer.from(await file.arrayBuffer()));
-  return `/uploads/${folder}/${name}`;
-}
-
 const text = (form: FormData, name: string) => String(form.get(name) ?? "").trim();
 
 const parseJson = <T,>(raw: string, fallback: T): T => {
@@ -51,7 +69,7 @@ const parseJson = <T,>(raw: string, fallback: T): T => {
   }
 };
 
-const UPLOAD_ERROR = "файл не загрузился — на этой копии сайта запись файлов недоступна";
+const UPLOAD_ERROR = "файл не загрузился — запись на диск недоступна. На сервере ИВС файлы хранятся локально в public/uploads (или IVS_UPLOADS_DIR)";
 
 /** Значения полей формы → объект записи. Ошибка — строкой для показа над формой. */
 export async function readFields(fields: Field[], form: FormData): Promise<{ values: Item; error?: string }> {
@@ -67,16 +85,24 @@ export async function readFields(fields: Field[], form: FormData): Promise<{ val
         values[field.name] = form.get(field.name) === "on";
         break;
       case "list":
+      case "multiselect":
+      case "emails":
         values[field.name] = parseJson<string[]>(raw, []).filter(Boolean);
         break;
       case "rows":
         values[field.name] = parseJson<Item[]>(raw, []);
         break;
+      case "view-mode":
+        values[field.name] = raw || "list";
+        break;
+      case "industry-icon":
+        values[field.name] = raw || "engineering";
+        break;
       case "gallery": {
         const kept = parseJson<string[]>(raw, []);
         const files = form.getAll(`${field.name}__files`).filter((file): file is File => file instanceof File && file.size > 0);
         try {
-          for (const file of files) kept.push(await saveUpload(file, field.folder));
+          for (const file of files) kept.push(await saveUploadFile(file, field.folder));
         } catch {
           return { values, error: `Поле «${field.label}»: ${UPLOAD_ERROR}.` };
         }
@@ -87,7 +113,7 @@ export async function readFields(fields: Field[], form: FormData): Promise<{ val
         const file = form.get(`${field.name}__file`);
         if (file instanceof File && file.size > 0) {
           try {
-            values[field.name] = await saveUpload(file, field.folder);
+            values[field.name] = await saveUploadFile(file, field.folder);
           } catch {
             return { values, error: `Поле «${field.label}»: ${UPLOAD_ERROR}.` };
           }
@@ -123,29 +149,56 @@ export function normalize(col: Collection, item: Item, existing: Item[]): Item {
     if (!out.poster) delete out.poster;
   }
   if (col.key === "projects") {
-    const group = industryGroups.find((item) => item.label === out.industry);
-    // отрасль может быть группой (новая админка) или старой детальной меткой
+    const groups = getIndustryGroups();
+    const group = groups.find((item) => item.label === out.industry) ?? industryGroups.find((item) => item.label === out.industry);
     out.industryId =
       group?.industryIds[0] ??
       industryFilters.find((option) => option.label === out.industry)?.id ??
       null;
     const rawIds = out.competencyIds;
-    if (typeof rawIds === "string") {
+    if (Array.isArray(rawIds)) {
+      out.competencyIds = rawIds.map(Number).filter((n) => Number.isFinite(n) && n > 0);
+    } else if (typeof rawIds === "string") {
       out.competencyIds = rawIds.split(/[,\s]+/).map(Number).filter((n) => Number.isFinite(n) && n > 0);
     } else {
-      out.competencyIds = (rawIds as number[]) ?? [];
+      out.competencyIds = [];
     }
     out.featured = Boolean(out.featured);
     out.solution = (out.solution as string) || null;
     out.result = (out.result as string) || null;
     out.sourceUrl = (out.sourceUrl as string) ?? "";
+    out.photos = Array.isArray(out.photos) ? (out.photos as string[]).filter(Boolean) : [];
+    if (!(out.photos as string[]).length) delete out.photos;
+  }
+  if (col.key === "industries") {
+    if (!out.slug) out.slug = slugify(String(out.label ?? ""));
+    if (!out.icon) out.icon = "engineering";
+    if (!Array.isArray(out.industryIds)) out.industryIds = [];
   }
   if (col.key === "news") {
+    out.kind = out.kind === "event" ? "event" : "news";
     out.sourceUrl = (out.sourceUrl as string) ?? "";
-    const html = String(out.contentHtml ?? "");
-    // простой текст без тегов → абзацы
-    if (html && !/<\w+/.test(html)) out.contentHtml = html.split(/\n\s*\n/).map((p) => `<p>${p.trim().replace(/\n/g, "<br>")}</p>`).join("");
-    if (!out.excerpt) out.excerpt = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 220);
+    if (out.kind === "event") {
+      out.date = out.publishedAt || out.date;
+      out.cover = out.image || out.cover || "/ivs-mark-backing.svg";
+      const aboutHtml = String(out.aboutHtml ?? "");
+      if (aboutHtml && !out.about) {
+        out.about = aboutHtml
+          .replace(/<\/p>/gi, "\n")
+          .replace(/<br\s*\/?>/gi, "\n")
+          .replace(/<[^>]+>/g, " ")
+          .split(/\n+/)
+          .map((line) => line.replace(/\s+/g, " ").trim())
+          .filter(Boolean);
+      }
+      if (Array.isArray(out.registrationEmails) && !(out.registrationEmails as string[]).length) delete out.registrationEmails;
+    } else {
+      const html = String(out.contentHtml ?? "");
+      if (html && !/<\w+/.test(html)) out.contentHtml = html.split(/\n\s*\n/).map((p) => `<p>${p.trim().replace(/\n/g, "<br>")}</p>`).join("");
+      if (!out.excerpt) out.excerpt = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 220);
+    }
+    out.photos = Array.isArray(out.photos) ? (out.photos as string[]).filter(Boolean) : [];
+    if (!(out.photos as string[]).length) delete out.photos;
   }
   if (col.key === "events") {
     out.sourceUrl = (out.sourceUrl as string) ?? "";

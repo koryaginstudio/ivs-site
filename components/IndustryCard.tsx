@@ -131,7 +131,16 @@ export function IndustryCard({ icon, label, href, description }: {
       onPointerEnter={event => { if (event.pointerType !== "touch") void spin(event.currentTarget); }}
       onFocus={event => { if (event.currentTarget.matches(":focus-visible")) void spin(event.currentTarget); }}>
       <span className={`${s.cardMedia} ${styles.media}`} aria-hidden="true">
-        <img src={stillUrl} width={224} height={224} alt="" loading="lazy" />
+        <img
+          src={stillUrl}
+          width={104}
+          height={104}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          sizes="104px"
+          style={{ width: "100%", height: "100%", objectFit: "contain" }}
+        />
         <span ref={sprite} className={styles.sprite} />
       </span>
       <span className={s.cardBody}>

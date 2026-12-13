@@ -3,7 +3,7 @@ import { IndustryCard } from "./IndustryCard";
 import { SectionHead } from "./SectionHead";
 import s from "../app/home.module.css";
 import styles from "./IndustryCards.module.css";
-import { industryGroups } from "@/lib/project-filters";
+import { getIndustryGroups } from "@/lib/site-data";
 
 const projects = "/projects/";
 const stats = [
@@ -14,6 +14,7 @@ const stats = [
 ];
 
 export function Cards() {
+  const groups = getIndustryGroups();
   return (
     <Reveal as="section" className={s.cards} ariaLabel="Направления деятельности">
       {/* Цифры отдельной плашкой, отрасли — своим блоком ниже (правка 09.12.2026: «преимущества и отрасли в одном») */}
@@ -29,7 +30,7 @@ export function Cards() {
         <SectionHead title="Отрасли" linkHref={projects} linkLabel="Все проекты" />
       </header>
       <ul className={`${s.cardGrid} ${s.cardGridGroups}`}>
-        {industryGroups.map(({ slug, icon, label }) => (
+        {groups.map(({ slug, icon, label }) => (
           <li key={slug}>
             <IndustryCard icon={icon} label={label} href={`${projects}?industries=${slug}`} />
           </li>

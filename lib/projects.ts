@@ -23,6 +23,8 @@ export type ProjectPost = {
   /** Избранные — витрина на главной вместо перемешивания (письмо 10–11.12.2026) */
   featured?: boolean;
   image: string | null;
+  /** Дополнительные фото кейса (локальные /uploads/…) */
+  photos?: string[];
   sourceUrl: string;
 };
 

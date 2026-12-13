@@ -16,6 +16,7 @@ const paths: Record<string, React.ReactNode> = {
   plus: <path d="M12 5v14M5 12h14" />,
   edit: <path d="m15 5 4 4L9 19H5v-4L15 5Z" />,
   trash: <path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" />,
+  copy: <path d="M8 8h10v12H8zM6 16H4V4h10v2" />,
   up: <path d="m6 15 6-6 6 6" />,
   down: <path d="m6 9 6 6 6-6" />,
   eye: <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Zm10 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" />,

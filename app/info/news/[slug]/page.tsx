@@ -62,7 +62,18 @@ export default async function NewsArticlePage({ params }: PageProps) {
           ) : null}
 
           <div className={s.articleLayout}>
-            <div className={s.articleBody} dangerouslySetInnerHTML={{ __html: article.contentHtml }} />
+            <div>
+              <div className={s.articleBody} dangerouslySetInnerHTML={{ __html: article.contentHtml }} />
+              {article.photos?.length ? (
+                <ul className={s.articleGallery} aria-label="Фотографии материала">
+                  {article.photos.map((src) => (
+                    <li key={src}>
+                      <img src={src} alt="" loading="lazy" />
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
             <aside className={s.articleAside}>
               <Link href="/info/news/" className={s.backLink}>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">

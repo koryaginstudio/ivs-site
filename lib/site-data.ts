@@ -5,6 +5,7 @@ import { nav as baseNav, requisites as baseRequisites, partnerLogos as baseLogos
 import { events as baseEvents, eventRegistrationEmails as baseEmails, type IvsEvent } from "@/components/events-data";
 import { SERVICE_GROUP_ICONS } from "@/components/direction-icons";
 import { servicePages, type ServiceBlock } from "@/components/service-pages-data";
+import { industryGroups as baseIndustryGroups, type IndustryGroup } from "@/lib/project-filters";
 import { readStore } from "@/lib/admin/store";
 
 // ---------- Компетенции и услуги ----------
@@ -69,12 +70,26 @@ export function getServicePageEntries(): ServicePageEntry[] {
   );
 }
 
-export function getServicePage(href: string): { blocks: ServiceBlock[] | null; photo: string | null } {
+export function getServicePage(href: string): { blocks: ServiceBlock[] | null; html: string | null; photo: string | null } {
   const entry = readStore<ServicePageEntry[]>("service-pages", []).find((item) => item.href === href);
-  if (!entry) return { blocks: servicePages[href] ?? null, photo: null };
-  const blocks = textToBlocks(entry.text ?? "");
-  return { blocks: blocks.length ? blocks : null, photo: entry.photo ?? null };
+  if (!entry) return { blocks: servicePages[href] ?? null, html: null, photo: null };
+  const raw = entry.text ?? "";
+  // HTML из редактора — как есть; старая разметка ## / - → блоки
+  if (/<\w+/.test(raw)) {
+    return { blocks: null, html: raw.trim() || null, photo: entry.photo ?? null };
+  }
+  const blocks = textToBlocks(raw);
+  return { blocks: blocks.length ? blocks : null, html: null, photo: entry.photo ?? null };
 }
+
+// ---------- Отрасли (группы на главной и в фильтре) ----------
+export const getIndustryGroups = (): IndustryGroup[] => {
+  const stored = readStore<IndustryGroup[]>("industries", baseIndustryGroups);
+  return stored.map((item) => ({
+    ...item,
+    industryIds: Array.isArray(item.industryIds) ? item.industryIds : [],
+  }));
+};
 
 // ---------- Продукты в шапке ----------
 const baseProductsMenu = baseNav.find((item) => item.kind === "menu" && item.label === "Продукты");

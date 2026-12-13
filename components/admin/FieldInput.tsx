@@ -1,38 +1,39 @@
+"use client";
+
 import type { Field } from "@/lib/admin/collections";
 import type { Item } from "@/lib/admin/data";
-import { DIRECTION_ICONS, SERVICE_GROUP_ICONS } from "@/components/direction-icons";
-import { DatePicker, Gallery, ImageUpload, ListInput, RowsInput, Select, SlugInput } from "./fields";
+import { DIRECTION_ICONS, ICON_LABELS, ICON_PACK } from "@/components/direction-icons";
+import { DatePicker, Gallery, ImageUpload, ListInput, RowsInput, Select, SlugInput, MultiSelect, EmailSelect, IndustryIconPicker, ViewModePicker } from "./fields";
+import { RichTextEditor } from "./RichTextEditor";
 import a from "@/app/admin/admin.module.css";
 
-const iconNames: Record<string, string> = {
-  building: "Стройка", code: "Код", server: "Сервер", shield: "Защита", network: "Сеть", bolt: "Энергия", support: "Поддержка", box: "Поставка",
-};
+const INDUSTRY_ICON_CHOICES = [
+  "government", "education", "medicine", "engineering", "commercial",
+  "oil-gas", "energy", "metallurgy", "forestry", "chemistry", "logistics",
+] as const;
 
 const str = (value: unknown) => {
   if (value === null || value === undefined) return "";
   if (Array.isArray(value)) return value.join(", ");
   return String(value);
 };
-/** Простой HTML (только абзацы и переносы) показываем обычным текстом — так удобнее править. */
-function htmlToText(html: string) {
-  if (!html || /<(?!\/?(p|br)\b)[a-z]/i.test(html)) return html.replace(/<\/p>\s*<p>/g, "</p>\n\n<p>");
-  return html
-    .replace(/<br\s*\/?>/gi, "\n")
-    .split(/<\/p>/i)
-    .map((part) => part.replace(/<p[^>]*>/i, "").trim())
-    .filter(Boolean)
-    .join("\n\n")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&laquo;/g, "«")
-    .replace(/&raquo;/g, "»")
-    .replace(/&quot;/g, '"')
-    .replace(/&amp;/g, "&");
-}
 const arr = <T,>(value: unknown): T[] => (Array.isArray(value) ? (value as T[]) : []);
 
-export function FieldInput({ field, item, isNew }: { field: Field; item: Item; isNew: boolean }) {
+export function FieldInput({
+  field,
+  item,
+  isNew,
+  onValueChange,
+}: {
+  field: Field;
+  item: Item;
+  isNew: boolean;
+  onValueChange?: (value: string) => void;
+}) {
   const value = item[field.name];
-  const wide = ("wide" in field && field.wide) || ["textarea", "html", "list", "rows", "icon", "image", "gallery", "slug"].includes(field.type);
+  const wide =
+    ("wide" in field && field.wide) ||
+    ["textarea", "html", "list", "rows", "icon", "industry-icon", "image", "gallery", "slug", "multiselect", "emails"].includes(field.type);
   const className = `${a.field} ${wide ? a.fieldWide : ""}`;
   const required = "required" in field && field.required;
   const label = (
@@ -46,7 +47,7 @@ export function FieldInput({ field, item, isNew }: { field: Field; item: Item; i
   switch (field.type) {
     case "checkbox":
       return (
-        <label className={`${className} ${a.toggle}`}>
+        <label className={`${className} ${a.toggle} ${wide ? a.toggleWide : ""}`}>
           <input type="checkbox" name={field.name} defaultChecked={Boolean(value)} />
           <span aria-hidden="true" />
           {field.label}
@@ -58,7 +59,13 @@ export function FieldInput({ field, item, isNew }: { field: Field; item: Item; i
       return (
         <div className={className}>
           {label}
-          <Select name={field.name} options={options} value={str(value)} placeholder={field.placeholder} />
+          <Select
+            name={field.name}
+            options={options}
+            value={str(value)}
+            placeholder={field.placeholder}
+            onChange={onValueChange}
+          />
           {hint}
         </div>
       );
@@ -85,14 +92,14 @@ export function FieldInput({ field, item, isNew }: { field: Field; item: Item; i
         <fieldset className={`${className} ${a.fieldset}`}>
           <legend className={a.label}>{field.label}</legend>
           <div className={a.icons}>
-            {SERVICE_GROUP_ICONS.map((name) => (
-              <label key={name} className={a.iconOption} title={iconNames[name]}>
+            {ICON_PACK.map((name) => (
+              <label key={name} className={a.iconOption} title={ICON_LABELS[name]}>
                 <input type="radio" name={field.name} value={name} defaultChecked={current === name} />
                 <span>
-                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     {DIRECTION_ICONS[name]}
                   </svg>
-                  <small>{iconNames[name]}</small>
+                  <small>{ICON_LABELS[name]}</small>
                 </span>
               </label>
             ))}
@@ -101,6 +108,43 @@ export function FieldInput({ field, item, isNew }: { field: Field; item: Item; i
         </fieldset>
       );
     }
+    case "industry-icon":
+      return (
+        <div className={className}>
+          {label}
+          <IndustryIconPicker name={field.name} value={str(value) || "engineering"} choices={[...INDUSTRY_ICON_CHOICES]} />
+          {hint}
+        </div>
+      );
+    case "multiselect": {
+      const options = typeof field.options === "function" ? field.options() : field.options;
+      const selected = Array.isArray(value)
+        ? value.map(String)
+        : str(value).split(/[,\s]+/).filter(Boolean);
+      return (
+        <div className={className}>
+          {label}
+          <MultiSelect name={field.name} options={options} value={selected} />
+          {hint}
+        </div>
+      );
+    }
+    case "emails":
+      return (
+        <div className={className}>
+          {label}
+          <EmailSelect name={field.name} options={field.options} value={arr<string>(value)} />
+          {hint}
+        </div>
+      );
+    case "view-mode":
+      return (
+        <div className={className}>
+          {label}
+          <ViewModePicker name={field.name} value={str(value) || "list"} />
+          {hint}
+        </div>
+      );
     case "image":
       return (
         <div className={className}>
@@ -114,7 +158,7 @@ export function FieldInput({ field, item, isNew }: { field: Field; item: Item; i
         <div className={className}>
           {label}
           <Gallery name={field.name} value={arr<string>(value)} />
-          {hint ?? <small>Перетащите фото, чтобы поменять порядок. Новые фото сохранятся вместе с формой.</small>}
+          {hint}
         </div>
       );
     case "list":
@@ -133,17 +177,19 @@ export function FieldInput({ field, item, isNew }: { field: Field; item: Item; i
           {hint}
         </div>
       );
-    case "textarea":
     case "html":
+      return (
+        <div className={className}>
+          {label}
+          <RichTextEditor name={field.name} value={str(value)} placeholder={field.placeholder || field.label} />
+          {hint}
+        </div>
+      );
+    case "textarea":
       return (
         <label className={className}>
           {label}
-          <textarea
-            className={`${a.textarea} ${field.type === "html" ? a.textareaTall : ""}`}
-            name={field.name}
-            placeholder={field.placeholder}
-            defaultValue={field.type === "html" ? htmlToText(str(value)) : str(value)}
-          />
+          <AutoTextarea name={field.name} placeholder={field.placeholder} defaultValue={str(value)} />
           {hint}
         </label>
       );
@@ -164,4 +210,26 @@ export function FieldInput({ field, item, isNew }: { field: Field; item: Item; i
         </label>
       );
   }
+}
+
+function AutoTextarea({ name, placeholder, defaultValue }: { name: string; placeholder?: string; defaultValue?: string }) {
+  return (
+    <textarea
+      className={`${a.textarea} ${a.textareaAuto}`}
+      name={name}
+      placeholder={placeholder}
+      defaultValue={defaultValue}
+      rows={3}
+      onInput={(event) => {
+        const el = event.currentTarget;
+        el.style.height = "auto";
+        el.style.height = `${Math.max(72, el.scrollHeight)}px`;
+      }}
+      ref={(el) => {
+        if (!el) return;
+        el.style.height = "auto";
+        el.style.height = `${Math.max(72, el.scrollHeight)}px`;
+      }}
+    />
+  );
 }

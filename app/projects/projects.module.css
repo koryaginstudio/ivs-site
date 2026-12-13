@@ -420,6 +420,10 @@
 .caseSection h2 { margin: 0 0 10px; }
 .caseSection p { margin: 0 0 12px; font: 400 17px/1.7 var(--font-sans); color: var(--Dark_text_elements); text-wrap: pretty; }
 .caseSection p:last-child { margin-bottom: 0; }
+.caseHtml { font: 400 17px/1.7 var(--font-sans); color: var(--Dark_text_elements); }
+.caseHtml p { margin: 0 0 12px; }
+.caseHtml p:last-child { margin-bottom: 0; }
+.caseHtml ul, .caseHtml ol { margin: 0 0 12px; padding-left: 1.3em; }
 .caseFacts { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0; margin: 28px 0; border: 1px solid var(--hairline); border-radius: 18px; overflow: hidden; }
 .caseFacts > div { padding: 16px 20px; border-left: 1px solid var(--hairline); }
 .caseFacts > div:first-child { border-left: 0; }
@@ -430,7 +434,23 @@
 .caseButton:hover { background: var(--red_pressed); }
 .caseBack { color: var(--text-muted); font: 500 15px/1 var(--font-sans); text-decoration: none; }
 .caseBack:hover { color: var(--red_main); }
+.caseGallery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 40px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.caseGallery img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 16px;
+}
 @media (max-width: 900px) {
+  .caseGallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .case { grid-template-columns: 1fr; }
   .caseMedia { position: static; }
   .caseFacts > div { border-left: 0; border-top: 1px solid var(--hairline); }

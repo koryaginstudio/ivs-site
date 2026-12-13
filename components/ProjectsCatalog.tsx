@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { ProjectPost } from "@/lib/projects";
-import { competencyFilters, findIndustryGroup, industryGroupOf, industryGroups } from "@/lib/project-filters";
+import { competencyFilters, findIndustryGroup, industryGroupOf, industryGroups as defaultIndustryGroups, type IndustryGroup } from "@/lib/project-filters";
 import card from "../app/home.module.css";
 import s from "../app/projects/projects.module.css";
 
@@ -32,12 +32,12 @@ function pluralProjects(count: number): string {
   return "проектов";
 }
 
-export function ProjectsCatalog({ projects, initialFilters }: { projects: ProjectPost[]; initialFilters: Filters }) {
+export function ProjectsCatalog({ projects, initialFilters, industries = defaultIndustryGroups }: { projects: ProjectPost[]; initialFilters: Filters; industries?: IndustryGroup[] }) {
   const [filters, setFilters] = useState<Filters>(initialFilters);
   const topRef = useRef<HTMLElement>(null);
 
   // В адресе группа хранится slug-ом; старые ссылки с id отрасли (?industries=95) тоже работают.
-  const group = findIndustryGroup(filters.industries);
+  const group = industries.find((item) => item.slug === filters.industries) ?? findIndustryGroup(filters.industries);
   const industryValue = group?.slug ?? "all";
 
   const filtered = useMemo(() => projects.filter((project) => {
@@ -90,7 +90,7 @@ export function ProjectsCatalog({ projects, initialFilters }: { projects: Projec
           value={industryValue}
           onChange={(value) => changeFilter("industries", value)}
           allLabel="Все отрасли"
-          options={industryGroups.map((item) => ({ value: item.slug, label: item.label }))}
+          options={industries.map((item) => ({ value: item.slug, label: item.label }))}
         />
         <FilterSelect
           label="Компетенция"

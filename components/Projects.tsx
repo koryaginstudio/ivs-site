@@ -1,5 +1,6 @@
 import { Reveal } from "./Reveal";
 import { getProjects } from "@/lib/projects";
+import { getIndustryGroups } from "@/lib/site-data";
 import { projectsCatalogHref } from "@/components/ivs-content";
 import { SectionHead } from "./SectionHead";
 import { ProjectsBrowser } from "./ProjectsBrowser";
@@ -9,6 +10,7 @@ import s from "../app/home.module.css";
 // Данные - из слоя lib/projects (Supabase, пока - локальный снапшот каталога ivs-corp.ru).
 export async function Projects({ title = "Опыт" }: { title?: string }) {
   const projects = await getProjects();
+  const industries = getIndustryGroups();
   // На главной — только избранные; если никто не отмечен, показываем как раньше.
   const featured = projects.filter((project) => project.featured);
   const showcase = featured.length ? featured : projects;
@@ -16,7 +18,7 @@ export async function Projects({ title = "Опыт" }: { title?: string }) {
   return (
     <Reveal as="section" className={s.section} ariaLabel="Опыт">
       <SectionHead title={title} linkHref={projectsCatalogHref} linkLabel="Все проекты" />
-      <ProjectsBrowser projects={showcase} />
+      <ProjectsBrowser projects={showcase} industries={industries} />
     </Reveal>
   );
 }

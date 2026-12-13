@@ -1,14 +1,13 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { findCollection, registrationEmailsSetting } from "@/lib/admin/collections";
-import { decodeId, encodeId, loadList, loadSingle, type Item } from "@/lib/admin/data";
+import { findCollection } from "@/lib/admin/collections";
+import { decodeId, encodeId, loadList, type Item } from "@/lib/admin/data";
 import { AdminIcon } from "@/components/admin/AdminIcon";
 import { ConfirmSubmit } from "@/components/admin/ConfirmSubmit";
-import { FieldInput } from "@/components/admin/FieldInput";
 import { SortableTable, type TableRow } from "@/components/admin/SortableTable";
 import { DIRECTION_ICONS } from "@/components/direction-icons";
 import type { DirectionIcon } from "@/components/ivs-content";
-import { deleteItem, saveItem } from "../../actions";
+import { deleteItem, duplicateItem } from "../../actions";
 import a from "../../admin.module.css";
 
 type Props = { params: Promise<{ section: string }>; searchParams: Promise<Record<string, string | undefined>> };
@@ -21,6 +20,12 @@ const formatDate = (value: unknown) => {
 function Cell({ item, column }: { item: Item; column: { key: string; type?: string } }) {
   const value = item[column.key];
   if (column.key === "icon") {
+    const name = String(value ?? "");
+    const gloss: Record<string, string> = { government: "government-large-flag", logistics: "logistics-bed-cycle" };
+    if (name && !DIRECTION_ICONS[name as DirectionIcon] && (gloss[name] || name.includes("-") || ["engineering", "medicine", "education", "commercial", "oil-gas", "energy", "metallurgy", "forestry", "chemistry"].includes(name))) {
+      const file = gloss[name] ?? name;
+      return <img className={a.thumb} src={`/industry-icons/gloss/${file}.webp`} alt="" width={40} height={40} style={{ objectFit: "contain", background: "transparent" }} />;
+    }
     return <span className={a.cellIcon}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{DIRECTION_ICONS[value as DirectionIcon] ?? DIRECTION_ICONS.box}</svg></span>;
   }
   if (column.type === "image") return value ? <img className={`${a.thumb} ${a.thumbContain}`} src={String(value)} alt="" loading="lazy" /> : <span className={a.thumb} />;
@@ -32,6 +37,7 @@ function Cell({ item, column }: { item: Item; column: { key: string; type?: stri
 export default async function SectionPage({ params, searchParams }: Props) {
   const { section } = await params;
   const query = await searchParams;
+  if (section === "events") redirect("/admin/news");
   const col = findCollection(section);
   if (!col) notFound();
   if (col.kind === "singleton") redirect(`/admin/${col.key}/edit${query.saved ? "?saved=1" : ""}`);
@@ -59,6 +65,15 @@ export default async function SectionPage({ params, searchParams }: Props) {
         <div className={a.rowActions}>
           {url && <a className={a.iconBtn} href={url} target="_blank" rel="noopener noreferrer" title="Открыть на сайте" aria-label="Открыть на сайте"><AdminIcon name="site" size={16} /></a>}
           <Link className={a.iconBtn} href={`/admin/${col.key}/${id}`} title="Изменить" aria-label="Изменить"><AdminIcon name="edit" size={16} /></Link>
+          {!col.derived && (
+            <form action={duplicateItem}>
+              <input type="hidden" name="__section" value={col.key} />
+              <input type="hidden" name="__id" value={id} />
+              <button type="submit" className={a.iconBtn} title="Дублировать" aria-label="Дублировать">
+                <AdminIcon name="copy" size={16} />
+              </button>
+            </form>
+          )}
           {deletable && (
             <form action={deleteItem}>
               <input type="hidden" name="__section" value={col.key} />
@@ -84,28 +99,8 @@ export default async function SectionPage({ params, searchParams }: Props) {
       </header>
 
       {query.saved && <p className={`${a.notice} ${a.noticeOk}`}>Сохранено{savedTitle ? `: «${String(savedTitle)}»` : ""}. Изменения уже на сайте.</p>}
-      {query.settings && <p className={`${a.notice} ${a.noticeOk}`}>Почта для заявок сохранена.</p>}
       {query.error && <p className={`${a.notice} ${a.noticeErr}`} role="alert">{query.error}</p>}
       {query.deleted && <p className={`${a.notice} ${a.noticeOk}`}>Запись удалена.</p>}
-
-      {col.key === "events" && (
-        <details className={a.settings}>
-          <summary>
-            <AdminIcon name="mail" />
-            <span>
-              <strong>Почта для заявок</strong>
-              <small>По умолчанию: {(loadSingle(registrationEmailsSetting).emails as string[]).join(", ")}. У каждого мероприятия можно указать свою.</small>
-            </span>
-            <em>Изменить</em>
-          </summary>
-          <form action={saveItem} className={a.settingsForm}>
-            <input type="hidden" name="__section" value={registrationEmailsSetting.key} />
-            <input type="hidden" name="__return" value="/admin/events" />
-            {registrationEmailsSetting.fields.map((field) => <FieldInput key={field.name} field={field} item={loadSingle(registrationEmailsSetting)} isNew={false} />)}
-            <button type="submit" className={`${a.btn} ${a.btnPrimary}`}>Сохранить почту</button>
-          </form>
-        </details>
-      )}
 
       <div className={a.toolbar}>
         <form className={a.searchBox} role="search">

@@ -154,7 +154,11 @@ export const slides: Slide[] = [
 ];
 
 // Направления — блок «системность» на ivs-corp.ru (подпункты оттуда же).
-export type DirectionIcon = "network" | "code" | "building" | "box" | "server" | "support" | "shield" | "bolt";
+export type DirectionIcon =
+  | "network" | "code" | "building" | "box" | "server" | "support" | "shield" | "bolt"
+  | "clipboard" | "users" | "radar" | "cloud" | "database" | "wifi" | "phone" | "printer"
+  | "camera" | "lock" | "key" | "monitor" | "cpu" | "cable" | "fire" | "map-pin"
+  | "settings" | "chart" | "wrench" | "hard-drive" | "globe" | "layers" | "briefcase" | "file";
 export type Direction = { label: string; href: string; icon: DirectionIcon; items: string[] };
 
 export const directions: Direction[] = [

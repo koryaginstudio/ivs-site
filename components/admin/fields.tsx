@@ -384,16 +384,18 @@ export function RowsInput({ name, value, columns, addLabel = "Добавить" 
           ) : (
             <div className={a.repeatFields}>
               {columns.map((column) => (
-                <label key={column.key} className={`${a.field} ${column.wide ? a.fieldWide : ""}`}>
-                  <span>{column.label}</span>
+                <div key={column.key} className={`${a.field} ${column.wide || column.type === "view-mode" ? a.fieldWide : ""}`}>
+                  <span className={a.label}>{column.label}</span>
                   {column.type === "select" ? (
                     <Select options={column.options ?? []} value={cellText(row.value[column.key]) || column.options?.[0]?.value} onChange={(next) => set(row.key, column.key, next)} />
+                  ) : column.type === "view-mode" ? (
+                    <ViewModePicker value={cellText(row.value[column.key]) || "list"} onChange={(next) => set(row.key, column.key, next)} />
                   ) : column.type === "list" || column.type === "textarea" ? (
-                    <textarea className={`${a.textarea} ${a.textareaRow}`} rows={Math.max(3, cellText(row.value[column.key]).split("\n").length + 1)} value={cellText(row.value[column.key])} placeholder={column.placeholder} onChange={(event) => set(row.key, column.key, event.target.value)} />
+                    <textarea className={`${a.textarea} ${a.textareaRow} ${a.textareaAuto}`} rows={Math.max(3, cellText(row.value[column.key]).split("\n").length + 1)} value={cellText(row.value[column.key])} placeholder={column.placeholder} onChange={(event) => set(row.key, column.key, event.target.value)} />
                   ) : (
                     <input className={a.input} value={cellText(row.value[column.key])} placeholder={column.placeholder} onChange={(event) => set(row.key, column.key, event.target.value)} />
                   )}
-                </label>
+                </div>
               ))}
             </div>
           )}
@@ -415,6 +417,135 @@ export function SlugInput({ name, value, prefix, required }: { name: string; val
       <span>{prefix}</span>
       <input name={name} value={text} required={required} placeholder={required ? "adres-stranicy" : "соберётся автоматически"} onChange={(event) => setText(event.target.value.toLowerCase().replace(/\s+/g, "-"))} pattern="[a-z0-9-]+" title="Латиница, цифры и дефис" />
       <span>/</span>
+    </div>
+  );
+}
+
+/* ---------- мультивыбор ---------- */
+
+export function MultiSelect({ name, options, value: initial }: { name: string; options: Option[]; value?: string[] }) {
+  const [selected, setSelected] = useState<string[]>(initial ?? []);
+  const toggle = (value: string) =>
+    setSelected((prev) => (prev.includes(value) ? prev.filter((item) => item !== value) : [...prev, value]));
+  return (
+    <div className={a.checks}>
+      <input type="hidden" name={name} value={JSON.stringify(selected)} />
+      {options.map((option) => (
+        <label key={option.value} className={a.check}>
+          <input type="checkbox" checked={selected.includes(option.value)} onChange={() => toggle(option.value)} />
+          <span>{option.label}</span>
+        </label>
+      ))}
+    </div>
+  );
+}
+
+/* ---------- почта: выбор с мягким раскрытием ---------- */
+
+export function EmailSelect({ name, options, value: initial }: { name: string; options: Option[]; value?: string[] }) {
+  const [selected, setSelected] = useState<string[]>(initial?.length ? initial : options.map((o) => o.value));
+  const [open, setOpen] = useState(Boolean(initial?.length));
+  const toggle = (value: string) =>
+    setSelected((prev) => (prev.includes(value) ? prev.filter((item) => item !== value) : [...prev, value]));
+  const summary = selected.length ? selected.join(", ") : "Не выбрано";
+  return (
+    <div className={a.emailPick} data-open={open || undefined}>
+      <input type="hidden" name={name} value={JSON.stringify(selected)} />
+      <button type="button" className={a.emailPickToggle} onClick={() => setOpen((v) => !v)} aria-expanded={open}>
+        <span>{summary}</span>
+        <Chevron />
+      </button>
+      <div className={a.emailPickShell}>
+        <div className={a.emailPickBody}>
+          <div className={a.checks}>
+            {options.map((option) => (
+              <label key={option.value} className={a.check}>
+                <input type="checkbox" checked={selected.includes(option.value)} onChange={() => toggle(option.value)} />
+                <span>{option.label}</span>
+              </label>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- 3D-иконки отраслей ---------- */
+
+const industryFile: Record<string, string> = {
+  government: "government-large-flag",
+  logistics: "logistics-bed-cycle",
+};
+const industryLabel: Record<string, string> = {
+  government: "Госсектор",
+  education: "Образование",
+  medicine: "Медицина",
+  engineering: "Промышленность",
+  commercial: "Коммерция",
+  "oil-gas": "Нефть и газ",
+  energy: "Энергетика",
+  metallurgy: "Металлургия",
+  forestry: "ЛПК",
+  chemistry: "Химия",
+  logistics: "Логистика",
+};
+
+export function IndustryIconPicker({ name, value: initial, choices }: { name: string; value?: string; choices: string[] }) {
+  const [value, setValue] = useState(initial || choices[0] || "engineering");
+  return (
+    <div className={a.industryIcons}>
+      <input type="hidden" name={name} value={value} />
+      {choices.map((icon) => {
+        const file = industryFile[icon] ?? icon;
+        return (
+          <button
+            key={icon}
+            type="button"
+            className={a.industryIcon}
+            data-on={value === icon || undefined}
+            title={industryLabel[icon] ?? icon}
+            onClick={() => setValue(icon)}
+          >
+            <img src={`/industry-icons/gloss/${file}.webp`} alt="" width={56} height={56} />
+            <small>{industryLabel[icon] ?? icon}</small>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ---------- вид раздела вакансии ---------- */
+
+const VIEW_MODES = [
+  { value: "list", label: "Список", desc: "Пункты друг под другом" },
+  { value: "cards", label: "Карточки", desc: "Отдельные плашки" },
+  { value: "tags", label: "Метки", desc: "Короткие теги в ряд" },
+] as const;
+
+export function ViewModePicker({ name, value: initial, onChange }: { name?: string; value?: string; onChange?: (value: string) => void }) {
+  const [value, setValue] = useState(initial || "list");
+  return (
+    <div className={a.viewModes} role="radiogroup" aria-label="Как показать раздел">
+      {name && <input type="hidden" name={name} value={value} />}
+      {VIEW_MODES.map((mode) => (
+        <button
+          key={mode.value}
+          type="button"
+          role="radio"
+          aria-checked={value === mode.value}
+          className={a.viewMode}
+          data-on={value === mode.value || undefined}
+          onClick={() => {
+            setValue(mode.value);
+            onChange?.(mode.value);
+          }}
+        >
+          <strong>{mode.label}</strong>
+          <span>{mode.desc}</span>
+        </button>
+      ))}
     </div>
   );
 }

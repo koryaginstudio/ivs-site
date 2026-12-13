@@ -174,9 +174,16 @@ export function HeroIllustration() {
       sizeObserver.observe(canvas);
       drawRef.current = () => draw(performance.now());
       resize();
+      draw(performance.now());
       setMode(rendererMode);
-      setReady(true);
-      frame = requestAnimationFrame(animate);
+      // один кадр после resize — иначе холст мелькает в неверном размере
+      requestAnimationFrame(() => {
+        if (cancelled) return;
+        resize();
+        draw(performance.now());
+        setReady(true);
+        frame = requestAnimationFrame(animate);
+      });
     }
 
     void initialize().catch(() => {

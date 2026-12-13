@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ProjectPost } from "@/lib/projects";
-import { industryGroupOf, industryGroups } from "@/lib/project-filters";
+import { industryGroupOf, industryGroups as defaultIndustryGroups, type IndustryGroup } from "@/lib/project-filters";
 import s from "../app/home.module.css";
 
 const PAGE_SIZE = 8;
@@ -38,7 +38,7 @@ const SHOWCASE_HIDE = new Set([
 // Фильтрация мгновенная, на клиенте - данные уже загружены сервером из слоя БД.
 // Смена группы идёт в три фазы: старые карточки гаснут, высота сцены плавно
 // перетекает к новой, новые карточки каскадно поднимаются - без скачков вёрстки.
-export function ProjectsBrowser({ projects }: { projects: ProjectPost[] }) {
+export function ProjectsBrowser({ projects, industries = defaultIndustryGroups }: { projects: ProjectPost[]; industries?: IndustryGroup[] }) {
   const [group, setGroup] = useState<string | null>(null);
   const showcase = useMemo(() => projects.filter((p) => !SHOWCASE_HIDE.has(p.slug)), [projects]);
   const [shown, setShown] = useState(() => projects.filter((p) => !SHOWCASE_HIDE.has(p.slug)).slice(0, PAGE_SIZE));
@@ -65,17 +65,20 @@ export function ProjectsBrowser({ projects }: { projects: ProjectPost[] }) {
   const nodes = useMemo(
     () => [
       { key: "all", label: "Все отрасли", value: null as string | null, icon: undefined as string | undefined, count: projects.length },
-      ...industryGroups
+      ...industries
         .map((item) => ({
           key: item.slug,
           label: item.label,
           value: item.slug as string | null,
           icon: item.icon as string | undefined,
-          count: projects.filter((p) => item.industryIds.includes(p.industryId ?? -1)).length,
+          count: projects.filter((p) => {
+            if (item.industryIds?.length) return item.industryIds.includes(p.industryId ?? -1);
+            return p.industry === item.label;
+          }).length,
         }))
         .filter((node) => node.count > 0),
     ],
-    [projects],
+    [projects, industries],
   );
 
   const clearTimers = () => {
@@ -97,8 +100,13 @@ export function ProjectsBrowser({ projects }: { projects: ProjectPost[] }) {
     setGroup(target);
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const ids = industryGroups.find((item) => item.slug === target)?.industryIds ?? [];
-    const list = (target === null ? showcase : projects.filter((p) => ids.includes(p.industryId ?? -1))).slice(0, PAGE_SIZE);
+    const selected = industries.find((item) => item.slug === target);
+    const ids = selected?.industryIds ?? [];
+    const list = (
+      target === null
+        ? showcase
+        : projects.filter((p) => (ids.length ? ids.includes(p.industryId ?? -1) : p.industry === selected?.label))
+    ).slice(0, PAGE_SIZE);
     clearTimers();
 
     if (reducedMotion) {

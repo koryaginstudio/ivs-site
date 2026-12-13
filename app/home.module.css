@@ -790,7 +790,7 @@
 
 .glassScene {
   position: absolute;
-  width: min(123%, 870px);
+  width: min(148%, 1044px);
   flex: 0 0 auto;
   aspect-ratio: 1;
 }
@@ -812,9 +812,19 @@
   height: 100%;
 }
 
+/* Постер снят в более крупном кадре, чем текущая камера (span 13.2).
+   Масштаб ≈ 10.18/13.2 — чтобы при смене на WebGL не было скачка «большая → меньше». */
+.heroPoster {
+  transform: scale(0.77);
+  transform-origin: center center;
+  opacity: 1;
+  transition: opacity 280ms var(--ease-out);
+}
+
 .heroCanvas {
   opacity: 0;
   pointer-events: none;
+  transition: opacity 280ms var(--ease-out);
 }
 
 .heroModel[data-ready="true"] {
@@ -823,7 +833,8 @@
 }
 
 .heroModel[data-ready="true"] .heroPoster {
-  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .heroModel[data-ready="true"][data-mode="webgl"] [data-surface="webgl"],
@@ -1064,21 +1075,24 @@
   transition-duration: var(--duration-press);
 }
 
-/* плейсхолдер 1:1 под 3D-иконку/фото без фона - появится позже, object-fit: contain */
+/* плейсхолдер 1:1 под 3D-иконку — фиксированный бокс, чтобы не было вспышки «сначала большая» */
 .cardMedia {
   flex: none;
   width: 88px;
+  height: 88px;
   aspect-ratio: 1 / 1;
   border-radius: var(--radius-12);
-  background: var(--surface-200);
+  background: transparent;
   overflow: hidden;
   transition: transform var(--dur-hover) var(--ease-hover);
 }
 
 .cardMedia img {
   display: block;
-  width: 100%;
-  height: 100%;
+  width: 88px;
+  height: 88px;
+  max-width: 100%;
+  max-height: 100%;
   object-fit: contain;
 }
 
@@ -1314,6 +1328,11 @@
   }
   .cardMedia {
     width: clamp(60px, 19vw, 72px);
+    height: clamp(60px, 19vw, 72px);
+  }
+  .cardMedia img {
+    width: 100%;
+    height: 100%;
   }
   .cardTitle {
     font-size: 16px;
@@ -2192,10 +2211,13 @@
 }
 
 /* --- Футер: плашка, серый (письмо 10–11.12.2026) --- */
+/* Снизу без скругления и без отступа — иначе по углам просвечивает фон страницы */
 
 .footer {
+  --container: 1440px;
+  --gutter: clamp(16px, 4vw, 56px);
   margin-top: 0;
-  padding: 0 var(--gutter) 40px;
+  padding: 0 var(--gutter) 0;
   background: transparent;
   color: var(--Dark_text_elements);
 }
@@ -2204,8 +2226,8 @@
   max-width: var(--container);
   margin: 0 auto;
   padding: 56px 40px 36px;
-  border-radius: var(--radius-28);
-  background: #3a3939; /* чуть темнее плашки «Как мы можем помочь…» (surface-inverse-ish) */
+  border-radius: var(--radius-28) var(--radius-28) 0 0;
+  background: #3a3939;
   color: var(--white_text_elements);
 }
 
@@ -2435,11 +2457,11 @@
   }
   .footer {
     margin-top: 0;
-    padding: 0 var(--gutter) 24px;
+    padding: 0 var(--gutter) 0;
   }
   .footerInner {
     padding: 40px 24px 28px;
-    border-radius: var(--radius-20);
+    border-radius: var(--radius-20) var(--radius-20) 0 0;
   }
   .footerTop {
     grid-template-columns: 1fr;
@@ -2980,6 +3002,11 @@
   }
   .cardGridGroups .cardMedia {
     width: 104px;
+    height: 104px;
+  }
+  .cardGridGroups .cardMedia img {
+    width: 104px;
+    height: 104px;
   }
   .cardGridGroups .cardTitle {
     overflow-wrap: normal;
@@ -3155,9 +3182,8 @@
 
 /* 3D-схема: камера отодвинута, холст больше — модель целиком в кадре при любом повороте.
    Плашка ИВС сдвинута правее, к правому краю схемы (правка 09.12.2026) */
-.glassScene { width: min(148%, 1044px); }
-@media (min-width: 641px) { .heroBrand { right: calc(50% - min(123%, 870px) * 0.44); } }
-@media (min-width: 1200px) { .heroBrand { right: calc(50% - min(123%, 870px) * 0.44 + 48px); } }
+@media (min-width: 641px) { .heroBrand { right: calc(50% - min(148%, 1044px) * 0.44); } }
+@media (min-width: 1200px) { .heroBrand { right: calc(50% - min(148%, 1044px) * 0.44 + 48px); } }
 @media (max-width: 640px) {
   .glassScene { width: min(134%, 528px); margin: -12% -17% -14%; transform: none; }
 }

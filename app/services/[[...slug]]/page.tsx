@@ -66,7 +66,7 @@ export default async function ServicePage({ params }: Props) {
   const slug = (await params).slug;
   const { href, group, item, title } = resolve(slug);
   if (slug?.length && !group) notFound();
-  const { blocks: description, photo } = getServicePage(href);
+  const { blocks: description, html: descriptionHtml, photo } = getServicePage(href);
 
   const mapping = serviceProjects as Record<string, string[]>;
   const selectedSlugs = item ? mapping[href] ?? [] : group ? group.items.flatMap((entry) => mapping[entry.href] ?? []) : [];
@@ -116,7 +116,11 @@ export default async function ServicePage({ params }: Props) {
               </figure>
             )}
             <div className={styles.content}>
-              {!item && description && <div style={{ marginBottom: 40 }}><Description blocks={description} /></div>}
+              {!item && (descriptionHtml || description) && (
+                <div style={{ marginBottom: 40 }}>
+                  {descriptionHtml ? <div className={styles.description} dangerouslySetInnerHTML={{ __html: descriptionHtml }} /> : description && <Description blocks={description} />}
+                </div>
+              )}
               {!item && (
                 <section aria-label="Состав направления">
                   <h2>Что входит в направление</h2>
@@ -130,7 +134,9 @@ export default async function ServicePage({ params }: Props) {
 
               {item && (
                 <>
-                  {description ? (
+                  {descriptionHtml ? (
+                    <div className={styles.description} dangerouslySetInnerHTML={{ __html: descriptionHtml }} />
+                  ) : description ? (
                     <Description blocks={description} />
                   ) : (
                     <div className={styles.description}>

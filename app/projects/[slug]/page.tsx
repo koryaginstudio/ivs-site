@@ -64,9 +64,13 @@ export default async function ProjectPage({ params }: Props) {
                 sections.map((section) => (
                   <section key={section.title} className={s.caseSection}>
                     <h2>{section.title}</h2>
-                    {section.text.split(/\n\s*\n/).map((text) => (
-                      <p key={text}>{text}</p>
-                    ))}
+                    {/<\w+/.test(section.text) ? (
+                      <div className={s.caseHtml} dangerouslySetInnerHTML={{ __html: section.text }} />
+                    ) : (
+                      section.text.split(/\n\s*\n/).map((text) => (
+                        <p key={text}>{text}</p>
+                      ))
+                    )}
                   </section>
                 ))
               ) : (
@@ -83,6 +87,13 @@ export default async function ProjectPage({ params }: Props) {
               </div>
             </div>
           </div>
+          {project.photos?.length ? (
+            <ul className={s.caseGallery} aria-label="Фотографии проекта">
+              {project.photos.map((src) => (
+                <li key={src}><img src={src} alt="" loading="lazy" /></li>
+              ))}
+            </ul>
+          ) : null}
         </article>
         <Projects title="Актуальные проекты" />
         <ContactsBlock title="Наши специалисты ответят на ваши вопросы" />

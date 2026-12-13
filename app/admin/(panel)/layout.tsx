@@ -29,7 +29,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
         {groups.map((group) => (
           <nav key={group} className={a.navGroup} aria-label={group}>
             <p>{group}</p>
-            {collections.filter((col) => col.group === group).map((col) => (
+            {collections.filter((col) => col.group === group && !col.hidden).map((col) => (
               <SideLink key={col.key} href={`/admin/${col.key}`} icon={col.icon} label={col.title} />
             ))}
           </nav>
