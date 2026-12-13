@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { findCollection } from "@/lib/admin/collections";
+import { findCollection, resolveFields } from "@/lib/admin/collections";
 import { decodeId, loadList, loadSingle, type Item } from "@/lib/admin/data";
 import { FormFields } from "@/components/admin/FormFields";
 import { saveItem } from "../../../actions";
@@ -50,12 +50,14 @@ export default async function EditPage({ params, searchParams }: Props) {
       {query.error && <p className={`${a.notice} ${a.noticeErr}`} role="alert">{query.error}</p>}
       {query.saved && <p className={`${a.notice} ${a.noticeOk}`}>Сохранено. Изменения уже на сайте.</p>}
 
-      <form action={saveItem} className={a.form} encType="multipart/form-data">
+      <form action={saveItem} className={a.form}>
         <input type="hidden" name="__section" value={col.key} />
         {!singleton && !isNew && <input type="hidden" name="__id" value={id} />}
         <div className={a.panel}>
           <FormFields
-            fields={col.fields.filter((field) => !(col.key === "service-pages" && field.name === "groupHref" && item.isGroup))}
+            fields={resolveFields(
+              col.fields.filter((field) => !(col.key === "service-pages" && field.name === "groupHref" && item.isGroup)),
+            )}
             item={item}
             isNew={isNew}
           />

@@ -62,6 +62,14 @@ const competencyOptions = competencyFilters.map((item) => ({ value: String(item.
 const directionOptions = () => getServiceGroups().map((group) => ({ value: group.href, label: group.label }));
 const emailOptions = eventRegistrationEmails.map((email) => ({ value: email, label: email }));
 
+/** Перед передачей полей в клиентские компоненты — развернуть options-функции в массивы. */
+export function resolveFields(fields: Field[]): Field[] {
+  return fields.map((field) => {
+    if (!("options" in field) || typeof field.options !== "function") return field;
+    return { ...field, options: field.options() } as Field;
+  });
+}
+
 export const collections: Collection[] = [
   {
     key: "competencies",
@@ -183,8 +191,8 @@ export const collections: Collection[] = [
       { name: "industry", label: "Отрасль", type: "select", options: industryOptions, placeholder: "Выберите отрасль" },
       { name: "featured", label: "Избранный — показывать на главной", type: "checkbox", wide: true },
       { name: "year", label: "Год", type: "number", placeholder: "2026" },
-      { name: "image", label: "Фото проекта", type: "image", folder: "projects" },
-      { name: "photos", label: "Дополнительные фото", type: "gallery", folder: "projects" },
+      { name: "image", label: "Обложка проекта", type: "image", folder: "projects" },
+      { name: "photos", label: "Дополнительные фото", type: "gallery", folder: "projects", wide: true, hint: "Несколько кадров в карточке проекта. Можно выбрать сразу несколько файлов." },
       { name: "description", label: "Задача", type: "html", wide: true },
       { name: "solution", label: "Решение", type: "html", wide: true },
       { name: "result", label: "Результат", type: "html", wide: true },
@@ -220,7 +228,7 @@ export const collections: Collection[] = [
       { name: "address", label: "Адрес", type: "text", placeholder: "Пермь, ул. …", when: { name: "kind", equals: "event" } },
       { name: "partners", label: "Партнёры", type: "text", wide: true, when: { name: "kind", equals: "event" } },
       { name: "image", label: "Обложка", type: "image", folder: "news" },
-      { name: "photos", label: "Фото в материале", type: "gallery", folder: "news" },
+      { name: "photos", label: "Фото в материале", type: "gallery", folder: "news", wide: true, hint: "Галерея внутри новости или мероприятия. Нажмите блок и выберите несколько файлов сразу." },
       { name: "excerpt", label: "Анонс", type: "textarea", wide: true, when: { name: "kind", equals: "news" } },
       { name: "contentHtml", label: "Текст", type: "html", wide: true, when: { name: "kind", equals: "news" } },
       { name: "aboutHtml", label: "Описание", type: "html", wide: true, when: { name: "kind", equals: "event" } },

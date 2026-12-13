@@ -49,16 +49,25 @@ export async function logout() {
 // после любой правки — сбросить кэш страниц, чтобы сайт сразу показал изменения
 const refreshSite = () => revalidatePath("/", "layout");
 
-const WRITE_ERROR = "Не получилось сохранить: запись на диск недоступна. Фото хранятся локально (public/uploads или IVS_UPLOADS_DIR) — так же будет на сервере ИВС. Локально: npm run local.";
+function writeErrorMessage(error: unknown) {
+  const vercel = Boolean(process.env.VERCEL);
+  const detail = error instanceof Error ? error.message : String(error ?? "");
+  if (vercel) {
+    return "На превью Vercel правки не сохраняются: там нет постоянного диска. Редактируйте локально или на сервере ИВС — там файлы пишутся рядом с сайтом.";
+  }
+  return detail
+    ? `Не получилось сохранить запись (${detail}).`
+    : "Не получилось сохранить запись. Проверьте права на папки .data/admin и public/uploads.";
+}
 
-/** Запись в хранилище; если диск недоступен — понятная ошибка вместо падения страницы. */
-function tryWrite(write: () => void): boolean {
+/** Запись в хранилище; при ошибке диска — сообщение для формы вместо падения страницы. */
+function tryWrite(write: () => void): { ok: true } | { ok: false; error: string } {
   try {
     write();
-    return true;
+    return { ok: true };
   } catch (error) {
     console.error("[admin] запись не удалась:", error);
-    return false;
+    return { ok: false, error: writeErrorMessage(error) };
   }
 }
 
@@ -75,7 +84,8 @@ export async function saveItem(form: FormData) {
   if (col.key === "news") return saveFeedItem(form, values, back);
 
   if (col.kind === "singleton") {
-    if (!tryWrite(() => writeSingle(col, { ...loadSingle(col), ...values }))) redirect(back(`error=${encodeURIComponent(WRITE_ERROR)}`));
+    const written = tryWrite(() => writeSingle(col, { ...loadSingle(col), ...values }));
+    if (!written.ok) redirect(back(`error=${encodeURIComponent(written.error)}`));
     refreshSite();
     const returnTo = String(form.get("__return") || "");
     redirect(returnTo.startsWith("/admin/") ? `${returnTo}?settings=1` : `/admin/${col.key}/edit?saved=1`);
@@ -94,11 +104,11 @@ export async function saveItem(form: FormData) {
   if (index >= 0) items[index] = merged;
   else if (["events", "projects", "industries"].includes(col.key)) items.unshift(merged);
   else items.push(merged);
-  const ok = tryWrite(() => {
+  const written = tryWrite(() => {
     writeList(col, items);
     if (col.key === "competencies") syncServicePagesFromGroups(items as Group[]);
   });
-  if (!ok) redirect(back(`error=${encodeURIComponent(WRITE_ERROR)}`));
+  if (!written.ok) redirect(back(`error=${encodeURIComponent(written.error)}`));
   refreshSite();
   redirect(`/admin/${col.key}?saved=${encodeId(id)}`);
 }
@@ -130,11 +140,11 @@ function saveFeedItem(form: FormData, values: Item, back: (query: string) => str
   const other = readStore<Item[]>(otherKey, otherKey === "news" ? (col.base() as Item[]) : (findCollection("events")!.base() as Item[])).filter((item) => String(item.slug) !== id);
   if (index >= 0) items[index] = merged;
   else items.unshift(merged);
-  const ok = tryWrite(() => {
+  const written = tryWrite(() => {
     writeStore(storeKey, items);
     writeStore(otherKey, other);
   });
-  if (!ok) redirect(back(`error=${encodeURIComponent(WRITE_ERROR)}`));
+  if (!written.ok) redirect(back(`error=${encodeURIComponent(written.error)}`));
   refreshSite();
   redirect(`/admin/news?saved=${encodeId(id)}`);
 }
@@ -189,11 +199,11 @@ async function saveServicePage(form: FormData, values: Item, back: (query: strin
 
   const pages = readStore<ServicePageEntry[]>("service-pages", []).filter((page) => page.href !== href);
   pages.push({ href: href!, title, text: String(values.text ?? ""), photo: (values.photo as string) || null });
-  const ok = tryWrite(() => {
+  const written = tryWrite(() => {
     writeList(competencies, groups);
     writeStore("service-pages", pages);
   });
-  if (!ok) redirect(back(`error=${encodeURIComponent(WRITE_ERROR)}`));
+  if (!written.ok) redirect(back(`error=${encodeURIComponent(written.error)}`));
   refreshSite();
   redirect(`/admin/service-pages?saved=${encodeId(href!)}`);
 }
@@ -206,31 +216,30 @@ export async function deleteItem(form: FormData) {
   if (col.key === "service-pages") {
     const competencies = findCollection("competencies")!;
     const groups = (loadList(competencies) as Group[]).map((group) => ({ ...group, items: group.items.filter((sub) => sub.href !== id) }));
-    const ok = tryWrite(() => {
+    const written = tryWrite(() => {
       writeList(competencies, groups);
       writeStore("service-pages", readStore<ServicePageEntry[]>("service-pages", []).filter((page) => page.href !== id));
     });
-    if (!ok) redirect(`/admin/${col.key}?error=${encodeURIComponent(WRITE_ERROR)}`);
+    if (!written.ok) redirect(`/admin/${col.key}?error=${encodeURIComponent(written.error)}`);
     refreshSite();
     redirect(`/admin/${col.key}?deleted=1`);
   }
   if (col.key === "news") {
     const newsCol = findCollection("news")!;
     const eventsCol = findCollection("events")!;
-    const ok = tryWrite(() => {
+    const written = tryWrite(() => {
       writeStore("news", readStore<Item[]>("news", newsCol.base() as Item[]).filter((item) => String(item.slug) !== id));
       writeStore("events", readStore<Item[]>("events", eventsCol.base() as Item[]).filter((item) => String(item.slug) !== id));
     });
-    if (!ok) redirect(`/admin/news?error=${encodeURIComponent(WRITE_ERROR)}`);
+    if (!written.ok) redirect(`/admin/news?error=${encodeURIComponent(written.error)}`);
     refreshSite();
     redirect("/admin/news?deleted=1");
   }
   const source = col.key === "competencies" || col.key === "industries"
     ? readStore<Item[]>(col.key, col.base() as Item[])
     : loadList(col);
-  if (!tryWrite(() => writeList(col, source.filter((item) => String(item[col.idKey]) !== id)))) {
-    redirect(`/admin/${col.key}?error=${encodeURIComponent(WRITE_ERROR)}`);
-  }
+  const written = tryWrite(() => writeList(col, source.filter((item) => String(item[col.idKey]) !== id)));
+  if (!written.ok) redirect(`/admin/${col.key}?error=${encodeURIComponent(written.error)}`);
   refreshSite();
   redirect(`/admin/${col.key}?deleted=1`);
 }
@@ -270,9 +279,8 @@ export async function duplicateItem(form: FormData) {
 
   const merged = normalize(col, copy, items);
   items.unshift(merged);
-  if (!tryWrite(() => writeList(col, items))) {
-    redirect(`/admin/${col.key}?error=${encodeURIComponent(WRITE_ERROR)}`);
-  }
+  const written = tryWrite(() => writeList(col, items));
+  if (!written.ok) redirect(`/admin/${col.key}?error=${encodeURIComponent(written.error)}`);
   refreshSite();
   redirect(`/admin/${col.key}/${encodeId(String(merged[col.idKey]))}?saved=1`);
 }
@@ -287,7 +295,8 @@ export async function reorderItems(section: string, ids: string[]): Promise<{ ok
   const ordered = ids.map((id) => byId.get(decodeId(id))).filter((item): item is Item => Boolean(item));
   const rest = items.filter((item) => !ordered.includes(item));
   const next = [...ordered, ...rest].map((item, index) => ("sortOrder" in item ? { ...item, sortOrder: index + 1 } : item));
-  if (!tryWrite(() => writeList(col, next))) return { ok: false, error: WRITE_ERROR };
+  const written = tryWrite(() => writeList(col, next));
+  if (!written.ok) return { ok: false, error: written.error };
   refreshSite();
   return { ok: true };
 }

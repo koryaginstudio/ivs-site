@@ -261,6 +261,7 @@ export function Gallery({ name, value: initial }: { name: string; value?: string
   const [added, setAdded] = useState<{ src: string; file: File }[]>([]);
   const input = useRef<HTMLInputElement>(null);
   const { handleProps, rowProps } = useDragOrder(kept, setKept);
+  const empty = kept.length === 0 && added.length === 0;
 
   useEffect(() => {
     if (!input.current) return;
@@ -270,14 +271,47 @@ export function Gallery({ name, value: initial }: { name: string; value?: string
   }, [added]);
 
   const add = (files: FileList | null) => {
-    if (!files) return;
-    setAdded((prev) => [...prev, ...Array.from(files).filter((file) => file.type.startsWith("image/")).map((file) => ({ src: URL.createObjectURL(file), file }))]);
+    if (!files?.length) return;
+    setAdded((prev) => [
+      ...prev,
+      ...Array.from(files)
+        .filter((file) => file.type.startsWith("image/"))
+        .map((file) => ({ src: URL.createObjectURL(file), file })),
+    ]);
   };
 
+  const openPicker = () => input.current?.click();
+
   return (
-    <div className={a.gallery} onDragOver={(event) => event.dataTransfer.types.includes("Files") && event.preventDefault()} onDrop={(event) => { if (event.dataTransfer.files.length) { event.preventDefault(); add(event.dataTransfer.files); } }}>
+    <div
+      className={a.gallery}
+      onDragOver={(event) => event.dataTransfer.types.includes("Files") && event.preventDefault()}
+      onDrop={(event) => {
+        if (!event.dataTransfer.files.length) return;
+        event.preventDefault();
+        add(event.dataTransfer.files);
+      }}
+    >
       <input type="hidden" name={name} value={JSON.stringify(kept)} />
-      <input ref={input} type="file" name={`${name}__files`} accept="image/*" multiple hidden />
+      <input
+        ref={input}
+        type="file"
+        name={`${name}__files`}
+        accept="image/*"
+        multiple
+        hidden
+        onChange={(event) => {
+          add(event.target.files);
+          event.target.value = "";
+        }}
+      />
+      {empty && (
+        <button type="button" className={a.galleryEmpty} onClick={openPicker}>
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" /></svg>
+          <strong>Загрузить несколько фото</strong>
+          <span>Можно выбрать сразу пачку или перетащить сюда</span>
+        </button>
+      )}
       {kept.map((src, index) => (
         <figure key={src} className={a.galleryItem} {...rowProps(index)}>
           <img src={src} alt="" {...handleProps(index)} />
@@ -290,17 +324,12 @@ export function Gallery({ name, value: initial }: { name: string; value?: string
           <button type="button" aria-label="Убрать фото" onClick={() => setAdded(added.filter((item) => item !== entry))}><Cross /></button>
         </figure>
       ))}
-      <button type="button" className={a.galleryAdd} onClick={() => {
-        const picker = document.createElement("input");
-        picker.type = "file";
-        picker.accept = "image/*";
-        picker.multiple = true;
-        picker.onchange = () => add(picker.files);
-        picker.click();
-      }}>
-        <Plus />
-        Добавить фото
-      </button>
+      {!empty && (
+        <button type="button" className={a.galleryAdd} onClick={openPicker}>
+          <Plus />
+          Ещё фото
+        </button>
+      )}
     </div>
   );
 }

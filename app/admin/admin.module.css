@@ -245,6 +245,11 @@
 
 /* фотоотчёт */
 .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+.galleryEmpty { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 140px; padding: 20px; border: 1px dashed #d6d2d2; border-radius: 12px; background: #faf9f9; color: var(--text-muted); cursor: pointer; text-align: center; }
+.galleryEmpty strong { font: 600 14px/1.3 var(--font-sans); color: var(--Dark_text_elements); }
+.galleryEmpty span { font: 400 13px/1.35 var(--font-sans); }
+.galleryEmpty:hover { border-color: var(--red_main); color: var(--red_main); }
+.galleryEmpty:hover strong { color: var(--red_main); }
 .galleryItem { position: relative; margin: 0; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 12px; background: #f1efef; }
 .galleryItem img { width: 100%; height: 100%; object-fit: cover; cursor: grab; }
 .galleryItem[data-new]::after { content: "новое"; position: absolute; left: 8px; bottom: 8px; padding: 3px 7px; border-radius: 999px; background: var(--red_main); color: #fff; font: 600 11px/1 var(--font-sans); }

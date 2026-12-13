@@ -69,7 +69,9 @@ const parseJson = <T,>(raw: string, fallback: T): T => {
   }
 };
 
-const UPLOAD_ERROR = "файл не загрузился — запись на диск недоступна. На сервере ИВС файлы хранятся локально в public/uploads (или IVS_UPLOADS_DIR)";
+const UPLOAD_ERROR = process.env.VERCEL
+  ? "файл не загрузился — на превью Vercel нет постоянного диска для фото"
+  : "файл не загрузился — проверьте права на папку public/uploads";
 
 /** Значения полей формы → объект записи. Ошибка — строкой для показа над формой. */
 export async function readFields(fields: Field[], form: FormData): Promise<{ values: Item; error?: string }> {
