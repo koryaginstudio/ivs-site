@@ -21,11 +21,13 @@ export default function Dashboard() {
   const services = groups.reduce((sum, group) => sum + (group.items?.length ?? 0), 0);
   const pages = list("service-pages");
   const withPhoto = pages.filter((page) => page.photo).length;
+  const industries = list("industries");
   const news = list("news");
-  const freshNews = news.filter((item) => String(item.publishedAt ?? "") >= yearAgo).length;
-  const events = list("events");
-  const upcoming = events.filter((item) => String(item.date ?? "") >= today).length;
+  const freshNews = news.filter((item) => String(item.publishedAt ?? item.date ?? "") >= yearAgo).length;
+  const eventsCount = news.filter((item) => item.kind === "event").length;
+  const upcoming = news.filter((item) => item.kind === "event" && String(item.publishedAt ?? item.date ?? "") >= today).length;
   const projects = list("projects");
+  const featured = projects.filter((item) => item.featured).length;
   const partners = list("partners");
   const reviews = list("reviews");
   const vacancies = list("vacancies");
@@ -34,14 +36,14 @@ export default function Dashboard() {
   const tiles: Tile[] = [
     { key: "competencies", icon: "layers", title: "Компетенции", value: groups.length, note: `${plural(groups.length, ["направление", "направления", "направлений"])}, внутри ${plural(services, ["услуга", "услуги", "услуг"])}` },
     { key: "service-pages", icon: "doc", title: "Страницы услуг", value: pages.length, note: `с фото — ${withPhoto}, без фото — ${pages.length - withPhoto}` },
+    { key: "industries", icon: "layers", title: "Отрасли", value: industries.length, note: "группы на главной и в фильтре «Опыт»" },
     { key: "products", icon: "box", title: "Продукты в шапке", value: list("products").length, note: "пункты меню «Продукты»" },
-    { key: "projects", icon: "briefcase", title: "Опыт", value: projects.length, note: `${plural(projects.length, ["проект", "проекта", "проектов"])} в каталоге` },
-    { key: "news", icon: "news", title: "Новости", value: news.length, note: `за последний год — ${freshNews}` },
-    { key: "events", icon: "calendar", title: "Мероприятия", value: events.length, note: upcoming ? `предстоящих — ${upcoming}` : "предстоящих нет" },
+    { key: "projects", icon: "briefcase", title: "Опыт", value: projects.length, note: `избранных на главной — ${featured}` },
+    { key: "news", icon: "news", title: "Новости и мероприятия", value: news.length, note: `за год — ${freshNews}, мероприятий — ${eventsCount}${upcoming ? `, скоро — ${upcoming}` : ""}` },
     { key: "partners", icon: "handshake", title: "Партнёры", value: partners.length, note: "по алфавиту автоматически" },
     { key: "reviews", icon: "quote", title: "Отзывы", value: reviews.length, note: "благодарственные письма" },
     { key: "vacancies", icon: "user", title: "Вакансии", value: vacancies.length, note: vacancies.length ? "открыты на сайте" : "сейчас нет вакансий" },
-    { key: "requisites", icon: "doc", title: "Реквизиты", value: requisites.length, note: "строк в карточке предприятия" },
+    { key: "requisites", icon: "doc", title: "Реквизиты", value: requisites.length, note: "строк в карточке" },
   ];
 
   return (
@@ -69,8 +71,9 @@ export default function Dashboard() {
       <h2 className={a.groupTitle} style={{ marginTop: 32 }}>Быстрые действия</h2>
       <div className={a.quick}>
         <Link href="/admin/news/new" className={`${a.btn} ${a.btnGhost}`}><AdminIcon name="plus" />Новость</Link>
-        <Link href="/admin/events/new" className={`${a.btn} ${a.btnGhost}`}><AdminIcon name="plus" />Мероприятие</Link>
+        <Link href="/admin/news/new?kind=event" className={`${a.btn} ${a.btnGhost}`}><AdminIcon name="plus" />Мероприятие</Link>
         <Link href="/admin/projects/new" className={`${a.btn} ${a.btnGhost}`}><AdminIcon name="plus" />Проект</Link>
+        <Link href="/admin/industries/new" className={`${a.btn} ${a.btnGhost}`}><AdminIcon name="plus" />Отрасль</Link>
         <Link href="/admin/service-pages/new" className={`${a.btn} ${a.btnGhost}`}><AdminIcon name="plus" />Услуга</Link>
         <Link href="/admin/partners/new" className={`${a.btn} ${a.btnGhost}`}><AdminIcon name="plus" />Партнёр</Link>
       </div>
