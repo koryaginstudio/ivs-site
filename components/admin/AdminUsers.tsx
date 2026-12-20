@@ -2,6 +2,7 @@
 import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { manage } from "@/app/admin/access";
+import { AdminIcon } from "@/components/admin/AdminIcon";
 import a from "@/app/admin/admin.module.css";
 
 type Row = { id: string; login: string; owner: boolean; created: string };
@@ -171,16 +172,25 @@ export function AdminUsers({ rows, owner, login }: { rows: Row[]; owner: boolean
                 <td>
                   <div className={a.rowActions}>
                     {(owner || row.login === login) && (
-                      <button className={a.btn + " " + a.btnGhost + " " + a.btnSmall} onClick={() => show("edit", row)}>
-                        Изменить
+                      <button
+                        type="button"
+                        className={a.iconBtn}
+                        title="Изменить"
+                        aria-label="Изменить"
+                        onClick={() => show("edit", row)}
+                      >
+                        <AdminIcon name="edit" size={16} />
                       </button>
                     )}
                     {owner && rows.length > 1 && (
                       <button
-                        className={a.btn + " " + a.btnDanger + " " + a.btnSmall}
+                        type="button"
+                        className={a.iconBtn}
+                        title="Удалить"
+                        aria-label="Удалить"
                         onClick={() => show("remove", row)}
                       >
-                        Удалить
+                        <AdminIcon name="trash" size={16} />
                       </button>
                     )}
                   </div>
