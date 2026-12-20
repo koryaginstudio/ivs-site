@@ -3,6 +3,7 @@ import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { manage } from "@/app/admin/access";
 import { AdminIcon } from "@/components/admin/AdminIcon";
+import { finishAdminSave } from "@/components/admin/SaveOverlay";
 import a from "@/app/admin/admin.module.css";
 
 type Row = { id: string; login: string; owner: boolean; created: string };
@@ -59,6 +60,7 @@ export function AdminUsers({ rows, owner, login }: { rows: Row[]; owner: boolean
 
   useEffect(() => {
     if (state?.ok) {
+      finishAdminSave({ ok: true, message: state.ok });
       router.refresh();
       setOpen(false);
       const timer = window.setTimeout(() => {
@@ -67,6 +69,7 @@ export function AdminUsers({ rows, owner, login }: { rows: Row[]; owner: boolean
       }, 320);
       return () => window.clearTimeout(timer);
     }
+    if (state?.error) finishAdminSave({ ok: false, message: state.error });
   }, [state, router]);
 
   return (
@@ -96,7 +99,7 @@ export function AdminUsers({ rows, owner, login }: { rows: Row[]; owner: boolean
       <div className={`${a.panelReveal} ${open ? a.panelRevealOpen : ""}`}>
         <div className={a.panelRevealInner}>
           {mode && (
-            <form action={submit} key={mode + (target?.id ?? "new")} className={a.panel} style={{ marginBottom: 24 }}>
+            <form action={submit} key={mode + (target?.id ?? "new")} className={a.panel} style={{ marginBottom: 24 }} data-admin-save={mode === "remove" ? "delete" : "save"}>
               <input type="hidden" name="operation" value={mode} />
               <input type="hidden" name="id" value={target?.id ?? ""} />
               <strong className={a.fieldWide}>

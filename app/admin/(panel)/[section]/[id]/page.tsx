@@ -50,7 +50,7 @@ export default async function EditPage({ params, searchParams }: Props) {
       {query.error && <p className={`${a.notice} ${a.noticeErr}`} role="alert">{query.error}</p>}
       {query.saved && <p className={`${a.notice} ${a.noticeOk}`}>Сохранено. Изменения уже на сайте.</p>}
 
-      <form action={saveItem} className={a.form}>
+      <form action={saveItem} className={a.form} data-admin-save="save">
         <input type="hidden" name="__section" value={col.key} />
         {!singleton && !isNew && <input type="hidden" name="__id" value={id} />}
         <div className={a.panel}>

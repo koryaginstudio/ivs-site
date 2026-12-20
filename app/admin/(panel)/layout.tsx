@@ -5,6 +5,7 @@ import { collections } from "@/lib/admin/collections";
 import { AdminIcon } from "@/components/admin/AdminIcon";
 import { SideLink } from "@/components/admin/SideLink";
 import { LocalNotice } from "@/components/admin/LocalNotice";
+import { SaveOverlay } from "@/components/admin/SaveOverlay";
 import { logout } from "../access";
 import a from "../admin.module.css";
 
@@ -16,7 +17,7 @@ const groups = ["Структура", "Контент", "Компания"] as c
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   const user = await requireAdmin();
   return (
-    <div className={a.shell}>
+    <div className={a.shell} data-admin-shell="1">
       <aside className={a.side}>
         <Link href="/admin" className={a.brand}>
           <img src="/ivs-mark-v2.svg" alt="ИВС" width={40} height={40} />
@@ -52,7 +53,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
               <small>Вы вошли под аккаунтом</small>
               <strong title={user}>{user}</strong>
             </span>
-            <form action={logout}>
+            <form action={logout} data-admin-save-skip="1">
               <button type="submit" className={a.logout} title="Выйти из админки" aria-label="Выйти из админки">
                 <AdminIcon name="logout" />
               </button>
@@ -63,6 +64,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
       <main className={a.main}>
         {children}
         <LocalNotice />
+        <SaveOverlay />
       </main>
     </div>
   );

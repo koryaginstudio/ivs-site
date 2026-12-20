@@ -66,7 +66,7 @@ export default async function SectionPage({ params, searchParams }: Props) {
           {url && <a className={a.iconBtn} href={url} target="_blank" rel="noopener noreferrer" title="Открыть на сайте" aria-label="Открыть на сайте"><AdminIcon name="site" size={16} /></a>}
           <Link className={a.iconBtn} href={`/admin/${col.key}/${id}`} title="Изменить" aria-label="Изменить"><AdminIcon name="edit" size={16} /></Link>
           {!col.derived && (
-            <form action={duplicateItem}>
+            <form action={duplicateItem} data-admin-save="copy">
               <input type="hidden" name="__section" value={col.key} />
               <input type="hidden" name="__id" value={id} />
               <button type="submit" className={a.iconBtn} title="Дублировать" aria-label="Дублировать">
@@ -75,7 +75,7 @@ export default async function SectionPage({ params, searchParams }: Props) {
             </form>
           )}
           {deletable && (
-            <form action={deleteItem}>
+            <form action={deleteItem} data-admin-save="delete">
               <input type="hidden" name="__section" value={col.key} />
               <input type="hidden" name="__id" value={id} />
               <ConfirmSubmit className={a.iconBtn} title="Удалить" message={`Удалить «${String(item[titleKey] ?? "")}»? Запись пропадёт с сайта.`}>
@@ -103,7 +103,7 @@ export default async function SectionPage({ params, searchParams }: Props) {
       {query.deleted && <p className={`${a.notice} ${a.noticeOk}`}>Запись удалена.</p>}
 
       <div className={a.toolbar}>
-        <form className={a.searchBox} role="search">
+        <form className={a.searchBox} role="search" data-admin-save-skip="1">
           <input type="search" name="q" defaultValue={query.q ?? ""} placeholder={`Поиск: ${col.title.toLowerCase()}`} aria-label="Поиск" />
           <button type="submit" aria-label="Найти" title="Найти">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>

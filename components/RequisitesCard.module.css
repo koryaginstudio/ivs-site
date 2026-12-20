@@ -1,5 +1,8 @@
 /* Реквизиты: на всю ширину, строки в две колонки (правка 09.12.2026) */
 .wrap { max-width: 1440px; margin: 0 auto 24px; padding: 0 clamp(16px, 4vw, 56px); box-sizing: border-box; }
+@media (min-width: 1920px) {
+  .wrap { max-width: 1760px; padding: 0 64px; }
+}
 .card { padding: clamp(24px, 3vw, 40px); border: 1px solid var(--line); border-radius: 24px; background: #fff; }
 .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
 .top h2 { margin: 0; font: 600 clamp(20px, 1.8vw, 26px)/1.2 var(--font-sans); letter-spacing: -0.02em; }

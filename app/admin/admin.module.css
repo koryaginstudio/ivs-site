@@ -315,6 +315,20 @@
 .back { display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-top: 18px; width: 100%; color: var(--text-muted); font: 500 14px/1 var(--font-sans); text-decoration: none; }
 .back:hover { color: var(--red_main); }
 
+.saveOverlay { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 24px; background: rgba(31, 30, 30, .46); }
+.saveDialog { display: flex; flex-direction: column; align-items: center; gap: 10px; width: min(420px, 100%); box-sizing: border-box; padding: 28px 28px 24px; border: 1px solid #e7e4e4; border-radius: 20px; background: #fff; box-shadow: 0 24px 48px rgba(31, 30, 30, .18); text-align: center; }
+.saveDialog strong { font: 600 20px/1.25 var(--font-sans); letter-spacing: -.02em; }
+.saveDialog p { margin: 0; max-width: 34ch; color: var(--text-muted); font: 400 14px/1.45 var(--font-sans); }
+.saveDialog .btn { margin-top: 8px; min-width: 140px; }
+.saveSpinner { width: 36px; height: 36px; margin-bottom: 6px; border: 3px solid #f0d4d5; border-top-color: var(--red_main); border-radius: 50%; animation: saveSpin .7s linear infinite; }
+.saveMark { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 4px; border-radius: 50%; font: 700 22px/1 var(--font-sans); }
+.saveMarkOk { background: #eef8f1; color: #1a6b3a; }
+.saveMarkErr { background: #fdf1f1; color: #9c1f22; }
+@keyframes saveSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .saveSpinner { animation: none; }
+}
+
 @media (max-width: 980px) {
   .shell { grid-template-columns: 1fr; }
   .side { position: static; height: auto; }

@@ -5,22 +5,27 @@ import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { reorderItems } from "@/app/admin/actions";
 import { Grip, useDragOrder } from "./fields";
+import { beginAdminSave, finishAdminSave } from "./SaveOverlay";
 import a from "@/app/admin/admin.module.css";
 
 export type TableRow = { id: string; cells: React.ReactNode[]; actions: React.ReactNode };
 
 export function SortableTable({ section, headers, rows: initial, sortable }: { section: string; headers: string[]; rows: TableRow[]; sortable: boolean }) {
   const [rows, setRows] = useState(initial);
-  const [status, setStatus] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const router = useRouter();
   useEffect(() => setRows(initial), [initial]);
 
   const save = (next: TableRow[]) => {
     setRows(next);
+    beginAdminSave("order");
     start(async () => {
       const result = await reorderItems(section, next.map((row) => row.id));
-      setStatus(result.ok ? "Порядок сохранён — на сайте уже новый." : result.error ?? "Не получилось сохранить порядок.");
+      finishAdminSave({
+        ok: result.ok,
+        kind: "order",
+        message: result.ok ? "Порядок сохранён" : result.error ?? "Не получилось сохранить порядок.",
+      });
       router.refresh();
     });
   };
@@ -28,7 +33,6 @@ export function SortableTable({ section, headers, rows: initial, sortable }: { s
 
   return (
     <>
-      {status && <p className={`${a.notice} ${status.startsWith("Порядок") ? a.noticeOk : a.noticeErr}`} role="status">{status}</p>}
       <div className={a.tableWrap} data-pending={pending || undefined}>
         <table className={a.table}>
           <thead>
