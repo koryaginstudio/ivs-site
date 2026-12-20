@@ -1,5 +1,6 @@
 "use client";
 
+import { ResponsivePhoto } from "@/components/ResponsivePhoto";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { NewsPost } from "@/lib/news";
@@ -81,7 +82,7 @@ export function NewsArchive({ items }: { items: NewsPost[] }) {
                     </span>
                     {item.image ? (
                       <span className={s.rowMedia} aria-hidden="true">
-                        <img src={item.image} alt="" loading="lazy" />
+                        <ResponsivePhoto src={item.image} alt="" size="thumbnail" />
                       </span>
                     ) : null}
                     <span className={s.rowMeta}>
@@ -101,7 +102,7 @@ export function NewsArchive({ items }: { items: NewsPost[] }) {
             <aside className={s.previewPane} aria-label="Превью выбранной публикации" data-switching={!previewVisible || undefined}>
               <Link href={feedItemHref(preview)} className={s.previewLink} tabIndex={-1} aria-hidden="true" title="Открыть материал">
                 <span className={s.previewMedia} key={preview.slug}>
-                  {preview.image ? <img src={preview.image} alt="" /> : null}
+                  {preview.image ? <ResponsivePhoto src={preview.image} alt="" size="half" loading="eager" /> : null}
                 </span>
                 <span className={s.previewCaption}>
                   <span>{formatNewsDate(preview.publishedAt)}</span>

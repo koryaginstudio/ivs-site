@@ -1,3 +1,4 @@
+import { allowIndexing } from "@/lib/indexing";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { CookieBanner } from "@/components/CookieBanner";
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
     "Более 10 направлений деятельности в сфере информационных технологий, множество реализованных проектов, внедрение комплексных решений для предприятий различных отраслей",
   // favicon.ico и apple-icon.png лежат в app/ и подхватываются автоматически, собраны из актуального знака
   icons: { icon: [{ url: "/ivs-mark-v2.svg?v=3", type: "image/svg+xml" }, { url: "/favicon.ico", sizes: "48x48" }] },
-  robots: { index: false, follow: false }, // до запуска на боевом домене
+  robots: { index: allowIndexing(), follow: allowIndexing() },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

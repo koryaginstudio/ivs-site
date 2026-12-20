@@ -1,3 +1,4 @@
+import { ResponsivePhoto } from "@/components/ResponsivePhoto";
 import { Reveal } from "./Reveal";
 import { getCombinedFeed } from "@/lib/feed";
 import { formatNewsDate, feedItemHref, kindLabel } from "@/lib/news-format";
@@ -20,7 +21,7 @@ export async function News() {
           <li key={n.slug}>
             <a href={feedItemHref(n)} className={s.newsCard}>
               <span className={s.newsMedia}>
-                {n.image ? <img src={n.image} alt="" loading="lazy" /> : null}
+                {n.image ? <ResponsivePhoto src={n.image} alt="" size="card" /> : null}
               </span>
               <span className={s.newsMeta}>
                 <span className={s.newsKind}>{kindLabel[n.kind]}</span>

@@ -1,3 +1,4 @@
+import { ResponsivePhoto } from "@/components/ResponsivePhoto";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Footer } from "@/components/Footer";
@@ -50,7 +51,7 @@ export default async function NewsPage() {
                 </span>
               </span>
               <span className={s.featuredMedia}>
-                {featured.image ? <img src={featured.image} alt="" /> : null}
+                {featured.image ? <ResponsivePhoto src={featured.image} alt="" size="half" loading="eager" /> : null}
               </span>
             </Link>
           </article>

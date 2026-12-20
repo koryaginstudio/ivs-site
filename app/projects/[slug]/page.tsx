@@ -1,3 +1,4 @@
+import { ResponsivePhoto } from "@/components/ResponsivePhoto";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -57,7 +58,7 @@ export default async function ProjectPage({ params }: Props) {
           </header>
           <div className={s.case}>
             <figure className={s.caseMedia}>
-              {project.image ? <img src={project.image} alt="" /> : <span className={s.caseMediaEmpty} aria-hidden="true" />}
+              {project.image ? <ResponsivePhoto src={project.image} alt="" size="half" loading="eager" /> : <span className={s.caseMediaEmpty} aria-hidden="true" />}
             </figure>
             <div className={s.caseBody}>
               {sections.length ? (
@@ -90,7 +91,7 @@ export default async function ProjectPage({ params }: Props) {
           {project.photos?.length ? (
             <ul className={s.caseGallery} aria-label="Фотографии проекта">
               {project.photos.map((src) => (
-                <li key={src}><img src={src} alt="" loading="lazy" /></li>
+                <li key={src}><ResponsivePhoto src={src} alt="" size="card" /></li>
               ))}
             </ul>
           ) : null}

@@ -1412,12 +1412,9 @@
   content: "";
   position: absolute;
   z-index: -1;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  width: 100vw;
-  transform: translateX(-50%);
-  background: var(--section-bg);
+  inset: 0;
+  box-shadow: 0 0 0 100vmax var(--section-bg);
+  clip-path: inset(0 -100vmax);
   pointer-events: none;
 }
 
@@ -2223,17 +2220,17 @@
 }
 
 .footerInner {
-  max-width: var(--container);
+  max-width: calc(var(--container) - 2 * var(--gutter));
   margin: 0 auto;
   padding: 56px 40px 36px;
   border-radius: var(--radius-28) var(--radius-28) 0 0;
-  background: #3a3939;
+  background: #555454;
   color: var(--white_text_elements);
 }
 
 .footerTop {
   display: grid;
-  grid-template-columns: minmax(220px, 1.2fr) repeat(4, minmax(0, 1fr));
+  grid-template-columns: minmax(210px, 1.08fr) minmax(105px, .7fr) minmax(0, 1.48fr) minmax(0, .92fr) minmax(0, 1.12fr);
   gap: var(--space-48) var(--space-32);
 }
 
@@ -2266,8 +2263,10 @@
 
 .footerMail {
   font: 500 16px/24px var(--font-sans);
-  color: var(--red_light);
-  text-decoration: none;
+  color: var(--white_text_elements);
+  text-decoration: underline;
+  text-decoration-color: #ff8587;
+  text-underline-offset: 4px;
 }
 
 .footerAddr {
@@ -2285,13 +2284,13 @@
   font: 600 13px/18px var(--font-sans);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.45);
+  color: rgba(255, 255, 255, 0.82);
 }
 
 .footerLink {
   padding: 6px 0;
   font: 400 15px/22px var(--font-sans);
-  color: rgba(255, 255, 255, 0.82);
+  color: rgba(255, 255, 255, 0.96);
   text-decoration: none;
   transition: color var(--duration-fast) var(--ease-soft);
 }
@@ -2305,7 +2304,7 @@
   padding-top: var(--space-24);
   border-top: 1px solid rgba(255, 255, 255, 0.12);
   font: 400 13px/20px var(--font-sans);
-  color: rgba(255, 255, 255, 0.55);
+  color: rgba(255, 255, 255, 0.82);
 }
 
 .backToTop {
@@ -3188,3 +3187,16 @@
   .glassScene { width: min(134%, 528px); margin: -12% -17% -14%; transform: none; }
 }
 @media (min-width: 641px) and (max-width: 1199px) { .glassScene { transform: translateX(-28px); } }
+
+.footerCol, .footerBrand { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 380px) {
+  .aboutPanel, .contactPanel { grid-template-columns: minmax(0, 1fr); }
+  .aboutMain, .contactMain, .aboutMedia { min-width: 0; overflow-wrap: anywhere; }
+  .aboutBtn, .contactBtn { max-width: 100%; padding-inline: 12px; white-space: normal; font-size: 13px; }
+  .projFilter { flex-direction: column; align-items: flex-start; }
+  .projDrop { width: 100%; }
+  .projDropList { width: 100%; min-width: 0; }
+  .projDropButton { max-width: 100%; }
+  .footerInner { padding-inline: 16px; }
+  .footerPhone { font-size: 18px; }
+}

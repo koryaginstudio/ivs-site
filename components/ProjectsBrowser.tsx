@@ -1,5 +1,6 @@
 "use client";
 
+import { ResponsivePhoto } from "@/components/ResponsivePhoto";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ProjectPost } from "@/lib/projects";
 import { industryGroupOf, industryGroups as defaultIndustryGroups, type IndustryGroup } from "@/lib/project-filters";
@@ -189,7 +190,7 @@ export function ProjectsBrowser({ projects, industries = defaultIndustryGroups }
             <li key={p.slug} style={{ "--i": i } as React.CSSProperties}>
               <a href={"/projects/" + p.slug + "/"} className={s.projCard}>
                 <span className={s.projMedia}>
-                  {p.image ? <img src={p.image} alt="" loading="lazy" /> : null}
+                  {p.image ? <ResponsivePhoto src={p.image} alt="" size="card" /> : null}
                 </span>
                 <span className={s.projMeta}>
                   {industryGroupOf(p.industryId) ? <span className={s.projIndustry}>{industryGroupOf(p.industryId)!.label}</span> : null}

@@ -1,3 +1,4 @@
+import { ResponsivePhoto } from "@/components/ResponsivePhoto";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -43,7 +44,7 @@ export default async function EventPage({ params }: Props) {
 
         {/* Поверх фото — только заголовок и подзаголовок; дата, место, формат и условия — строкой фактов ниже (правка 09.12.2026) */}
         <header className={s.hero}>
-          <img src={event.cover} alt="" />
+          <ResponsivePhoto src={event.cover} alt="" size="full" loading="eager" />
           <div className={s.heroInner}>
             <h1>{event.title}</h1>
             {event.subtitle && <p className={s.heroSubtitle}>{event.subtitle}</p>}
@@ -86,7 +87,7 @@ export default async function EventPage({ params }: Props) {
                   {event.photos.map((src, index) => (
                     <li key={src}>
                       <a href={src} target="_blank" rel="noopener noreferrer" aria-label={`Фото ${index + 1} — открыть крупно`}>
-                        <img src={src} alt="" loading="lazy" />
+                        <ResponsivePhoto src={src} alt="" size="card" />
                       </a>
                     </li>
                   ))}

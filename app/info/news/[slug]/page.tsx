@@ -1,3 +1,4 @@
+import { ResponsivePhoto } from "@/components/ResponsivePhoto";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -57,7 +58,7 @@ export default async function NewsArticlePage({ params }: PageProps) {
 
           {article.image ? (
             <figure className={s.articleHero}>
-              <img src={article.image} alt={article.title} />
+              <ResponsivePhoto src={article.image} alt={article.title} size="full" loading="eager" />
             </figure>
           ) : null}
 
@@ -68,7 +69,7 @@ export default async function NewsArticlePage({ params }: PageProps) {
                 <ul className={s.articleGallery} aria-label="Фотографии материала">
                   {article.photos.map((src) => (
                     <li key={src}>
-                      <img src={src} alt="" loading="lazy" />
+                      <ResponsivePhoto src={src} alt="" size="card" />
                     </li>
                   ))}
                 </ul>

@@ -1,5 +1,6 @@
 "use client";
 
+import { ResponsivePhoto } from "@/components/ResponsivePhoto";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { ProjectPost } from "@/lib/projects";
 import { type ProjectFilterOption, currentCompetencyId, findIndustryGroup, industryGroupOf, industryGroups as defaultIndustryGroups, type IndustryGroup } from "@/lib/project-filters";
@@ -117,7 +118,7 @@ export function ProjectsCatalog({ competencyFilters, projects, initialFilters, i
             <li key={project.slug}>
               <a href={"/projects/" + project.slug + "/"} className={`${card.projCard} ${s.card}`}>
                 <span className={`${card.projMedia} ${s.media}`}>
-                  {project.image ? <img src={project.image} alt="" loading="lazy" /> : null}
+                  {project.image ? <ResponsivePhoto src={project.image} alt="" size="card" /> : null}
                 </span>
                 <span className={card.projMeta}>
                   {industryGroupOf(project.industryId) ? <span className={card.projIndustry}>{industryGroupOf(project.industryId)!.label}</span> : <span />}
