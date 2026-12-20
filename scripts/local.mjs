@@ -41,7 +41,7 @@ if (!existsSync(path.join(root, "node_modules", "next", "package.json"))) {
 const envPath = path.join(root, ".env.local");
 if (!existsSync(envPath)) {
   copyFileSync(path.join(root, ".env.example"), envPath);
-  console.log("Создан .env.local. Без ключей Supabase сайт использует локальные данные.");
+  console.log("Создан .env.local. Без ключей Supabase разделы сайта и админки пустые.");
 }
 
 if (checkOnly) {

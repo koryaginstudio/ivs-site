@@ -1,36 +1,82 @@
-// Локальное хранилище админки: по JSON-файлу на раздел в .data/admin/ (папка не в git).
-// Пока файла нет, сайт показывает данные из кода; после первого сохранения в админке —
-// содержимое файла. На сервере Яковлева этот слой заменяется на БД с тем же интерфейсом.
-import fs from "node:fs";
-import path from "node:path";
+// Контент админки хранится в Supabase, в одной строке таблицы ivs_content.
+// Без подключения сайт и админка показывают пустые разделы: локальных снимков из кода больше нет.
+import "server-only";
+import { cache } from "react";
+import { supabaseAdmin, supabaseConfigured } from "./supabase";
 
-import { storagePath } from "./storage-path";
-const adminDir = () => storagePath("admin");
-const file = (key: string) => path.join(adminDir(), `${key.replace(/[^a-z0-9-]/gi, "")}.json`);
+type Content = Record<string, unknown>;
+type Snapshot = { version: number; data: Content; exists: boolean };
 
-export function readStore<T>(key: string, fallback: T): T {
-  const target = file(key);
-  try {
-    return JSON.parse(fs.readFileSync(target, "utf8")) as T;
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
-    return fallback;
+const empty = (): Snapshot => ({ version: 0, data: {}, exists: false });
+const requestState = cache(() => ({ current: null as Snapshot | null }));
+
+async function loadSnapshot(): Promise<Snapshot> {
+  const state = requestState();
+  if (state.current) return state.current;
+  if (!supabaseConfigured()) {
+    state.current = empty();
+    return state.current;
   }
+  const { data, error } = await supabaseAdmin().from("ivs_content").select("version,data").eq("id", 1).maybeSingle();
+  if (error || !data) {
+    if (error) console.error("[content] Supabase недоступен:", error.message);
+    state.current = empty();
+    return state.current;
+  }
+  const payload = data.data;
+  state.current = {
+    version: Number(data.version ?? 0),
+    data: payload && typeof payload === "object" && !Array.isArray(payload) ? (payload as Content) : {},
+    exists: true,
+  };
+  return state.current;
 }
 
-export function hasStore(key: string): boolean {
-  return fs.existsSync(file(key));
+async function saveSnapshot(next: { version: number; data: Content }) {
+  const db = supabaseAdmin();
+  const snapshot = await loadSnapshot();
+  const result = snapshot.exists
+    ? await db.from("ivs_content").update(next).eq("id", 1).eq("version", snapshot.version).select("version")
+    : await db.from("ivs_content").insert({ id: 1, ...next }).select("version");
+  if (result.error) throw new Error("Не получилось сохранить контент в Supabase");
+  if (!result.data?.length) return false;
+  requestState().current = { ...next, exists: true };
+  return true;
 }
 
-export function writeStore(key: string, value: unknown) {
-  if (process.env.VERCEL) throw new Error("Vercel: только просмотр");
-  fs.mkdirSync(adminDir(), { recursive: true });
-  const target = file(key);
-  const tmp = `${target}.${process.pid}.tmp`;
-  fs.writeFileSync(tmp, JSON.stringify(value, null, 2), "utf8");
-  fs.renameSync(tmp, target);
+export async function contentConnected(): Promise<boolean> {
+  if (!supabaseConfigured()) return false;
+  const { error } = await supabaseAdmin().from("ivs_content").select("id").eq("id", 1).maybeSingle();
+  return !error;
 }
 
-export function resetStore(key: string) {
-  fs.rmSync(file(key), { force: true });
+export async function readStore<T>(key: string, fallback: T): Promise<T> {
+  const snapshot = await loadSnapshot();
+  return Object.prototype.hasOwnProperty.call(snapshot.data, key) ? (snapshot.data[key] as T) : fallback;
+}
+
+export async function writeStore(key: string, value: unknown) {
+  if (!supabaseConfigured()) throw new Error("Supabase не подключён");
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const snapshot = await loadSnapshot();
+    const next = { version: snapshot.version + 1, data: { ...snapshot.data, [key]: value } };
+    if (await saveSnapshot(next)) return;
+    requestState().current = null;
+    await new Promise((resolve) => setTimeout(resolve, 20 * (attempt + 1)));
+  }
+  throw new Error("Контент сейчас сохраняет другой редактор. Повторите действие.");
+}
+
+export async function resetStore(key: string) {
+  if (!supabaseConfigured()) throw new Error("Supabase не подключён");
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const snapshot = await loadSnapshot();
+    if (!Object.prototype.hasOwnProperty.call(snapshot.data, key)) return;
+    const data = { ...snapshot.data };
+    delete data[key];
+    if (await saveSnapshot({ version: snapshot.version + 1, data })) return;
+    requestState().current = null;
+    await new Promise((resolve) => setTimeout(resolve, 20 * (attempt + 1)));
+  }
+  throw new Error("Контент сейчас сохраняет другой редактор. Повторите действие.");
 }

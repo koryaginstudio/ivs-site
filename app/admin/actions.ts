@@ -8,24 +8,18 @@ import { decodeId, encodeId, loadList, loadSingle, normalize, readFields, slugif
 import { readStore, writeStore } from "@/lib/admin/store";
 import type { ServicePageEntry } from "@/lib/site-data";
 
-// после любой правки — сбросить кэш страниц, чтобы сайт сразу показал изменения
 const refreshSite = () => revalidatePath("/", "layout");
 
 function writeErrorMessage(error: unknown) {
-  const vercel = Boolean(process.env.VERCEL);
   const detail = error instanceof Error ? error.message : String(error ?? "");
-  if (vercel) {
-    return "На превью Vercel правки не сохраняются: там нет постоянного диска. Редактируйте локально или на сервере ИВС — там файлы пишутся рядом с сайтом.";
-  }
   return detail
     ? `Не получилось сохранить запись (${detail}).`
-    : "Не получилось сохранить запись. Проверьте права на папки .data/admin и public/uploads.";
+    : "Не получилось сохранить запись. Проверьте подключение Supabase.";
 }
 
-/** Запись в хранилище; при ошибке диска — сообщение для формы вместо падения страницы. */
-function tryWrite(write: () => void): { ok: true } | { ok: false; error: string } {
+async function tryWrite(write: () => Promise<void>): Promise<{ ok: true } | { ok: false; error: string }> {
   try {
-    write();
+    await write();
     return { ok: true };
   } catch (error) {
     console.error("[admin] запись не удалась:", error);
@@ -46,19 +40,19 @@ export async function saveItem(form: FormData) {
   if (col.key === "news") return saveFeedItem(form, values, back);
 
   if (col.kind === "singleton") {
-    const written = tryWrite(() => writeSingle(col, { ...loadSingle(col), ...values }));
+    const written = await tryWrite(async () => writeSingle(col, { ...(await loadSingle(col)), ...values }));
     if (!written.ok) redirect(back(`error=${encodeURIComponent(written.error)}`));
     refreshSite();
     const returnTo = String(form.get("__return") || "");
     redirect(returnTo.startsWith("/admin/") ? `${returnTo}?settings=1` : `/admin/${col.key}/edit?saved=1`);
   }
 
-  const items = col.key === "competencies" || col.key === "industries"
-    ? readStore<Item[]>(col.key, col.base() as Item[])
-    : loadList(col);
+  const items = [...(col.key === "competencies" || col.key === "industries"
+    ? await readStore<Item[]>(col.key, [])
+    : await loadList(col))];
   const originalId = form.get("__id") ? decodeId(String(form.get("__id"))) : null;
   const index = originalId === null ? -1 : items.findIndex((item) => String(item[col.idKey]) === originalId);
-  const merged = normalize(col, { ...(index >= 0 ? items[index] : {}), ...values }, items);
+  const merged = await normalize(col, { ...(index >= 0 ? items[index] : {}), ...values }, items);
   const id = String(merged[col.idKey]);
   if (items.some((item, i) => i !== index && String(item[col.idKey]) === id)) {
     redirect(back(`error=${encodeURIComponent("Запись с таким адресом уже есть — поменяйте адрес (slug).")}`));
@@ -66,25 +60,23 @@ export async function saveItem(form: FormData) {
   if (index >= 0) items[index] = merged;
   else if (["events", "projects", "industries"].includes(col.key)) items.unshift(merged);
   else items.push(merged);
-  const written = tryWrite(() => {
-    writeList(col, items);
-    if (col.key === "competencies") syncServicePagesFromGroups(items as Group[]);
+  const written = await tryWrite(async () => {
+    await writeList(col, items);
+    if (col.key === "competencies") await syncServicePagesFromGroups(items as Group[]);
   });
   if (!written.ok) redirect(back(`error=${encodeURIComponent(written.error)}`));
   refreshSite();
   redirect(`/admin/${col.key}?saved=${encodeId(id)}`);
 }
 
-/** Новости и мероприятия из одного раздела: пишем в нужное хранилище по типу. */
-function saveFeedItem(form: FormData, values: Item, back: (query: string) => string) {
+async function saveFeedItem(form: FormData, values: Item, back: (query: string) => string) {
   const col = findCollection("news")!;
   const kind = values.kind === "event" ? "event" : "news";
   const storeKey = kind === "event" ? "events" : "news";
-  const base = kind === "event" ? (findCollection("events")!.base() as Item[]) : (col.base() as Item[]);
-  const items = readStore<Item[]>(storeKey, base);
+  const items = [...(await readStore<Item[]>(storeKey, []))];
   const originalId = form.get("__id") ? decodeId(String(form.get("__id"))) : null;
   const index = originalId === null ? -1 : items.findIndex((item) => String(item.slug) === originalId);
-  const merged = normalize(col, { ...(index >= 0 ? items[index] : {}), ...values, kind }, items);
+  const merged = await normalize(col, { ...(index >= 0 ? items[index] : {}), ...values, kind }, items);
   if (kind === "event") {
     merged.date = merged.publishedAt || merged.date;
     merged.cover = merged.image || merged.cover || "/ivs-mark-backing.svg";
@@ -97,14 +89,13 @@ function saveFeedItem(form: FormData, values: Item, back: (query: string) => str
   if (items.some((item, i) => i !== index && String(item.slug) === id)) {
     redirect(back(`error=${encodeURIComponent("Запись с таким адресом уже есть — поменяйте адрес (slug).")}`));
   }
-  // убрать из другого хранилища при смене типа
   const otherKey = kind === "event" ? "news" : "events";
-  const other = readStore<Item[]>(otherKey, otherKey === "news" ? (col.base() as Item[]) : (findCollection("events")!.base() as Item[])).filter((item) => String(item.slug) !== id);
+  const other = (await readStore<Item[]>(otherKey, [])).filter((item) => String(item.slug) !== id);
   if (index >= 0) items[index] = merged;
   else items.unshift(merged);
-  const written = tryWrite(() => {
-    writeStore(storeKey, items);
-    writeStore(otherKey, other);
+  const written = await tryWrite(async () => {
+    await writeStore(storeKey, items);
+    await writeStore(otherKey, other);
   });
   if (!written.ok) redirect(back(`error=${encodeURIComponent(written.error)}`));
   refreshSite();
@@ -113,9 +104,8 @@ function saveFeedItem(form: FormData, values: Item, back: (query: string) => str
 
 type Group = { label: string; href: string; items: { label: string; href: string }[] } & Item;
 
-/** После сохранения направлений — заготовки страниц услуг для новых href. */
-function syncServicePagesFromGroups(groups: Group[]) {
-  const pages = readStore<ServicePageEntry[]>("service-pages", []);
+async function syncServicePagesFromGroups(groups: Group[]) {
+  const pages = await readStore<ServicePageEntry[]>("service-pages", []);
   const byHref = new Map(pages.map((page) => [page.href, page]));
   for (const group of groups) {
     for (const link of [group, ...group.items]) {
@@ -124,13 +114,12 @@ function syncServicePagesFromGroups(groups: Group[]) {
       byHref.set(href, { href, title: link.label, text: "", photo: null });
     }
   }
-  writeStore("service-pages", [...byHref.values()]);
+  await writeStore("service-pages", [...byHref.values()]);
 }
 
-/** Страница услуги: текст и фото + сама услуга в «Компетенциях» (новая — добавляется в выбранное направление). */
 async function saveServicePage(form: FormData, values: Item, back: (query: string) => string) {
   const competencies = findCollection("competencies")!;
-  const groups = loadList(competencies) as Group[];
+  const groups = (await loadList(competencies)) as Group[];
   const title = String(values.title ?? "").trim();
   const originalHref = form.get("__id") ? decodeId(String(form.get("__id"))) : null;
   let href = originalHref;
@@ -150,7 +139,6 @@ async function saveServicePage(form: FormData, values: Item, back: (query: strin
       const index = entry.items.findIndex((sub) => sub.href === originalHref);
       if (index < 0) continue;
       const sub = { ...entry.items[index], label: title };
-      // направление сменили — переносим услугу (адрес страницы сохраняется)
       if (values.groupHref && values.groupHref !== entry.href) {
         entry.items.splice(index, 1);
         groups.find((target) => target.href === values.groupHref)?.items.push(sub);
@@ -159,11 +147,11 @@ async function saveServicePage(form: FormData, values: Item, back: (query: strin
     }
   }
 
-  const pages = readStore<ServicePageEntry[]>("service-pages", []).filter((page) => page.href !== href);
+  const pages = (await readStore<ServicePageEntry[]>("service-pages", [])).filter((page) => page.href !== href);
   pages.push({ href: href!, title, text: String(values.text ?? ""), photo: (values.photo as string) || null });
-  const written = tryWrite(() => {
-    writeList(competencies, groups);
-    writeStore("service-pages", pages);
+  const written = await tryWrite(async () => {
+    await writeList(competencies, groups);
+    await writeStore("service-pages", pages);
   });
   if (!written.ok) redirect(back(`error=${encodeURIComponent(written.error)}`));
   refreshSite();
@@ -177,47 +165,43 @@ export async function deleteItem(form: FormData) {
   const id = decodeId(String(form.get("__id")));
   if (col.key === "service-pages") {
     const competencies = findCollection("competencies")!;
-    const groups = (loadList(competencies) as Group[]).map((group) => ({ ...group, items: group.items.filter((sub) => sub.href !== id) }));
-    const written = tryWrite(() => {
-      writeList(competencies, groups);
-      writeStore("service-pages", readStore<ServicePageEntry[]>("service-pages", []).filter((page) => page.href !== id));
+    const groups = ((await loadList(competencies)) as Group[]).map((group) => ({ ...group, items: group.items.filter((sub) => sub.href !== id) }));
+    const written = await tryWrite(async () => {
+      await writeList(competencies, groups);
+      await writeStore("service-pages", (await readStore<ServicePageEntry[]>("service-pages", [])).filter((page) => page.href !== id));
     });
     if (!written.ok) redirect(`/admin/${col.key}?error=${encodeURIComponent(written.error)}`);
     refreshSite();
     redirect(`/admin/${col.key}?deleted=1`);
   }
   if (col.key === "news") {
-    const newsCol = findCollection("news")!;
-    const eventsCol = findCollection("events")!;
-    const written = tryWrite(() => {
-      writeStore("news", readStore<Item[]>("news", newsCol.base() as Item[]).filter((item) => String(item.slug) !== id));
-      writeStore("events", readStore<Item[]>("events", eventsCol.base() as Item[]).filter((item) => String(item.slug) !== id));
+    const written = await tryWrite(async () => {
+      await writeStore("news", (await readStore<Item[]>("news", [])).filter((item) => String(item.slug) !== id));
+      await writeStore("events", (await readStore<Item[]>("events", [])).filter((item) => String(item.slug) !== id));
     });
     if (!written.ok) redirect(`/admin/news?error=${encodeURIComponent(written.error)}`);
     refreshSite();
     redirect("/admin/news?deleted=1");
   }
   const source = col.key === "competencies" || col.key === "industries"
-    ? readStore<Item[]>(col.key, col.base() as Item[])
-    : loadList(col);
-  const written = tryWrite(() => writeList(col, source.filter((item) => String(item[col.idKey]) !== id)));
+    ? await readStore<Item[]>(col.key, [])
+    : await loadList(col);
+  const written = await tryWrite(async () => writeList(col, source.filter((item) => String(item[col.idKey]) !== id)));
   if (!written.ok) redirect(`/admin/${col.key}?error=${encodeURIComponent(written.error)}`);
   refreshSite();
   redirect(`/admin/${col.key}?deleted=1`);
 }
 
-/** Копия записи: новость / мероприятие / проект и другие списки. */
 export async function duplicateItem(form: FormData) {
   await requireAdmin();
   const col = findCollection(String(form.get("__section")));
   if (!col || col.kind !== "list" || col.derived) redirect("/admin");
   const id = decodeId(String(form.get("__id")));
-  const items = loadList(col);
+  const items = await loadList(col);
   const source = items.find((item) => String(item[col.idKey]) === id);
   if (!source) redirect(`/admin/${col.key}?error=${encodeURIComponent("Запись для копирования не найдена.")}`);
 
   const copy: Item = { ...source };
-  // новый уникальный id / slug
   if (col.idKey === "slug") {
     const base = slugify(String(copy.title ?? copy.label ?? copy.name ?? copy.slug ?? "kopiya"));
     let next = `${base}-kopiya`;
@@ -240,25 +224,24 @@ export async function duplicateItem(form: FormData) {
   if ("sortOrder" in copy) copy.sortOrder = 1;
   if (col.key === "projects") copy.featured = false;
 
-  const merged = normalize(col, copy, items);
+  const merged = await normalize(col, copy, items);
   items.unshift(merged);
-  const written = tryWrite(() => writeList(col, items));
+  const written = await tryWrite(async () => writeList(col, items));
   if (!written.ok) redirect(`/admin/${col.key}?error=${encodeURIComponent(written.error)}`);
   refreshSite();
   redirect(`/admin/${col.key}/${encodeId(String(merged[col.idKey]))}?saved=1`);
 }
 
-/** Новый порядок записей после перетаскивания в списке. */
 export async function reorderItems(section: string, ids: string[]): Promise<{ ok: boolean; error?: string }> {
   await requireAdmin();
   const col = findCollection(section);
   if (!col || col.kind !== "list" || col.derived) return { ok: false };
-  const items = loadList(col);
+  const items = await loadList(col);
   const byId = new Map(items.map((item) => [String(item[col.idKey]), item]));
   const ordered = ids.map((id) => byId.get(decodeId(id))).filter((item): item is Item => Boolean(item));
   const rest = items.filter((item) => !ordered.includes(item));
   const next = [...ordered, ...rest].map((item, index) => ("sortOrder" in item ? { ...item, sortOrder: index + 1 } : item));
-  const written = tryWrite(() => writeList(col, next));
+  const written = await tryWrite(async () => writeList(col, next));
   if (!written.ok) return { ok: false, error: written.error };
   refreshSite();
   return { ok: true };

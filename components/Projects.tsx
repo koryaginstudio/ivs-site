@@ -10,10 +10,11 @@ import s from "../app/home.module.css";
 // Данные - из слоя lib/projects (Supabase, пока - локальный снапшот каталога ivs-corp.ru).
 export async function Projects({ title = "Опыт" }: { title?: string }) {
   const projects = await getProjects();
-  const industries = getIndustryGroups();
+  const industries = await getIndustryGroups();
   // На главной — только избранные; если никто не отмечен, показываем как раньше.
   const featured = projects.filter((project) => project.featured);
   const showcase = featured.length ? featured : projects;
+  if (!showcase.length) return null;
 
   return (
     <Reveal as="section" className={s.section} ariaLabel="Опыт">

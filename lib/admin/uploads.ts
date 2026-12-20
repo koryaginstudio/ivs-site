@@ -1,17 +1,14 @@
-// Локальное хранилище загрузок для админки.
-// Сейчас файлы пишутся в public/uploads/… и отдаются сайтом как /uploads/….
-// На серверах ИВС тот же контракт: диск рядом с приложением (или IVS_UPLOADS_DIR),
-// без облака. Supabase / внешнее object storage сюда не подключаем — задел под их БД + локальные файлы.
-import fs from "node:fs";
+// Загрузки админки. Файлы хранятся в бакете ivs-media в Supabase и отдаются по публичной ссылке.
+import "server-only";
 import path from "node:path";
-
-import { storagePath } from "./storage-path";
 import { randomUUID } from "node:crypto";
 
+import { supabaseAdmin, supabaseConfigured, supabaseUrl } from "./supabase";
+
 export const mediaTypes = new Map([
-  [".jpg","image/jpeg"], [".jpeg","image/jpeg"], [".png","image/png"], [".webp","image/webp"],
-  [".gif","image/gif"], [".avif","image/avif"], [".svg","image/svg+xml"], [".pdf","application/pdf"],
-  [".mp4","video/mp4"], [".webm","video/webm"], [".mov","video/quicktime"], [".bmp","image/bmp"],
+  [".jpg", "image/jpeg"], [".jpeg", "image/jpeg"], [".png", "image/png"], [".webp", "image/webp"],
+  [".gif", "image/gif"], [".avif", "image/avif"], [".svg", "image/svg+xml"], [".pdf", "application/pdf"],
+  [".mp4", "video/mp4"], [".webm", "video/webm"], [".mov", "video/quicktime"], [".bmp", "image/bmp"],
 ]);
 
 const TRANSLIT: Record<string, string> = {
@@ -31,36 +28,26 @@ function fileSlug(text: string) {
     .slice(0, 80) || "file";
 }
 
-/** Каталог на диске. На сервере ИВС можно задать абсолютный путь через IVS_UPLOADS_DIR. */
-export function uploadsRoot() {
-  return storagePath("uploads");
-}
-
-/** Публичный URL от корня сайта. */
-export function uploadsPublicUrl(folder: string, filename: string) {
-  return `/uploads/${folder.replace(/^\/+|\/+$/g, "")}/${filename}`;
-}
+const BUCKET = "ivs-media";
 
 export function canWriteUploads(): boolean {
-  try {
-    const root = uploadsRoot();
-    fs.mkdirSync(root, { recursive: true });
-    fs.accessSync(root, fs.constants.W_OK);
-    return true;
-  } catch {
-    return false;
-  }
+  return supabaseConfigured();
 }
 
 export async function saveUploadFile(file: File, folder: string): Promise<string> {
+  if (!supabaseConfigured()) throw new Error("Supabase не подключён");
   const safeFolder = folder.replace(/[^a-z0-9-_]/gi, "") || "misc";
   const ext = (path.extname(file.name) || ".bin").toLowerCase().replace(/[^.a-z0-9]/g, "");
+  if (!mediaTypes.has(ext)) throw new Error("Недоступный формат файла");
   const base = fileSlug(path.basename(file.name, path.extname(file.name)));
-  if (process.env.VERCEL || !mediaTypes.has(ext)) throw new Error("Недоступный формат или хранилище");
   const name = `${randomUUID()}-${base}${ext}`;
-  const dir = path.join(uploadsRoot(), safeFolder);
-  fs.mkdirSync(dir, { recursive: true });
-  const target = path.join(dir, name);
-  fs.writeFileSync(target, Buffer.from(await file.arrayBuffer()));
-  return uploadsPublicUrl(safeFolder, name);
+  const objectPath = `${safeFolder}/${name}`;
+  const db = supabaseAdmin();
+  const bytes = Buffer.from(await file.arrayBuffer());
+  const upload = await db.storage.from(BUCKET).upload(objectPath, bytes, {
+    contentType: mediaTypes.get(ext),
+    upsert: false,
+  });
+  if (upload.error) throw new Error("Не получилось сохранить файл в Supabase");
+  return `${supabaseUrl()}/storage/v1/object/public/${BUCKET}/${objectPath}`;
 }

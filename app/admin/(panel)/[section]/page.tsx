@@ -42,7 +42,7 @@ export default async function SectionPage({ params, searchParams }: Props) {
   if (!col) notFound();
   if (col.kind === "singleton") redirect(`/admin/${col.key}/edit${query.saved ? "?saved=1" : ""}`);
 
-  const all = loadList(col);
+  const all = await loadList(col);
   const q = (query.q ?? "").trim().toLowerCase();
   const items = q ? all.filter((item) => JSON.stringify(item).toLowerCase().includes(q)) : all;
   const titleKey = col.columns.find((c) => !c.type && c.key !== "icon")?.key ?? col.idKey;

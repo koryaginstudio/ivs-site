@@ -17,8 +17,8 @@ const legalDocs = [
   },
 ];
 
-export function Footer() {
-  const nav = getNav();
+export async function Footer() {
+  const nav = await getNav();
   const company = nav.find((n) => n.kind === "menu" && n.href === "/company/");
   const services = nav.find((n) => n.kind === "mega");
   const companyItems = company?.kind === "menu" ? company.items : [];

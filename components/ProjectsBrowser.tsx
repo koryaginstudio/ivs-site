@@ -3,7 +3,7 @@
 import { ResponsivePhoto } from "@/components/ResponsivePhoto";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ProjectPost } from "@/lib/projects";
-import { industryGroupOf, industryGroups as defaultIndustryGroups, type IndustryGroup } from "@/lib/project-filters";
+import { type IndustryGroup } from "@/lib/project-filters";
 import s from "../app/home.module.css";
 
 const PAGE_SIZE = 8;
@@ -39,7 +39,7 @@ const SHOWCASE_HIDE = new Set([
 // Фильтрация мгновенная, на клиенте - данные уже загружены сервером из слоя БД.
 // Смена группы идёт в три фазы: старые карточки гаснут, высота сцены плавно
 // перетекает к новой, новые карточки каскадно поднимаются - без скачков вёрстки.
-export function ProjectsBrowser({ projects, industries = defaultIndustryGroups }: { projects: ProjectPost[]; industries?: IndustryGroup[] }) {
+export function ProjectsBrowser({ projects, industries = [] }: { projects: ProjectPost[]; industries?: IndustryGroup[] }) {
   const [group, setGroup] = useState<string | null>(null);
   const showcase = useMemo(() => projects.filter((p) => !SHOWCASE_HIDE.has(p.slug)), [projects]);
   const [shown, setShown] = useState(() => projects.filter((p) => !SHOWCASE_HIDE.has(p.slug)).slice(0, PAGE_SIZE));
@@ -193,7 +193,7 @@ export function ProjectsBrowser({ projects, industries = defaultIndustryGroups }
                   {p.image ? <ResponsivePhoto src={p.image} alt="" size="card" /> : null}
                 </span>
                 <span className={s.projMeta}>
-                  {industryGroupOf(p.industryId) ? <span className={s.projIndustry}>{industryGroupOf(p.industryId)!.label}</span> : null}
+                  {industries.find((group) => p.industryId != null && group.industryIds.includes(p.industryId)) ? <span className={s.projIndustry}>{industries.find((group) => p.industryId != null && group.industryIds.includes(p.industryId))!.label}</span> : null}
                 </span>
                 <span className={s.projCardTitle}>{p.title}</span>
                 {p.description ? <span className={s.projDesc}>{p.description}</span> : null}

@@ -16,18 +16,18 @@ import { getNav, getPartnerLogos } from "@/lib/site-data";
 export const revalidate = 300;
 
 export default async function HomePage() {
-  const reviews = await getReviews();
-  const mega = getNav().find((item) => item.kind === "mega");
+  const [reviews, nav, partnerLogos] = await Promise.all([getReviews(), getNav(), getPartnerLogos()]);
+  const mega = nav.find((item) => item.kind === "mega");
   return (
     <>
       <Hero />
       <Cards />
       <About />
-      {mega?.kind === "mega" && <Services label={mega.label} href={mega.href} groups={mega.groups} />}
+      {mega?.kind === "mega" && mega.groups.length > 0 && <Services label={mega.label} href={mega.href} groups={mega.groups} />}
       <Projects />
-      <Partners partners={getPartnerLogos()} />
+      {partnerLogos.length > 0 && <Partners partners={partnerLogos} />}
       <News />
-      <Reviews reviews={reviews} />
+      {reviews.length > 0 && <Reviews reviews={reviews} />}
       <ContactsBlock />
       <Footer />
     </>

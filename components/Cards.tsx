@@ -13,8 +13,9 @@ const stats = [
   { value: "1990", label: "Год основания" },
 ];
 
-export function Cards() {
-  const groups = getIndustryGroups();
+export async function Cards() {
+  const groups = await getIndustryGroups();
+  if (!groups.length) return null;
   return (
     <Reveal as="section" className={s.cards} ariaLabel="Направления деятельности">
       {/* Цифры отдельной плашкой, отрасли — своим блоком ниже (правка 09.12.2026: «преимущества и отрасли в одном») */}

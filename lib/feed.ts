@@ -4,7 +4,7 @@ import { getLatestNews, onlyRecentNews, type NewsPost } from "@/lib/news";
 // Общая лента «Новости и мероприятия» (письмо 10–11.12.2026): один раздел, одна страница.
 
 export async function getCombinedFeed(limit = 100): Promise<NewsPost[]> {
-  const [news, events] = await Promise.all([getLatestNews(limit), Promise.resolve(getEvents())]);
+  const [news, events] = await Promise.all([getLatestNews(limit), getEvents()]);
   const fromEvents: NewsPost[] = events.map((event) => ({
     slug: event.slug,
     title: event.title,

@@ -55,7 +55,7 @@ export function FieldInput({
         </label>
       );
     case "select": {
-      const options = typeof field.options === "function" ? field.options() : field.options;
+      const options = Array.isArray(field.options) ? field.options : [];
       if (field.onlyNew && !isNew) return null;
       return (
         <div className={className}>
@@ -118,7 +118,7 @@ export function FieldInput({
         </div>
       );
     case "multiselect": {
-      const options = typeof field.options === "function" ? field.options() : field.options;
+      const options = Array.isArray(field.options) ? field.options : [];
       const selected = Array.isArray(value)
         ? value.map(id => String(field.name === "competencyIds" ? currentCompetencyId(Number(id)) : id))
         : str(value).split(/[,\s]+/).filter(Boolean);
@@ -134,7 +134,7 @@ export function FieldInput({
       return (
         <div className={className}>
           {label}
-          <EmailSelect name={field.name} options={field.options} value={arr<string>(value)} />
+          <EmailSelect name={field.name} options={Array.isArray(field.options) ? field.options : []} value={arr<string>(value)} />
           {hint}
         </div>
       );

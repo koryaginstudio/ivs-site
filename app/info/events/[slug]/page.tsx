@@ -6,7 +6,7 @@ import { EventRegistration } from "@/components/EventRegistration";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { legal } from "@/components/ivs-content";
-import { eventHref, events, eventsHref, formatEventDate, isUpcoming } from "@/components/events-data";
+import { eventHref, eventsHref, formatEventDate, isUpcoming } from "@/components/events-data";
 import { findEventBySlug as findEvent, getEvents, getRegistrationEmails } from "@/lib/site-data";
 import p from "../../../projects/projects.module.css";
 import s from "../events.module.css";
@@ -15,21 +15,21 @@ export const revalidate = 3600;
 
 type Props = { params: Promise<{ slug: string }> };
 
-export function generateStaticParams() {
-  return events.filter((event) => !event.externalUrl).map((event) => ({ slug: event.slug }));
+export async function generateStaticParams() {
+  return (await getEvents()).filter((event) => !event.externalUrl).map((event) => ({ slug: event.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const event = findEvent((await params).slug);
+  const event = await findEvent((await params).slug);
   return event ? { title: `${event.title} — ЗАО «ИВС-Сети»`, description: event.about?.[0] ?? event.format } : {};
 }
 
 export default async function EventPage({ params }: Props) {
-  const event = findEvent((await params).slug);
+  const event = await findEvent((await params).slug);
   if (!event) notFound();
   const upcoming = isUpcoming(event);
-  const eventRegistrationEmails = getRegistrationEmails(event);
-  const nextEvent = getEvents().filter((item) => item.slug !== event.slug && isUpcoming(item)).sort((a, b) => a.date.localeCompare(b.date))[0];
+  const eventRegistrationEmails = await getRegistrationEmails(event);
+  const nextEvent = (await getEvents()).filter((item) => item.slug !== event.slug && isUpcoming(item)).sort((a, b) => a.date.localeCompare(b.date))[0];
   const full = Boolean(event.about?.length || event.program?.length);
 
   return (
@@ -140,7 +140,7 @@ export default async function EventPage({ params }: Props) {
                 </p>
               )}
             </div>
-            <EventRegistration eventTitle="Следующее мероприятие" emails={getRegistrationEmails(nextEvent)} policyHref={legal.policy} agreementHref={legal.agreement} />
+            <EventRegistration eventTitle="Следующее мероприятие" emails={await getRegistrationEmails(nextEvent)} policyHref={legal.policy} agreementHref={legal.agreement} />
           </section>
         )}
 

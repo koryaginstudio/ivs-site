@@ -13,31 +13,32 @@ const plural = (n: number, forms: [string, string, string]) => {
 
 type Tile = { key: string; icon: string; title: string; value: number; note: string };
 
-export default function Dashboard() {
+export default async function Dashboard() {
   const today = new Date().toISOString().slice(0, 10);
   const yearAgo = new Date(Date.now() - 365 * 864e5).toISOString().slice(0, 10);
 
-  const groups = list("competencies") as (Item & { items: unknown[] })[];
+  const groups = (await list("competencies")) as (Item & { items: unknown[] })[];
   const services = groups.reduce((sum, group) => sum + (group.items?.length ?? 0), 0);
-  const pages = list("service-pages");
+  const pages = await list("service-pages");
   const withPhoto = pages.filter((page) => page.photo).length;
-  const industries = list("industries");
-  const news = list("news");
+  const industries = await list("industries");
+  const news = await list("news");
   const freshNews = news.filter((item) => String(item.publishedAt ?? item.date ?? "") >= yearAgo).length;
   const eventsCount = news.filter((item) => item.kind === "event").length;
   const upcoming = news.filter((item) => item.kind === "event" && String(item.publishedAt ?? item.date ?? "") >= today).length;
-  const projects = list("projects");
+  const projects = await list("projects");
   const featured = projects.filter((item) => item.featured).length;
-  const partners = list("partners");
-  const reviews = list("reviews");
-  const vacancies = list("vacancies");
-  const requisites = (loadSingle(findCollection("requisites")!).rows as unknown[]) ?? [];
+  const partners = await list("partners");
+  const reviews = await list("reviews");
+  const vacancies = await list("vacancies");
+  const requisites = ((await loadSingle(findCollection("requisites")!)).rows as unknown[]) ?? [];
+  const products = await list("products");
 
   const tiles: Tile[] = [
     { key: "competencies", icon: "layers", title: "Компетенции", value: groups.length, note: `${plural(groups.length, ["направление", "направления", "направлений"])}, внутри ${plural(services, ["услуга", "услуги", "услуг"])}` },
     { key: "service-pages", icon: "doc", title: "Страницы услуг", value: pages.length, note: `с фото — ${withPhoto}, без фото — ${pages.length - withPhoto}` },
     { key: "industries", icon: "layers", title: "Отрасли", value: industries.length, note: "группы на главной и в фильтре «Опыт»" },
-    { key: "products", icon: "box", title: "Продукты в шапке", value: list("products").length, note: "пункты меню «Продукты»" },
+    { key: "products", icon: "box", title: "Продукты в шапке", value: products.length, note: "пункты меню «Продукты»" },
     { key: "projects", icon: "briefcase", title: "Опыт", value: projects.length, note: `избранных на главной — ${featured}` },
     { key: "news", icon: "news", title: "Новости и мероприятия", value: news.length, note: `за год — ${freshNews}, мероприятий — ${eventsCount}${upcoming ? `, скоро — ${upcoming}` : ""}` },
     { key: "partners", icon: "handshake", title: "Партнёры", value: partners.length, note: "по алфавиту автоматически" },

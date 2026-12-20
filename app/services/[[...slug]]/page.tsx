@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { nav, orderHref } from "@/components/ivs-content";
 import type { ServiceBlock } from "@/components/service-pages-data";
 import { DIRECTION_ICONS } from "@/components/direction-icons";
-import { baseServiceGroups, getServiceGroups, getServicePage } from "@/lib/site-data";
+import { getServiceGroups, getServicePage } from "@/lib/site-data";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { ContactsBlock } from "@/components/ContactsBlock";
@@ -24,22 +24,24 @@ const sectionLabel = serviceNav?.label ?? "Компетенции";
 // новые услуги из админки открываются на лету.
 type Props = { params: Promise<{ slug?: string[] }> };
 
-function resolve(slug?: string[]) {
+async function resolve(slug?: string[]) {
   const href = "/services/" + (slug?.length ? slug.join("/") + "/" : "");
-  const group = getServiceGroups().find((group) => href === group.href || group.items.some((item) => item.href === href));
+  const groups = await getServiceGroups();
+  const group = groups.find((group) => href === group.href || group.items.some((item) => item.href === href));
   const item = group?.items.find((item) => item.href === href);
-  return { href, group, item, title: item?.label ?? group?.label ?? sectionLabel };
+  return { href, group, item, title: item?.label ?? group?.label ?? sectionLabel, groups };
 }
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  const groups = await getServiceGroups();
   return [
     { slug: [] },
-    ...baseServiceGroups.flatMap((group) => [group, ...group.items].map((item) => ({ slug: item.href.split("/").filter(Boolean).slice(1) }))),
+    ...groups.flatMap((group) => [group, ...group.items].map((item) => ({ slug: item.href.split("/").filter(Boolean).slice(1) }))),
   ];
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  return { title: resolve((await params).slug).title + " — ЗАО «ИВС-Сети»" };
+  return { title: (await resolve((await params).slug)).title + " — ЗАО «ИВС-Сети»" };
 }
 
 // Описание со старого сайта: подряд идущие пункты собираются в один список.
@@ -64,9 +66,9 @@ function Description({ blocks }: { blocks: ServiceBlock[] }) {
 
 export default async function ServicePage({ params }: Props) {
   const slug = (await params).slug;
-  const { href, group, item, title } = resolve(slug);
+  const { href, group, item, title, groups } = await resolve(slug);
   if (slug?.length && !group) notFound();
-  const { blocks: description, html: descriptionHtml, photo } = getServicePage(href);
+  const { blocks: description, html: descriptionHtml, photo } = await getServicePage(href);
 
   const mapping = serviceProjects as Record<string, string[]>;
   const selectedSlugs = item ? mapping[href] ?? [] : group ? group.items.flatMap((entry) => mapping[entry.href] ?? []) : [];
@@ -87,7 +89,7 @@ export default async function ServicePage({ params }: Props) {
 
         {!group ? (
           <div className={styles.directions}>
-            {getServiceGroups().map((entry) => (
+            {groups.map((entry) => (
               <article key={entry.href}>
                 <span className={styles.icon}>
                   <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">

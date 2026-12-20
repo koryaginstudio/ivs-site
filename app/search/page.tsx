@@ -16,7 +16,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const query = (q ?? "").trim();
 
   const [projects, news] = await Promise.all([getProjects(), getLatestNews(50)]);
-  const index = [...staticEntries(), ...projectEntries(projects), ...newsEntries(news)];
+  const index = [...(await staticEntries()), ...projectEntries(projects), ...newsEntries(news)];
   const results = searchEntries(index, query);
 
   const groups = CATEGORY_ORDER.map((category) => ({

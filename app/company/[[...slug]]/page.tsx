@@ -12,7 +12,7 @@ import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { ReviewsWall } from "@/components/ReviewsWall";
 import { about, aboutPage, nav, partnersHref, type PartnerPage } from "@/components/ivs-content";
-import { basePartners, getPartners, getPartnerLogos, getRequisiteRows } from "@/lib/site-data";
+import { getPartners, getPartnerLogos, getRequisiteRows, type PartnerEntry } from "@/lib/site-data";
 import s from "../../projects/projects.module.css";
 import c from "../company.module.css";
 import { licenses, soutPdf, type License } from "@/components/licenses-data";
@@ -30,23 +30,23 @@ function findPage(slug?: string[]) {
   return pages.find((page) => page.href === path);
 }
 
-function findPartner(slug?: string[]) {
+async function findPartner(slug?: string[]) {
   if (slug?.length !== 2 || slug[0] !== "partners") return undefined;
-  return getPartners().find((page) => page.slug === slug[1]);
+  return (await getPartners()).find((page) => page.slug === slug[1]);
 }
 
-export function generateStaticParams() {
-  // только страницы под /company/… (Контакты в меню «О нас» ведут на /contacts/ — их сюда не кладём)
+export async function generateStaticParams() {
   const companyPages = pages.filter((page) => page.href.startsWith("/company/"));
+  const partners = await getPartners();
   return [
     ...companyPages.map(({ href }) => ({ slug: href.split("/").filter(Boolean).slice(1) })),
-    ...basePartners.map(({ slug }) => ({ slug: ["partners", slug] })),
+    ...partners.map(({ slug }) => ({ slug: ["partners", slug] })),
   ];
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const slug = (await params).slug;
-  const partner = findPartner(slug);
+  const partner = await findPartner(slug);
   if (partner) return { title: partner.name + " — партнёры ЗАО «ИВС-Сети»" };
   const page = findPage(slug);
   return page ? { title: page.label + " — ЗАО «ИВС-Сети»" } : {};
@@ -107,8 +107,8 @@ function Breadcrumbs({ trail }: { trail: { label: string; href?: string }[] }) {
   );
 }
 
-function PartnerDetail({ partner }: { partner: PartnerPage }) {
-  const logo = getPartnerLogos().find((item) => item.name === partner.name);
+async function PartnerDetail({ partner }: { partner: PartnerPage | PartnerEntry }) {
+  const logo = (await getPartnerLogos()).find((item) => item.name === partner.name);
   return (
     <article className={s.page}>
       <Breadcrumbs trail={[{ label: sectionLabel, href: "/company/" }, { label: "Партнёры", href: partnersHref }, { label: partner.name }]} />
@@ -135,7 +135,8 @@ function PartnerDetail({ partner }: { partner: PartnerPage }) {
   );
 }
 
-function PartnersDirectory() {
+async function PartnersDirectory() {
+  const logos = await getPartnerLogos();
   return (
     <article className={s.page}>
       <Breadcrumbs trail={[{ label: sectionLabel, href: "/company/" }, { label: "Партнёры" }]} />
@@ -143,7 +144,7 @@ function PartnersDirectory() {
         <h1>Партнёры</h1>
         <p>Ведущие российские и мировые производители оборудования и программного обеспечения. Нажмите на логотип, чтобы узнать о партнёре подробнее.</p>
       </header>
-      <PartnersGrid partners={getPartnerLogos().map(({ name, logo, href }) => ({ name, logo, href }))} />
+      <PartnersGrid partners={logos.map(({ name, logo, href }) => ({ name, logo, href }))} />
     </article>
   );
 }
@@ -218,7 +219,7 @@ function AboutCompany({ label }: { label: string }) {
 
 export default async function CompanyPage({ params }: Props) {
   const route = (await params).slug;
-  const partner = findPartner(route);
+  const partner = await findPartner(route);
   const page = findPage(route);
   if (!page && !partner) notFound();
   const slug = route?.[0];
@@ -251,7 +252,7 @@ export default async function CompanyPage({ params }: Props) {
         {slug === "reviews" && <ReviewsWall reviews={reviews} />}
         {slug === "vacancy" && <Vacancies vacancies={vacancies} />}
         {slug === "licenses" && <LicensesGallery />}
-        {slug === "requisites" && <RequisitesCard rows={getRequisiteRows()} />}
+        {slug === "requisites" && <RequisitesCard rows={await getRequisiteRows()} />}
         <ContactsBlock />
       </main>
       <Footer />

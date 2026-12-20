@@ -17,9 +17,9 @@ export default async function EditPage({ params, searchParams }: Props) {
   const singleton = col.kind === "singleton";
   const isNew = !singleton && id === "new";
   let item: Item = {};
-  if (singleton) item = loadSingle(col);
+  if (singleton) item = await loadSingle(col);
   else if (!isNew) {
-    const found = loadList(col).find((entry) => String(entry[col.idKey]) === decodeId(id));
+    const found = (await loadList(col)).find((entry) => String(entry[col.idKey]) === decodeId(id));
     if (!found) notFound();
     item = found;
   } else if (col.key === "news") {
@@ -55,7 +55,7 @@ export default async function EditPage({ params, searchParams }: Props) {
         {!singleton && !isNew && <input type="hidden" name="__id" value={id} />}
         <div className={a.panel}>
           <FormFields
-            fields={resolveFields(
+            fields={await resolveFields(
               col.fields.filter((field) => !(col.key === "service-pages" && field.name === "groupHref" && item.isGroup)),
             )}
             item={item}

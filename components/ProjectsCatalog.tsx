@@ -3,7 +3,7 @@
 import { ResponsivePhoto } from "@/components/ResponsivePhoto";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { ProjectPost } from "@/lib/projects";
-import { type ProjectFilterOption, currentCompetencyId, findIndustryGroup, industryGroupOf, industryGroups as defaultIndustryGroups, type IndustryGroup } from "@/lib/project-filters";
+import { type ProjectFilterOption, currentCompetencyId, type IndustryGroup } from "@/lib/project-filters";
 import card from "../app/home.module.css";
 import s from "../app/projects/projects.module.css";
 
@@ -33,12 +33,12 @@ function pluralProjects(count: number): string {
   return "проектов";
 }
 
-export function ProjectsCatalog({ competencyFilters, projects, initialFilters, industries = defaultIndustryGroups }: { competencyFilters: ProjectFilterOption[]; projects: ProjectPost[]; initialFilters: Filters; industries?: IndustryGroup[] }) {
+export function ProjectsCatalog({ competencyFilters, projects, initialFilters, industries = [] }: { competencyFilters: ProjectFilterOption[]; projects: ProjectPost[]; initialFilters: Filters; industries?: IndustryGroup[] }) {
   const [filters, setFilters] = useState<Filters>(initialFilters);
   const topRef = useRef<HTMLElement>(null);
 
   // В адресе группа хранится slug-ом; старые ссылки с id отрасли (?industries=95) тоже работают.
-  const group = industries.find((item) => item.slug === filters.industries) ?? findIndustryGroup(filters.industries);
+  const group = industries.find((item) => item.slug === filters.industries) ?? industries.find((item) => item.industryIds.includes(Number(filters.industries)));
   const industryValue = group?.slug ?? "all";
 
   const filtered = useMemo(() => projects.filter((project) => {
@@ -63,7 +63,7 @@ export function ProjectsCatalog({ competencyFilters, projects, initialFilters, i
     const next = { ...filters, ...patch };
     setFilters(next);
     const params = new URLSearchParams();
-    const nextGroup = findIndustryGroup(next.industries);
+    const nextGroup = industries.find((item) => item.slug === next.industries) ?? industries.find((item) => item.industryIds.includes(Number(next.industries)));
     if (nextGroup) params.set("industries", nextGroup.slug);
     if (next.competencies !== "all") params.set("competencies", next.competencies);
     if (next.page !== "1") params.set("PAGEN_1", next.page);
@@ -121,7 +121,7 @@ export function ProjectsCatalog({ competencyFilters, projects, initialFilters, i
                   {project.image ? <ResponsivePhoto src={project.image} alt="" size="card" /> : null}
                 </span>
                 <span className={card.projMeta}>
-                  {industryGroupOf(project.industryId) ? <span className={card.projIndustry}>{industryGroupOf(project.industryId)!.label}</span> : <span />}
+                  {industries.find((item) => project.industryId != null && item.industryIds.includes(project.industryId)) ? <span className={card.projIndustry}>{industries.find((item) => project.industryId != null && item.industryIds.includes(project.industryId))!.label}</span> : <span />}
                 </span>
                 <span className={card.projCardTitle}>{project.title}</span>
                 <span className={card.projArrow} aria-hidden="true">

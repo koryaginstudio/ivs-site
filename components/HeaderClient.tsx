@@ -175,7 +175,7 @@ export function HeaderClient({ nav }: { nav: NavItem[] }) {
                 ))}
               </ul>
 
-              <div className={s.megaDetail} key={group}>
+              {item.groups[group] && <div className={s.megaDetail} key={group}>
                 <a href={item.groups[group].href} onClick={close} className={s.megaDetailTitle}>
                   {item.groups[group].label} <span aria-hidden="true">›</span>
                 </a>
@@ -198,7 +198,7 @@ export function HeaderClient({ nav }: { nav: NavItem[] }) {
                     <path d="M7 17 17 7M8 7h9v9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </a>
-              </div>
+              </div>}
             </div>
           </div>
         )}

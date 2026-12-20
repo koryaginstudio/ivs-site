@@ -19,7 +19,7 @@ type SearchParams = Record<string, string | string[] | undefined>;
 const first = (value: string | string[] | undefined) => Array.isArray(value) ? value[0] : value;
 
 export default async function ProjectsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
-  const [projects, params, industries] = await Promise.all([getProjects(), searchParams, Promise.resolve(getIndustryGroups())]);
+  const [projects, params, industries, competencyFilters] = await Promise.all([getProjects(), searchParams, getIndustryGroups(), getCompetencyFilters()]);
 
   return (
     <>
@@ -37,7 +37,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
         </header>
 
         <ProjectsCatalog
-          competencyFilters={getCompetencyFilters()}
+          competencyFilters={competencyFilters}
           projects={projects}
           industries={industries}
           initialFilters={{

@@ -1,5 +1,4 @@
-import { directions } from "@/components/ivs-content";
-import { getEvents, getNav } from "@/lib/site-data";
+import { getEvents, getIndustryGroups, getNav } from "@/lib/site-data";
 import type { ProjectPost } from "./projects";
 import type { NewsPost } from "./news";
 import { newsItemHref } from "./news-format";
@@ -18,9 +17,9 @@ export type SearchEntry = {
 };
 
 /** Страницы, услуги и направления - статичный контент из ivs-content. */
-export function staticEntries(): SearchEntry[] {
+export async function staticEntries(): Promise<SearchEntry[]> {
   const entries: SearchEntry[] = [];
-  for (const item of getNav()) {
+  for (const item of await getNav()) {
     if (item.kind === "link") {
       entries.push({ title: item.label, category: "Страницы", href: item.href });
       continue;
@@ -39,15 +38,14 @@ export function staticEntries(): SearchEntry[] {
       }
     }
   }
-  for (const d of directions) {
+  for (const d of await getIndustryGroups()) {
     entries.push({
       title: d.label,
       category: "Направления деятельности",
-      href: d.href,
-      text: d.items.join(" "),
+      href: `/projects/?industries=${d.slug}`,
     });
   }
-  for (const e of getEvents()) {
+  for (const e of await getEvents()) {
     entries.push({ title: e.title, category: "Мероприятия", href: eventHref(e), text: [e.format, e.partners, e.subtitle].filter(Boolean).join(" ") });
   }
   return entries;

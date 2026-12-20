@@ -7,7 +7,7 @@ import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { Projects } from "@/components/Projects";
 import { getProjects } from "@/lib/projects";
-import { industryGroupOf } from "@/lib/project-filters";
+import { getIndustryGroups } from "@/lib/site-data";
 import s from "../projects.module.css";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ProjectPage({ params }: Props) {
   const project = await findProject(params);
   if (!project) notFound();
-  const group = industryGroupOf(project.industryId);
+  const group = (await getIndustryGroups()).find((item) => project.industryId != null && item.industryIds.includes(project.industryId));
   const task = (project.description ?? "").trim();
   const solution = (project.solution ?? "").trim();
   const result = (project.result ?? "").trim();

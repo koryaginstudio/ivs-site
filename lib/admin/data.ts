@@ -1,24 +1,20 @@
-// Чтение и запись разделов админки поверх локального хранилища.
-import { readStore, writeStore, hasStore } from "./store";
-import { industryFilters, industryGroups } from "@/lib/project-filters";
-import { filterIdFor, getIndustryGroups } from "@/lib/site-data";
+import { readStore, writeStore } from "./store";
+import { industryFilters } from "@/lib/project-filters";
+import { filterIdFor, getIndustryGroups, getServicePageEntries } from "@/lib/site-data";
 import { saveUploadFile } from "./uploads";
 import type { Collection, Field } from "./collections";
-import { baseNewsArticles } from "@/lib/news";
-import { events as baseEvents } from "@/components/events-data";
 
 export type Item = Record<string, unknown>;
 
-/** Единый список новостей + мероприятий для админки. */
-function loadFeed(): Item[] {
-  const news: Item[] = readStore<Item[]>("news", baseNewsArticles as unknown as Item[]).map((item) => ({
+async function loadFeed(): Promise<Item[]> {
+  const news: Item[] = (await readStore<Item[]>("news", [])).map((item) => ({
     ...item,
     kind: (item.kind as string) || "news",
     publishedAt: item.publishedAt ?? item.date,
     image: item.image ?? item.cover ?? null,
   }));
   const newsSlugs = new Set(news.map((item) => String(item.slug)));
-  const fromEvents: Item[] = readStore<Item[]>("events", baseEvents as unknown as Item[])
+  const fromEvents: Item[] = (await readStore<Item[]>("events", []))
     .filter((event) => !newsSlugs.has(String(event.slug)))
     .map((event) => ({
       ...event,
@@ -32,14 +28,14 @@ function loadFeed(): Item[] {
   return [...news, ...fromEvents].sort((a, b) => (String(b.publishedAt ?? "") > String(a.publishedAt ?? "") ? 1 : -1));
 }
 
-export const loadList = (col: Collection): Item[] => {
+export const loadList = async (col: Collection): Promise<Item[]> => {
   if (col.key === "news") return loadFeed();
-  return col.derived ? (col.base() as Item[]) : readStore<Item[]>(col.key, col.base() as Item[]);
+  if (col.derived) return (await getServicePageEntries()) as unknown as Item[];
+  return readStore<Item[]>(col.key, []);
 };
-export const loadSingle = (col: Collection): Item => readStore<Item>(col.key, col.base() as Item);
-export const isEdited = (col: Collection) => hasStore(col.key);
+export const loadSingle = async (col: Collection): Promise<Item> =>
+  readStore<Item>(col.key, col.key === "requisites" ? { rows: [] } : { emails: [] });
 
-// id записи в адресе админки: base64url, чтобы ссылки вида /services/x/ не ломали маршрут
 export const encodeId = (id: string) => Buffer.from(id, "utf8").toString("base64url");
 export const decodeId = (value: string) => Buffer.from(value, "base64url").toString("utf8");
 
@@ -69,16 +65,13 @@ const parseJson = <T,>(raw: string, fallback: T): T => {
   }
 };
 
-const UPLOAD_ERROR = process.env.VERCEL
-  ? "файл не загрузился — на превью Vercel нет постоянного диска для фото"
-  : "файл не загрузился — проверьте формат файла и права на папку загрузок";
+const UPLOAD_ERROR = "файл не загрузился — проверьте формат файла и подключение Supabase";
 
-/** Значения полей формы → объект записи. Ошибка — строкой для показа над формой. */
 export async function readFields(fields: Field[], form: FormData): Promise<{ values: Item; error?: string }> {
   const values: Item = {};
   for (const field of fields) {
     const raw = text(form, field.name);
-    if (!form.has(field.name) && field.type !== "checkbox") continue; // поле не показано в форме (например, только для новых)
+    if (!form.has(field.name) && field.type !== "checkbox") continue;
     switch (field.type) {
       case "number":
         values[field.name] = raw === "" ? 0 : Number(raw.replace(/\D/g, "")) || 0;
@@ -135,8 +128,7 @@ export async function readFields(fields: Field[], form: FormData): Promise<{ val
   return { values };
 }
 
-/** Доводка записи под формат сайта: адреса, отрасль, id. */
-export function normalize(col: Collection, item: Item, existing: Item[]): Item {
+export async function normalize(col: Collection, item: Item, existing: Item[]): Promise<Item> {
   const out = { ...item };
   if (col.slugFrom && col.idKey === "slug" && !out.slug) out.slug = slugify(String(out[col.slugFrom] ?? ""));
   if (col.key === "competencies") {
@@ -152,8 +144,8 @@ export function normalize(col: Collection, item: Item, existing: Item[]): Item {
     if (!out.poster) delete out.poster;
   }
   if (col.key === "projects") {
-    const groups = getIndustryGroups();
-    const group = groups.find((item) => item.label === out.industry) ?? industryGroups.find((item) => item.label === out.industry);
+    const groups = await getIndustryGroups();
+    const group = groups.find((item) => item.label === out.industry);
     out.industryId =
       group?.industryIds[0] ??
       industryFilters.find((option) => option.label === out.industry)?.id ??
@@ -207,7 +199,6 @@ export function normalize(col: Collection, item: Item, existing: Item[]): Item {
     out.sourceUrl = (out.sourceUrl as string) ?? "";
     for (const key of ["subtitle", "venue", "address", "externalUrl"]) if (!out[key]) delete out[key];
     for (const key of ["about", "program", "photos", "registrationEmails"]) if (Array.isArray(out[key]) && !(out[key] as unknown[]).length) delete out[key];
-    // пустая обложка → заглушка; загруженный /uploads/… не трогаем
     if (!out.cover) out.cover = "/ivs-mark-backing.svg";
   }
   if (col.key === "partners") {
@@ -226,9 +217,9 @@ export function normalize(col: Collection, item: Item, existing: Item[]): Item {
   return out;
 }
 
-export function writeList(col: Collection, items: Item[]) {
-  writeStore(col.key, items);
+export async function writeList(col: Collection, items: Item[]) {
+  await writeStore(col.key, items);
 }
-export function writeSingle(col: Collection, item: Item) {
-  writeStore(col.key, item);
+export async function writeSingle(col: Collection, item: Item) {
+  await writeStore(col.key, item);
 }

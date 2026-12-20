@@ -3,8 +3,8 @@ import { baseNewsArticles } from "@/lib/news";
 import { projectsSeed } from "@/lib/projects-seed";
 import { industryGroups } from "@/lib/project-filters";
 import { baseReviews, baseVacancies } from "@/lib/company-content";
-import { events as baseEvents, eventRegistrationEmails } from "@/components/events-data";
-import { getCompetencyFilters, baseServiceGroups, baseProducts, basePartners, baseRequisiteRows, getServiceGroups, getServicePageEntries, getIndustryGroups } from "@/lib/site-data";
+import { events as baseEvents } from "@/components/events-data";
+import { getCompetencyFilters, baseServiceGroups, baseProducts, basePartners, baseRequisiteRows, getServiceGroups, getServicePageEntries, getIndustryGroups, getRegistrationEmails } from "@/lib/site-data";
 import { ICON_PACK } from "@/components/direction-icons";
 
 export type Option = { value: string; label: string };
@@ -25,14 +25,14 @@ export type Field =
   | (FieldBase & { type: "date"; required?: boolean })
   | (FieldBase & { type: "number"; placeholder?: string })
   | (FieldBase & { type: "checkbox" })
-  | (FieldBase & { type: "select"; options: Option[] | (() => Option[]); placeholder?: string; required?: boolean; onlyNew?: boolean })
+  | (FieldBase & { type: "select"; options: Option[] | (() => Option[] | Promise<Option[]>); placeholder?: string; required?: boolean; onlyNew?: boolean })
   | (FieldBase & { type: "slug"; prefix: string; required?: boolean })
   | (FieldBase & { type: "image"; folder: string; accept?: "image" | "video" | "document" })
   | (FieldBase & { type: "gallery"; folder: string })
   | (FieldBase & { type: "icon" })
   | (FieldBase & { type: "industry-icon" })
-  | (FieldBase & { type: "multiselect"; options: Option[] | (() => Option[]) })
-  | (FieldBase & { type: "emails"; options: Option[] })
+  | (FieldBase & { type: "multiselect"; options: Option[] | (() => Option[] | Promise<Option[]>) })
+  | (FieldBase & { type: "emails"; options: Option[] | (() => Option[] | Promise<Option[]>) })
   | (FieldBase & { type: "view-mode" })
   | (FieldBase & { type: "list"; placeholder?: string; multiline?: boolean; addLabel?: string })
   | (FieldBase & { type: "rows"; columns: RowColumn[]; addLabel?: string });
@@ -57,17 +57,17 @@ export type Collection = {
   description: string;
 };
 
-const industryOptions = () => getIndustryGroups().map((item) => ({ value: item.label, label: item.label }));
-const competencyOptions = () => getCompetencyFilters().map((item) => ({ value: String(item.id), label: item.label }));
-const directionOptions = () => getServiceGroups().map((group) => ({ value: group.href, label: group.label }));
-const emailOptions = eventRegistrationEmails.map((email) => ({ value: email, label: email }));
+const industryOptions = async () => (await getIndustryGroups()).map((item) => ({ value: item.label, label: item.label }));
+const competencyOptions = async () => (await getCompetencyFilters()).map((item) => ({ value: String(item.id), label: item.label }));
+const directionOptions = async () => (await getServiceGroups()).map((group) => ({ value: group.href, label: group.label }));
+const emailOptions = async () => (await getRegistrationEmails()).map((email) => ({ value: email, label: email }));
 
 /** Перед передачей полей в клиентские компоненты — развернуть options-функции в массивы. */
-export function resolveFields(fields: Field[]): Field[] {
-  return fields.map((field) => {
+export async function resolveFields(fields: Field[]): Promise<Field[]> {
+  return Promise.all(fields.map(async (field) => {
     if (!("options" in field) || typeof field.options !== "function") return field;
-    return { ...field, options: field.options() } as Field;
-  });
+    return { ...field, options: await field.options() } as Field;
+  }));
 }
 
 export const collections: Collection[] = [
@@ -412,7 +412,7 @@ export const registrationEmailsSetting: Collection = {
   description: "Адреса по умолчанию для форм мероприятий.",
   columns: [],
   fields: [{ name: "emails", label: "Адреса", type: "emails", options: emailOptions }],
-  base: () => ({ emails: eventRegistrationEmails }),
+  base: () => ({ emails: [] }),
   publicUrl: () => "/info/events/",
 };
 
