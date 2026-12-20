@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LoginForm } from "@/components/admin/LoginForm";
-import { tempAdminAccess } from "@/lib/admin/accounts";
+import { tempAdminOpen } from "@/lib/admin/accounts";
 import a from "../admin.module.css";
 
 export const metadata: Metadata = { title: "Вход — админка ИВС", robots: { index: false, follow: false } };
 
 export const dynamic = "force-dynamic";
 
-export default function LoginPage() {
+export default async function LoginPage() {
+  const tempOpen = await tempAdminOpen();
   return (
     <main className={a.login}>
       <div className={a.loginCard}>
@@ -17,7 +18,7 @@ export default function LoginPage() {
           <h1>Панель управления</h1>
           <p>ЗАО «ИВС-Сети» — вход для сотрудников</p>
         </div>
-        {tempAdminAccess() && (
+        {tempOpen && (
           <p className={`${a.notice} ${a.noticeOk}`} role="note">
             Временный вход: логин <b>admin</b>, пароль <b>admin</b>.
           </p>

@@ -9,5 +9,5 @@ export default async function UsersPage() {
   const rows = data.users
     .filter((u) => owner || u.login === login)
     .map(({ id, login, owner, created }) => ({ id, login, owner, created }));
-  return <AdminUsers rows={rows} owner={owner} />;
+  return <AdminUsers rows={rows} owner={owner} login={login} />;
 }

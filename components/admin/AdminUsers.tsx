@@ -1,22 +1,73 @@
 "use client";
-import { useActionState, useState, useEffect } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { manage } from "@/app/admin/access";
 import a from "@/app/admin/admin.module.css";
 
 type Row = { id: string; login: string; owner: boolean; created: string };
+type Mode = "add" | "edit" | "remove";
 
-export function AdminUsers({ rows, owner }: { rows: Row[]; owner: boolean }) {
-  const [mode, setMode] = useState<"add" | "password" | "remove" | null>(null);
+function PasswordField({ name, label }: { name: string; label: string }) {
+  const [visible, setVisible] = useState(false);
+  return (
+    <label className={a.field}>
+      <span>{label}</span>
+      <span className={a.passwordWrap}>
+        <input
+          className={a.input}
+          name={name}
+          type={visible ? "text" : "password"}
+          autoComplete="new-password"
+          required
+          minLength={15}
+          maxLength={128}
+        />
+        <button
+          type="button"
+          className={a.passwordToggle}
+          onClick={() => setVisible((value) => !value)}
+          aria-label={visible ? "Скрыть пароль" : "Показать пароль"}
+        >
+          {visible ? "Скрыть" : "Показать"}
+        </button>
+      </span>
+      <small>Минимум 15 символов</small>
+    </label>
+  );
+}
+
+export function AdminUsers({ rows, owner, login }: { rows: Row[]; owner: boolean; login: string }) {
+  const [mode, setMode] = useState<Mode | null>(null);
   const [target, setTarget] = useState<Row>();
+  const [open, setOpen] = useState(false);
   const [state, submit, pending] = useActionState(manage, undefined);
   const router = useRouter();
+
+  const show = (next: Mode, row?: Row) => {
+    setTarget(row);
+    setMode(next);
+    requestAnimationFrame(() => setOpen(true));
+  };
+  const hide = () => {
+    setOpen(false);
+    window.setTimeout(() => {
+      setMode(null);
+      setTarget(undefined);
+    }, 320);
+  };
+
   useEffect(() => {
     if (state?.ok) {
-      setMode(null);
-      router.refresh();
+      setOpen(false);
+      const timer = window.setTimeout(() => {
+        setMode(null);
+        setTarget(undefined);
+        router.refresh();
+      }, 320);
+      return () => window.clearTimeout(timer);
     }
   }, [state, router]);
+
   return (
     <>
       <div className={a.top}>
@@ -24,93 +75,76 @@ export function AdminUsers({ rows, owner }: { rows: Row[]; owner: boolean }) {
           <h1>Администраторы</h1>
           <p>
             {owner
-              ? "Владелец управляет доступом. Администраторы редактируют материалы сайта."
-              : "Вы можете изменить свой пароль. Доступом сотрудников управляет владелец."}
+              ? "Добавляйте сотрудников и открывайте карточку, чтобы сменить пароль. Сохранённый пароль виден точками."
+              : "Откройте свою карточку, чтобы сменить пароль."}
           </p>
         </div>
-        <div className={a.toolbar}>
-          <button className={a.btn + " " + a.btnGhost} onClick={() => setMode("password")}>
-            Сменить пароль
-          </button>
-          {owner && (
-            <button className={a.btn + " " + a.btnPrimary} onClick={() => setMode("add")}>
+        {owner && (
+          <div className={a.toolbar}>
+            <button className={a.btn + " " + a.btnPrimary} onClick={() => show("add")}>
               Добавить администратора
             </button>
-          )}
-        </div>
+          </div>
+        )}
       </div>
       {!mode && state?.ok && (
         <p role="status" className={a.notice + " " + a.noticeOk}>
           {state.ok}
         </p>
       )}
-      {mode && (
-        <form action={submit} key={mode + target?.id} className={a.panel} style={{ marginBottom: 24 }}>
-          <input type="hidden" name="operation" value={mode} />
-          <input type="hidden" name="id" value={target?.id ?? ""} />
-          <strong className={a.fieldWide}>
-            {mode === "remove"
-              ? "Удалить " + target?.login + " и завершить все сеансы пользователя?"
-              : mode === "password"
-                ? "Смена пароля"
-                : "Новая учётная запись"}
-          </strong>
-          {state?.error && (
-            <div role="alert" className={a.fieldWide + " " + a.notice + " " + a.noticeErr}>
-              {state.error}
-            </div>
+      <div className={`${a.panelReveal} ${open ? a.panelRevealOpen : ""}`}>
+        <div className={a.panelRevealInner}>
+          {mode && (
+            <form action={submit} key={mode + (target?.id ?? "new")} className={a.panel} style={{ marginBottom: 24 }}>
+              <input type="hidden" name="operation" value={mode} />
+              <input type="hidden" name="id" value={target?.id ?? ""} />
+              <strong className={a.fieldWide}>
+                {mode === "remove"
+                  ? "Удалить " + target?.login + " и завершить все сеансы пользователя?"
+                  : mode === "edit"
+                    ? "Карточка " + target?.login
+                    : "Новая учётная запись"}
+              </strong>
+              {state?.error && (
+                <div role="alert" className={a.fieldWide + " " + a.notice + " " + a.noticeErr}>
+                  {state.error}
+                </div>
+              )}
+              {mode === "add" && (
+                <label className={a.field}>
+                  <span>Логин</span>
+                  <input name="login" autoComplete="off" className={a.input} minLength={3} maxLength={40} required />
+                </label>
+              )}
+              {mode === "edit" && (
+                <label className={a.field}>
+                  <span>Логин</span>
+                  <input className={a.input} value={target?.login ?? ""} readOnly />
+                </label>
+              )}
+              {mode !== "remove" && <PasswordField name="newPassword" label="Пароль" />}
+              <div className={a.toolbar + " " + a.fieldWide}>
+                <button
+                  type="submit"
+                  disabled={pending}
+                  className={a.btn + " " + (mode === "remove" ? a.btnDanger : a.btnPrimary)}
+                >
+                  {mode === "remove" ? "Подтвердить удаление" : "Сохранить"}
+                </button>
+                <button type="button" className={a.btn + " " + a.btnGhost} onClick={hide}>
+                  Отмена
+                </button>
+              </div>
+            </form>
           )}
-          {mode === "add" && (
-            <label className={a.field}>
-              <span>Логин</span>
-              <input name="login" autoComplete="off" className={a.input} minLength={3} maxLength={40} required />
-            </label>
-          )}
-          {mode !== "remove" && (
-            <label className={a.field}>
-              <span>{mode === "add" ? "Пароль сотрудника" : "Новый пароль"}</span>
-              <input
-                type="password"
-                autoComplete="new-password"
-                name="newPassword"
-                className={a.input}
-                required
-                minLength={15}
-                maxLength={128}
-              />
-              <small>Минимум 15 символов</small>
-            </label>
-          )}
-          <label className={a.field}>
-            <span>Ваш текущий пароль</span>
-            <input
-              className={a.input}
-              name="current"
-              type="password"
-              autoComplete="current-password"
-              required
-              maxLength={128}
-            />
-          </label>
-          <div className={a.toolbar + " " + a.fieldWide}>
-            <button
-              type="submit"
-              disabled={pending}
-              className={a.btn + " " + (mode === "remove" ? a.btnDanger : a.btnPrimary)}
-            >
-              {mode === "remove" ? "Подтвердить удаление" : "Сохранить"}
-            </button>
-            <button type="button" className={a.btn + " " + a.btnGhost} onClick={() => setMode(null)}>
-              Отмена
-            </button>
-          </div>
-        </form>
-      )}
+        </div>
+      </div>
       <div className={a.tableWrap}>
         <table className={a.table}>
           <thead>
             <tr>
               <th>Логин</th>
+              <th>Пароль</th>
               <th>Роль</th>
               <th>Добавлен</th>
               <th />
@@ -122,20 +156,34 @@ export function AdminUsers({ rows, owner }: { rows: Row[]; owner: boolean }) {
                 <td>
                   <strong>{row.login}</strong>
                 </td>
+                <td>
+                  <button
+                    type="button"
+                    className={a.passwordMask}
+                    title="Открыть карточку и задать новый пароль"
+                    onClick={() => show("edit", row)}
+                  >
+                    ••••••••
+                  </button>
+                </td>
                 <td>{row.owner ? "Владелец" : "Администратор"}</td>
                 <td>{new Date(row.created).toLocaleDateString("ru-RU", { timeZone: "Europe/Moscow" })}</td>
                 <td>
-                  {owner && !row.owner && (
-                    <button
-                      className={a.btn + " " + a.btnDanger + " " + a.btnSmall}
-                      onClick={() => {
-                        setTarget(row);
-                        setMode("remove");
-                      }}
-                    >
-                      Удалить
-                    </button>
-                  )}
+                  <div className={a.rowActions}>
+                    {(owner || row.login === login) && (
+                      <button className={a.btn + " " + a.btnGhost + " " + a.btnSmall} onClick={() => show("edit", row)}>
+                        Изменить
+                      </button>
+                    )}
+                    {owner && rows.length > 1 && (
+                      <button
+                        className={a.btn + " " + a.btnDanger + " " + a.btnSmall}
+                        onClick={() => show("remove", row)}
+                      >
+                        Удалить
+                      </button>
+                    )}
+                  </div>
                 </td>
               </tr>
             ))}

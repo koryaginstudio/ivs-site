@@ -19,6 +19,7 @@ import {
   resetAttempts,
   revoke,
   tempAdminMatch,
+  tempAdminOpen,
   validLogin,
   validPassword,
 } from "@/lib/admin/accounts";
@@ -38,7 +39,7 @@ export async function login(_: LoginState, form: FormData): Promise<LoginState> 
   if (!validLogin(login) || !password || password.length > 128) return { error: invalid };
   let token: string;
   try {
-    const tempOk = tempAdminMatch(login, password);
+    const tempOk = tempAdminMatch(login, password) && (await tempAdminOpen());
     if (!tempOk && !(await reserve(login))) return { login, error: limited };
     if (tempOk) {
       token = await openTempAdminSession();
@@ -104,45 +105,56 @@ export async function manage(
   const action = text(form, "operation");
   const login = name(form);
   const password = text(form, "newPassword");
-  const confirm = text(form, "current");
-  if (confirm.length > 128 || !confirm) return { error: invalid };
   try {
     if (!(await reserve(actor))) return { error: limited };
-    const me = current((await directory()).data, token);
-    if (!me || !(tempAdminMatch(actor, confirm) || (await matches(confirm, me.hash))))
-      return { error: "Проверьте свой пароль." };
+    const snapshot = await directory();
+    const me = current(snapshot.data, token);
+    if (!me) return { error: "Войдите заново." };
     await change((d) => resetAttempts(d, actor));
-    if (action !== "password" && !me.owner) return { error: "Недостаточно прав." };
+    if (action === "add" && !me.owner) return { error: "Недостаточно прав." };
     if (action === "add" && !validLogin(login))
       return {
         error: "Логин должен содержать 3–40 латинских букв, цифр или знаков . _ - и начинаться с буквы или цифры.",
       };
-    if (action !== "remove" && (!validPassword(password) || password === confirm))
-      return { error: "Выберите другой пароль. " + policy };
-    const candidate = action === "remove" ? null : await account(action === "password" ? actor : login, password);
-    return await change((d) => {
+    if ((action === "add" || action === "edit") && !validPassword(password))
+      return { error: "Укажите пароль. " + policy };
+    const candidate =
+      action === "add" ? await account(login, password) : action === "edit" ? await account(me.login, password) : null;
+    const result = await change<{ error?: string; ok?: string; logout?: boolean }>((d) => {
       const active = current(d, token);
       if (!active || active.hash !== me.hash) return { error: "Войдите заново." };
-      if (action === "password" && candidate) {
-        active.hash = candidate.hash;
-        d.sessions = d.sessions.filter((s) => s.id !== active.id || s.digest === digest(token));
-        return { ok: "Пароль изменён. Остальные сеансы завершены." };
-      }
-      if (!active.owner) return { error: "Недостаточно прав." };
       if (action === "add" && candidate) {
+        if (!active.owner) return { error: "Недостаточно прав." };
         if (d.users.some((u) => u.login === login)) return { error: "Этот логин уже занят." };
         d.users.push(candidate);
         return { ok: "Администратор добавлен." };
       }
       const id = text(form, "id");
       const target = d.users.find((u) => u.id === id);
-      if (action !== "remove" || !target || target.owner || active.id === id || d.users.length < 2)
-        return { error: "Удаление недоступно." };
+      if (action === "edit") {
+        if (!target || (!active.owner && target.id !== active.id)) return { error: "Недостаточно прав." };
+        if (!candidate) return { error: "Укажите пароль. " + policy };
+        target.hash = candidate.hash;
+        d.sessions = d.sessions.filter((s) => s.id !== target.id || (target.id === active.id && s.digest === digest(token)));
+        if (target.login === "admin") d.tempAdminDisabled = true;
+        return { ok: "Пароль сохранён." };
+      }
+      if (!active.owner) return { error: "Недостаточно прав." };
+      if (action !== "remove" || !target || d.users.length < 2)
+        return { error: "Нельзя удалить последнего администратора." };
       d.sessions = d.sessions.filter((s) => s.id !== id);
       d.users = d.users.filter((u) => u.id !== id);
-      return { ok: "Администратор удалён. Доступ отозван." };
+      if (target.login === "admin") d.tempAdminDisabled = true;
+      if (!d.users.some((u) => u.owner)) d.users[0].owner = true;
+      return {
+        ok: "Администратор удалён. Доступ отозван.",
+        logout: target.id === active.id,
+      };
     });
+    if (!result.logout) return result;
   } catch {
     return { error: unavailable };
   }
+  (await cookies()).delete(SESSION_COOKIE);
+  redirect("/admin/login");
 }

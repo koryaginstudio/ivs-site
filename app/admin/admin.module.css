@@ -143,6 +143,18 @@
 .input::placeholder, .textarea::placeholder { color: #aaa5a5; }
 .textareaRow { min-height: 0; resize: vertical; }
 .input:focus, .textarea:focus { outline: none; border-color: color-mix(in srgb, var(--red_main) 40%, #dedbdb); box-shadow: 0 0 0 3px color-mix(in srgb, var(--red_main) 10%, transparent); }
+.passwordWrap { position: relative; display: block; }
+.passwordWrap .input { padding-right: 92px; }
+.passwordToggle { position: absolute; top: 50%; right: 8px; transform: translateY(-50%); height: 32px; padding: 0 10px; border: 0; border-radius: 8px; background: #f4f1f1; color: var(--Dark_text_elements); font: 600 12px/1 var(--font-sans); cursor: pointer; }
+.passwordToggle:hover { background: #ebe6e6; }
+.passwordMask { padding: 0; border: 0; background: transparent; letter-spacing: .12em; color: var(--text-muted); font: 600 16px/1 var(--font-sans); cursor: pointer; }
+.passwordMask:hover { color: var(--red_main); }
+.panelReveal { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .32s ease, opacity .28s ease; }
+.panelRevealOpen { grid-template-rows: 1fr; opacity: 1; }
+.panelRevealInner { overflow: hidden; min-height: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .panelReveal { transition: none; }
+}
 /* переключатель вместо системного чекбокса */
 .toggle { flex-direction: row; align-items: center; gap: 12px; font: 500 14px/1.3 var(--font-sans); cursor: pointer; }
 .toggle input { position: absolute; opacity: 0; pointer-events: none; }

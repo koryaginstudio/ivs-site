@@ -6,7 +6,12 @@ import path from "node:path";
 
 export type Account = { id: string; login: string; hash: string; owner: boolean; created: string };
 type Session = { id: string; digest: string; until: number };
-type Directory = { users: Account[]; sessions: Session[]; attempts: Record<string, number[]> };
+type Directory = {
+  users: Account[];
+  sessions: Session[];
+  attempts: Record<string, number[]>;
+  tempAdminDisabled?: boolean;
+};
 type Snapshot = { version: number; data: Directory };
 export const SESSION_COOKIE = "ivs_session_v2";
 export const SESSION_TTL = 12 * 3600;
@@ -18,6 +23,14 @@ export const localSetup = () => !process.env.VERCEL && !url() && !key() && proce
 export const tempAdminAccess = () => true;
 export const tempAdminMatch = (login: string, password: string) =>
   tempAdminAccess() && login === "admin" && password === "admin";
+export async function tempAdminOpen() {
+  if (!tempAdminAccess()) return false;
+  try {
+    return !(await directory()).data.tempAdminDisabled;
+  } catch {
+    return false;
+  }
+}
 const db = () => {
   if (!url() || !key()) throw new Error("Missing admin database");
   return createClient(url()!, key()!, {
@@ -142,6 +155,7 @@ export async function openTempAdminSession() {
   const bootstrap = randomBytes(24).toString("hex");
   const fresh = await account("admin", bootstrap, true);
   return change((data) => {
+    if (data.tempAdminDisabled) return "";
     let found = data.users.find((user) => user.login === "admin");
     if (!found) {
       found = { ...fresh, owner: !data.users.some((user) => user.owner) };
