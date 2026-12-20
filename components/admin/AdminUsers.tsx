@@ -58,11 +58,11 @@ export function AdminUsers({ rows, owner, login }: { rows: Row[]; owner: boolean
 
   useEffect(() => {
     if (state?.ok) {
+      router.refresh();
       setOpen(false);
       const timer = window.setTimeout(() => {
         setMode(null);
         setTarget(undefined);
-        router.refresh();
       }, 320);
       return () => window.clearTimeout(timer);
     }
