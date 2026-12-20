@@ -5,7 +5,7 @@ import { collections } from "@/lib/admin/collections";
 import { AdminIcon } from "@/components/admin/AdminIcon";
 import { SideLink } from "@/components/admin/SideLink";
 import { LocalNotice } from "@/components/admin/LocalNotice";
-import { logout } from "../actions";
+import { logout } from "../access";
 import a from "../admin.module.css";
 
 export const metadata: Metadata = { title: "Админка ИВС", robots: { index: false, follow: false } };
@@ -37,6 +37,10 @@ export default async function PanelLayout({ children }: { children: React.ReactN
         <div className={a.navGroup}>
           <SideLink href="/admin/builder" icon="plus" label="Добавить раздел" dashed />
         </div>
+        <nav className={a.navGroup} aria-label="Настройки">
+          <p>Настройки</p>
+          <SideLink href="/admin/users" icon="user" label="Администраторы" />
+        </nav>
         <div className={a.sideFoot}>
           <a href="/" target="_blank" rel="noopener noreferrer" className={a.navLink}>
             <AdminIcon name="site" />

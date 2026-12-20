@@ -55,7 +55,7 @@ const hasHost = forwarded.some((arg) =>
 );
 const devArgs = [
   path.join(root, "scripts", "dev.mjs"),
-  ...(hasHost ? [] : ["--hostname", "0.0.0.0"]),
+  ...(hasHost ? [] : ["--hostname", "127.0.0.1"]),
   ...(hasPort ? [] : ["--port", "7100"]),
   ...forwarded,
 ];
@@ -69,7 +69,7 @@ console.log("Для остановки нажмите Ctrl+C.");
 const child = spawn(process.execPath, devArgs, {
   cwd: root,
   stdio: "inherit",
-  env: process.env,
+  env: { ...process.env, IVS_LOCAL_SETUP: hasHost ? "0" : "1" },
 });
 
 for (const signal of ["SIGINT", "SIGTERM"]) {

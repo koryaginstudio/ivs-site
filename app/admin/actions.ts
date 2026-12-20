@@ -1,50 +1,12 @@
 "use server";
 
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { timingSafeEqual } from "node:crypto";
-import { SESSION_COOKIE, SESSION_TTL, adminConfigured, adminTestMode, createSession } from "@/lib/admin/session";
 import { requireAdmin } from "@/lib/admin/guard";
 import { findCollection } from "@/lib/admin/collections";
 import { decodeId, encodeId, loadList, loadSingle, normalize, readFields, slugify, writeList, writeSingle, type Item } from "@/lib/admin/data";
 import { readStore, writeStore } from "@/lib/admin/store";
 import type { ServicePageEntry } from "@/lib/site-data";
-
-const same = (a: string, b: string) => {
-  const left = Buffer.from(a);
-  const right = Buffer.from(b);
-  return left.length === right.length && timingSafeEqual(left, right);
-};
-
-// Простейшая защита от перебора: пауза после неверного пароля.
-const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-export async function login(_: { error?: string; login?: string } | undefined, form: FormData): Promise<{ error?: string; login?: string }> {
-  const user = String(form.get("login") ?? "").trim() || "test";
-  const password = String(form.get("password") ?? "");
-  // тестовый режим: подходит любой логин и пароль
-  if (!adminTestMode()) {
-    if (!adminConfigured()) return { error: "Вход не настроен: в .env.local нет ADMIN_LOGIN, ADMIN_PASSWORD и ADMIN_SECRET.", login: user };
-  }
-  if (!adminTestMode() && (!same(user, process.env.ADMIN_LOGIN!) || !same(password, process.env.ADMIN_PASSWORD!))) {
-    await pause(800);
-    return { error: "Неверный логин или пароль.", login: user };
-  }
-  (await cookies()).set(SESSION_COOKIE, await createSession(user), {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: SESSION_TTL,
-  });
-  redirect("/admin");
-}
-
-export async function logout() {
-  (await cookies()).delete(SESSION_COOKIE);
-  redirect("/admin/login");
-}
 
 // после любой правки — сбросить кэш страниц, чтобы сайт сразу показал изменения
 const refreshSite = () => revalidatePath("/", "layout");

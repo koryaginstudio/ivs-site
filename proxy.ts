@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE, verifySession } from "@/lib/admin/session";
 
-// Быстрая проверка входа для /admin/*: без действующей сессии — на страницу входа.
+// Проверяем срок и отзыв сессии на каждом переходе внутри админки.
 // Полная проверка повторяется в макете админки и в каждом серверном действии.
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
