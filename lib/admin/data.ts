@@ -1,6 +1,7 @@
 import { readStore, writeStore } from "./store";
 import { industryFilters } from "@/lib/project-filters";
 import { filterIdFor, getIndustryGroups, getServicePageEntries } from "@/lib/site-data";
+import { getLicenses, getSoutPdf } from "@/lib/company-content";
 import { saveUploadFile } from "./uploads";
 import type { Collection, Field } from "./collections";
 
@@ -30,11 +31,14 @@ async function loadFeed(): Promise<Item[]> {
 
 export const loadList = async (col: Collection): Promise<Item[]> => {
   if (col.key === "news") return loadFeed();
+  if (col.key === "licenses") return (await getLicenses()) as unknown as Item[];
   if (col.derived) return (await getServicePageEntries()) as unknown as Item[];
   return readStore<Item[]>(col.key, []);
 };
-export const loadSingle = async (col: Collection): Promise<Item> =>
-  readStore<Item>(col.key, col.key === "requisites" ? { rows: [] } : { emails: [] });
+export const loadSingle = async (col: Collection): Promise<Item> => {
+  if (col.key === "license-docs") return { soutPdf: await getSoutPdf() };
+  return readStore<Item>(col.key, col.key === "requisites" ? { rows: [] } : { emails: [] });
+};
 
 export const encodeId = (id: string) => Buffer.from(id, "utf8").toString("base64url");
 export const decodeId = (value: string) => Buffer.from(value, "base64url").toString("utf8");
@@ -213,6 +217,13 @@ export async function normalize(col: Collection, item: Item, existing: Item[]): 
   if (col.key === "vacancies") {
     if (!out.id) out.id = `vacancy-${Date.now()}`;
     if (!out.sortOrder) out.sortOrder = existing.length + 1;
+  }
+  if (col.key === "licenses") {
+    if (!out.id) out.id = slugify(String(out.title ?? "")) || `license-${Date.now()}`;
+    out.group = out.group === "sout" ? "sout" : "licenses";
+    const image = typeof out.image === "string" && out.image ? out.image : null;
+    out.image = image;
+    out.thumb = image && !/\.pdf(\?|$)/i.test(image) ? image : null;
   }
   return out;
 }

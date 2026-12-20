@@ -1,5 +1,5 @@
 import { RequisitesCard } from "@/components/RequisitesCard";
-import { getReviews, getVacancies } from "@/lib/company-content";
+import { getLicenses, getReviews, getSoutPdf, getVacancies, type License } from "@/lib/company-content";
 import { Vacancies } from "@/components/Vacancies";
 import { PartnersGrid } from "@/components/PartnersGrid";
 import { AutoVideo } from "@/components/AutoVideo";
@@ -15,7 +15,6 @@ import { about, aboutPage, nav, partnersHref, type PartnerPage } from "@/compone
 import { getPartners, getPartnerLogos, getRequisiteRows, type PartnerEntry } from "@/lib/site-data";
 import s from "../../projects/projects.module.css";
 import c from "../company.module.css";
-import { licenses, soutPdf, type License } from "@/components/licenses-data";
 
 export const revalidate = 300;
 
@@ -251,7 +250,7 @@ export default async function CompanyPage({ params }: Props) {
 
         {slug === "reviews" && <ReviewsWall reviews={reviews} />}
         {slug === "vacancy" && <Vacancies vacancies={vacancies} />}
-        {slug === "licenses" && <LicensesGallery />}
+        {slug === "licenses" && <LicensesGallery items={await getLicenses()} pdf={await getSoutPdf()} />}
         {slug === "requisites" && <RequisitesCard rows={await getRequisiteRows()} />}
         <ContactsBlock />
       </main>
@@ -262,24 +261,25 @@ export default async function CompanyPage({ params }: Props) {
 
 // Лицензии и СОУТ: скан открывается в новой вкладке; если скана нет — пустой лист с названием.
 function LicenseCard({ item }: { item: License }) {
-  const sheet = item.thumb
-    ? <img src={item.thumb} alt="" loading="lazy" />
-    : <span className={c.licenseBlank} aria-hidden="true">Скан будет добавлен</span>;
+  const preview = item.thumb || (item.image && !/\.pdf(\?|$)/i.test(item.image) ? item.image : null);
+  const sheet = preview
+    ? <img src={preview} alt="" loading="lazy" />
+    : <span className={c.licenseBlank} aria-hidden="true">{item.image ? "Открыть PDF" : "Скан будет добавлен"}</span>;
   const body = <><span className={c.licenseSheet}>{sheet}</span><span className={c.licenseTitle}>{item.title}</span></>;
   return item.image
     ? <a className={c.licenseCard} href={item.image} target="_blank" rel="noopener noreferrer">{body}</a>
     : <div className={c.licenseCard}>{body}</div>;
 }
 
-function LicensesGallery() {
-  const main = licenses.filter((item) => item.group === "licenses");
-  const sout = licenses.filter((item) => item.group === "sout");
+function LicensesGallery({ items, pdf }: { items: License[]; pdf: string | null }) {
+  const main = items.filter((item) => item.group === "licenses");
+  const sout = items.filter((item) => item.group === "sout");
   return (
     <section className={c.licenses}>
-      <div className={c.licenseGrid}>{main.map((item) => <LicenseCard key={item.title} item={item} />)}</div>
-      <h2 className={c.licenseGroup}>Специальная оценка условий труда</h2>
-      <div className={c.licenseGrid}>{sout.map((item) => <LicenseCard key={item.title} item={item} />)}</div>
-      <a className={c.licensePdf} href={soutPdf} target="_blank" rel="noopener noreferrer">Сводная ведомость СОУТ, PDF ↗</a>
+      <div className={c.licenseGrid}>{main.map((item) => <LicenseCard key={item.id} item={item} />)}</div>
+      {sout.length > 0 && <h2 className={c.licenseGroup}>Специальная оценка условий труда</h2>}
+      {sout.length > 0 && <div className={c.licenseGrid}>{sout.map((item) => <LicenseCard key={item.id} item={item} />)}</div>}
+      {pdf && <a className={c.licensePdf} href={pdf} target="_blank" rel="noopener noreferrer">Сводная ведомость СОУТ, PDF ↗</a>}
     </section>
   );
 }

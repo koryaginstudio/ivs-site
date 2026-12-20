@@ -3,6 +3,7 @@ import { baseNewsArticles } from "@/lib/news";
 import { projectsSeed } from "@/lib/projects-seed";
 import { industryGroups } from "@/lib/project-filters";
 import { baseReviews, baseVacancies } from "@/lib/company-content";
+import { licenses as licenseSeed, soutPdf as soutPdfSeed } from "@/components/licenses-data";
 import { events as baseEvents } from "@/components/events-data";
 import { getCompetencyFilters, baseServiceGroups, baseProducts, basePartners, baseRequisiteRows, getServiceGroups, getServicePageEntries, getIndustryGroups, getRegistrationEmails } from "@/lib/site-data";
 import { ICON_PACK } from "@/components/direction-icons";
@@ -373,6 +374,45 @@ export const collections: Collection[] = [
     ],
     base: () => baseVacancies,
     publicUrl: () => "/company/vacancies/",
+  },
+  {
+    key: "licenses",
+    title: "Лицензии",
+    noun: "лицензию",
+    group: "Компания",
+    icon: "doc",
+    kind: "list",
+    idKey: "id",
+    slugFrom: "title",
+    description: "Сканы на /company/licenses/. Можно добавить лицензию, заменить файл или убрать карточку.",
+    columns: [
+      { key: "image", label: "Скан", type: "image" },
+      { key: "title", label: "Название" },
+      { key: "group", label: "Раздел" },
+    ],
+    fields: [
+      { name: "title", label: "Название", type: "text", required: true, wide: true },
+      { name: "group", label: "Раздел", type: "select", required: true, options: [{ value: "licenses", label: "Лицензии" }, { value: "sout", label: "Специальная оценка условий труда" }], placeholder: "Выберите раздел" },
+      { name: "image", label: "Скан", type: "image", folder: "licenses", accept: "document", hint: "JPG, PNG или PDF. Если файла нет, на сайте будет пустой лист." },
+    ],
+    base: () => licenseSeed,
+    publicUrl: () => "/company/licenses/",
+  },
+  {
+    key: "license-docs",
+    title: "PDF СОУТ",
+    noun: "документ",
+    group: "Компания",
+    icon: "doc",
+    kind: "singleton",
+    idKey: "",
+    description: "Сводная ведомость СОУТ на странице лицензий.",
+    columns: [],
+    fields: [
+      { name: "soutPdf", label: "Сводная ведомость СОУТ", type: "image", folder: "licenses", accept: "document", hint: "Обычно PDF. Файл открывается по ссылке под карточками СОУТ." },
+    ],
+    base: () => ({ soutPdf: soutPdfSeed }),
+    publicUrl: () => "/company/licenses/",
   },
   {
     key: "requisites",

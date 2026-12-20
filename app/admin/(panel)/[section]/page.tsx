@@ -31,6 +31,7 @@ function Cell({ item, column }: { item: Item; column: { key: string; type?: stri
   if (column.type === "image") return value ? <img className={`${a.thumb} ${a.thumbContain}`} src={String(value)} alt="" loading="lazy" /> : <span className={a.thumb} />;
   if (column.type === "date") return <span className={a.muted}>{formatDate(value)}</span>;
   if (column.type === "count") return <span className={a.muted}>{Array.isArray(value) ? value.length : 0}</span>;
+  if (column.key === "group") return <span className={a.muted}>{value === "sout" ? "СОУТ" : value === "licenses" ? "Лицензии" : String(value ?? "—")}</span>;
   return <span className={a.muted}>{value === 0 || value === "" || value == null ? "—" : String(value)}</span>;
 }
 

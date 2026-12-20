@@ -50,6 +50,11 @@ export async function contentConnected(): Promise<boolean> {
   return !error;
 }
 
+export async function hasStoreKey(key: string): Promise<boolean> {
+  const snapshot = await loadSnapshot();
+  return Object.prototype.hasOwnProperty.call(snapshot.data, key);
+}
+
 export async function readStore<T>(key: string, fallback: T): Promise<T> {
   const snapshot = await loadSnapshot();
   return Object.prototype.hasOwnProperty.call(snapshot.data, key) ? (snapshot.data[key] as T) : fallback;

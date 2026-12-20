@@ -19,8 +19,8 @@ const file = () => path.resolve(".data", "private", "accounts.json");
 const url = () => process.env.IVS_SUPABASE_URL?.trim();
 const key = () => process.env.IVS_SUPABASE_SECRET_KEY?.trim();
 export const localSetup = () => !process.env.VERCEL && !url() && !key() && process.env.IVS_LOCAL_SETUP === "1";
-// Временный вход admin/admin по просьбе владельца 21.12.2026. Убрать после проверки админки.
-export const tempAdminAccess = () => true;
+// Временный вход admin/admin закрыт 21.12.2026. Дальше действует только пароль из карточки администратора.
+export const tempAdminAccess = () => false;
 export const tempAdminMatch = (login: string, password: string) =>
   tempAdminAccess() && login === "admin" && password === "admin";
 export async function tempAdminOpen() {

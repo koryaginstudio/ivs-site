@@ -31,6 +31,7 @@ export default async function Dashboard() {
   const partners = await list("partners");
   const reviews = await list("reviews");
   const vacancies = await list("vacancies");
+  const licenses = await list("licenses");
   const requisites = ((await loadSingle(findCollection("requisites")!)).rows as unknown[]) ?? [];
   const products = await list("products");
 
@@ -44,6 +45,7 @@ export default async function Dashboard() {
     { key: "partners", icon: "handshake", title: "Партнёры", value: partners.length, note: "по алфавиту автоматически" },
     { key: "reviews", icon: "quote", title: "Отзывы", value: reviews.length, note: "благодарственные письма" },
     { key: "vacancies", icon: "user", title: "Вакансии", value: vacancies.length, note: vacancies.length ? "открыты на сайте" : "сейчас нет вакансий" },
+    { key: "licenses", icon: "doc", title: "Лицензии", value: licenses.length, note: `со сканом — ${licenses.filter((item) => item.image).length}` },
     { key: "requisites", icon: "doc", title: "Реквизиты", value: requisites.length, note: "строк в карточке" },
   ];
 

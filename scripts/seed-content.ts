@@ -10,6 +10,7 @@ import { industryGroups } from "../lib/project-filters.ts";
 import reviewSeed from "../lib/reviews-seed.json" with { type: "json" };
 import vacancySeed from "../lib/vacancies-seed.json" with { type: "json" };
 import { events, eventRegistrationEmails } from "../components/events-data.ts";
+import { licenses, soutPdf } from "../components/licenses-data.ts";
 import { servicePages, type ServiceBlock } from "../components/service-pages-data.ts";
 
 const url = process.env.IVS_SUPABASE_URL?.trim();
@@ -81,6 +82,8 @@ const payload = {
   partners,
   reviews: reviewSeed,
   vacancies: vacancySeed,
+  licenses,
+  "license-docs": { soutPdf },
   requisites: { rows: requisites.rows },
   "registration-emails": { emails: eventRegistrationEmails },
 };
