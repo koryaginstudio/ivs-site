@@ -14,6 +14,10 @@ const file = () => path.resolve(".data", "private", "accounts.json");
 const url = () => process.env.IVS_SUPABASE_URL?.trim();
 const key = () => process.env.IVS_SUPABASE_SECRET_KEY?.trim();
 export const localSetup = () => !process.env.VERCEL && !url() && !key() && process.env.IVS_LOCAL_SETUP === "1";
+// Временный вход admin/admin по просьбе владельца 21.12.2026. Убрать после проверки админки.
+export const tempAdminAccess = () => true;
+export const tempAdminMatch = (login: string, password: string) =>
+  tempAdminAccess() && login === "admin" && password === "admin";
 const db = () => {
   if (!url() || !key()) throw new Error("Missing admin database");
   return createClient(url()!, key()!, {
@@ -131,6 +135,20 @@ export function issue(data: Directory, id: string) {
 export async function revoke(token: string) {
   await change((data) => {
     data.sessions = data.sessions.filter((s) => s.digest !== digest(token));
+  });
+}
+
+export async function openTempAdminSession() {
+  const bootstrap = randomBytes(24).toString("hex");
+  const fresh = await account("admin", bootstrap, true);
+  return change((data) => {
+    let found = data.users.find((user) => user.login === "admin");
+    if (!found) {
+      found = { ...fresh, owner: !data.users.some((user) => user.owner) };
+      data.users.push(found);
+    }
+    resetAttempts(data, "admin");
+    return issue(data, found.id);
   });
 }
 

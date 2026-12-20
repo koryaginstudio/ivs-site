@@ -14,9 +14,11 @@ import {
   issue,
   localSetup,
   matches,
+  openTempAdminSession,
   reserve,
   resetAttempts,
   revoke,
+  tempAdminMatch,
   validLogin,
   validPassword,
 } from "@/lib/admin/accounts";
@@ -36,35 +38,40 @@ export async function login(_: LoginState, form: FormData): Promise<LoginState> 
   if (!validLogin(login) || !password || password.length > 128) return { error: invalid };
   let token: string;
   try {
-    if (!(await reserve(login))) return { login, error: limited };
-    const { data } = await directory();
-    const found = data.users.find((u) => u.login === login);
-    if (!data.users.length && login === "admin") {
-      const initial = localSetup() ? "admin" : process.env.IVS_INITIAL_PASSWORD;
-      if (!initial || (!localSetup() && !validPassword(initial)) || initial !== password)
-        return { login, error: invalid };
-      if (!validPassword(next) || next === initial || next !== text(form, "repeat")) {
-        await change((d) => resetAttempts(d, login));
-        return {
-          login,
-          setup: true,
-          error: next ? "Пароли должны совпадать и отличаться от временного. " + policy : undefined,
-        };
-      }
-      const owner = await account(login, next, true);
-      token = await change((d) => {
-        if (d.users.length) return "";
-        d.users.push(owner);
-        resetAttempts(d, login);
-        return issue(d, owner.id);
-      });
+    const tempOk = tempAdminMatch(login, password);
+    if (!tempOk && !(await reserve(login))) return { login, error: limited };
+    if (tempOk) {
+      token = await openTempAdminSession();
     } else {
-      if (!(await matches(password, found?.hash)) || !found) return { login, error: invalid };
-      token = await change((d) => {
-        if (!d.users.some((u) => u.id === found.id && u.hash === found.hash)) return "";
-        resetAttempts(d, login);
-        return issue(d, found.id);
-      });
+      const { data } = await directory();
+      const found = data.users.find((u) => u.login === login);
+      if (!data.users.length && login === "admin") {
+        const initial = localSetup() ? "admin" : process.env.IVS_INITIAL_PASSWORD;
+        if (!initial || (!localSetup() && !validPassword(initial)) || initial !== password)
+          return { login, error: invalid };
+        if (!validPassword(next) || next === initial || next !== text(form, "repeat")) {
+          await change((d) => resetAttempts(d, login));
+          return {
+            login,
+            setup: true,
+            error: next ? "Пароли должны совпадать и отличаться от временного. " + policy : undefined,
+          };
+        }
+        const owner = await account(login, next, true);
+        token = await change((d) => {
+          if (d.users.length) return "";
+          d.users.push(owner);
+          resetAttempts(d, login);
+          return issue(d, owner.id);
+        });
+      } else {
+        if (!(await matches(password, found?.hash)) || !found) return { login, error: invalid };
+        token = await change((d) => {
+          if (!d.users.some((u) => u.id === found.id && u.hash === found.hash)) return "";
+          resetAttempts(d, login);
+          return issue(d, found.id);
+        });
+      }
     }
   } catch {
     return { login, error: unavailable };
@@ -102,7 +109,8 @@ export async function manage(
   try {
     if (!(await reserve(actor))) return { error: limited };
     const me = current((await directory()).data, token);
-    if (!me || !(await matches(confirm, me.hash))) return { error: "Проверьте свой пароль." };
+    if (!me || !(tempAdminMatch(actor, confirm) || (await matches(confirm, me.hash))))
+      return { error: "Проверьте свой пароль." };
     await change((d) => resetAttempts(d, actor));
     if (action !== "password" && !me.owner) return { error: "Недостаточно прав." };
     if (action === "add" && !validLogin(login))
