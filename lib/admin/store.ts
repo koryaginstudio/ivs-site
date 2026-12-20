@@ -4,13 +4,16 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const DIR = path.join(process.cwd(), ".data", "admin");
-const file = (key: string) => path.join(DIR, `${key.replace(/[^a-z0-9-]/gi, "")}.json`);
+import { storagePath } from "./storage-path";
+const adminDir = () => storagePath("admin");
+const file = (key: string) => path.join(adminDir(), `${key.replace(/[^a-z0-9-]/gi, "")}.json`);
 
 export function readStore<T>(key: string, fallback: T): T {
+  const target = file(key);
   try {
-    return JSON.parse(fs.readFileSync(file(key), "utf8")) as T;
-  } catch {
+    return JSON.parse(fs.readFileSync(target, "utf8")) as T;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
     return fallback;
   }
 }
@@ -20,7 +23,8 @@ export function hasStore(key: string): boolean {
 }
 
 export function writeStore(key: string, value: unknown) {
-  fs.mkdirSync(DIR, { recursive: true });
+  if (process.env.VERCEL) throw new Error("Vercel: только просмотр");
+  fs.mkdirSync(adminDir(), { recursive: true });
   const target = file(key);
   const tmp = `${target}.${process.pid}.tmp`;
   fs.writeFileSync(tmp, JSON.stringify(value, null, 2), "utf8");

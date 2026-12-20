@@ -7,6 +7,9 @@ import "./globals.css";
 // Дизайн-система ИВС-СЕТИ: только Inter в разных начертаниях.
 const inter = Inter({ subsets: ["latin", "cyrillic"], variable: "--f-inter", display: "swap" });
 
+// На сервере ИВС контент подключается после сборки.
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   // title/description повторяют живой ivs-corp.ru - единая выдача в поиске и шеринге
   title: "ЗАО «ИВС-Сети» — полный комплекс ИТ-услуг",

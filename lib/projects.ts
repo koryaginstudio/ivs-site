@@ -1,6 +1,6 @@
 import { projectsSeed } from "./projects-seed";
 import { industryFilters } from "./project-filters";
-import { readStore } from "./admin/store";
+import { readStore, hasStore } from "./admin/store";
 
 // ================= Слой данных проектов =================
 // Как и новости: Supabase, если заданы ключи в .env.local, иначе локальный снапшот
@@ -71,7 +71,7 @@ async function fetchFromSupabase(): Promise<ProjectPost[]> {
 
 /** Все опубликованные проекты (лента лет фильтрует на клиенте). При ошибке БД - снапшот. */
 export async function getProjects(): Promise<ProjectPost[]> {
-  if (hasSupabase) {
+  if (!hasStore("projects") && hasSupabase) {
     try {
       const rows = await fetchFromSupabase();
       if (rows.length > 0) return rows;

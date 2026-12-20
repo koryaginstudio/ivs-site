@@ -1,6 +1,6 @@
 import { newsSeed } from "./news-seed";
 import { newsContent } from "./news-content";
-import { readStore } from "./admin/store";
+import { readStore, hasStore } from "./admin/store";
 
 // ================= Слой данных новостей =================
 // Основной источник: Supabase (Postgres), если заданы NEXT_PUBLIC_SUPABASE_URL
@@ -96,7 +96,7 @@ const articleFromSeed = (slug: string): NewsArticle | null => localArticles().fi
 /** Последние материалы для главной, архива и поиска. */
 export async function getLatestNews(limit = 3): Promise<NewsPost[]> {
   const safeLimit = Math.max(1, Math.min(limit, 100));
-  if (hasSupabase()) {
+  if (!hasStore("news") && hasSupabase()) {
     try {
       const supabase = await supabaseClient();
       const { data, error } = await supabase
@@ -119,7 +119,7 @@ const orderBySlugs = (pool: NewsPost[], slugs: string[]): NewsPost[] =>
 
 /** Витрина главной: выбранные редакцией материалы в заданном порядке. */
 export async function getFeaturedNews(slugs: string[]): Promise<NewsPost[]> {
-  if (hasSupabase()) {
+  if (!hasStore("news") && hasSupabase()) {
     try {
       const supabase = await supabaseClient();
       const { data, error } = await supabase
@@ -138,7 +138,7 @@ export async function getFeaturedNews(slugs: string[]): Promise<NewsPost[]> {
 
 /** Полный материал для локальной страницы /info/news/[slug]/. */
 export async function getNewsBySlug(slug: string): Promise<NewsArticle | null> {
-  if (hasSupabase()) {
+  if (!hasStore("news") && hasSupabase()) {
     try {
       const supabase = await supabaseClient();
       const { data, error } = await supabase

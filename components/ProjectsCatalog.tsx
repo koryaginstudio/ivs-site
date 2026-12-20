@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { ProjectPost } from "@/lib/projects";
-import { competencyFilters, findIndustryGroup, industryGroupOf, industryGroups as defaultIndustryGroups, type IndustryGroup } from "@/lib/project-filters";
+import { type ProjectFilterOption, currentCompetencyId, findIndustryGroup, industryGroupOf, industryGroups as defaultIndustryGroups, type IndustryGroup } from "@/lib/project-filters";
 import card from "../app/home.module.css";
 import s from "../app/projects/projects.module.css";
 
@@ -32,7 +32,7 @@ function pluralProjects(count: number): string {
   return "проектов";
 }
 
-export function ProjectsCatalog({ projects, initialFilters, industries = defaultIndustryGroups }: { projects: ProjectPost[]; initialFilters: Filters; industries?: IndustryGroup[] }) {
+export function ProjectsCatalog({ competencyFilters, projects, initialFilters, industries = defaultIndustryGroups }: { competencyFilters: ProjectFilterOption[]; projects: ProjectPost[]; initialFilters: Filters; industries?: IndustryGroup[] }) {
   const [filters, setFilters] = useState<Filters>(initialFilters);
   const topRef = useRef<HTMLElement>(null);
 
@@ -42,7 +42,7 @@ export function ProjectsCatalog({ projects, initialFilters, industries = default
 
   const filtered = useMemo(() => projects.filter((project) => {
     if (group && !group.industryIds.includes(project.industryId ?? -1)) return false;
-    if (filters.competencies !== "all" && !project.competencyIds.includes(Number(filters.competencies))) return false;
+    if (filters.competencies !== "all" && !project.competencyIds.some(id => currentCompetencyId(id) === currentCompetencyId(Number(filters.competencies)))) return false;
     return true;
   }), [filters.competencies, group, projects]);
 

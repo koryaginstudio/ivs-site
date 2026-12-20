@@ -5,7 +5,14 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const DEFAULT_DIR = path.join(process.cwd(), "public", "uploads");
+import { storagePath } from "./storage-path";
+import { randomUUID } from "node:crypto";
+
+export const mediaTypes = new Map([
+  [".jpg","image/jpeg"], [".jpeg","image/jpeg"], [".png","image/png"], [".webp","image/webp"],
+  [".gif","image/gif"], [".avif","image/avif"], [".svg","image/svg+xml"], [".pdf","application/pdf"],
+  [".mp4","video/mp4"], [".webm","video/webm"], [".mov","video/quicktime"], [".bmp","image/bmp"],
+]);
 
 const TRANSLIT: Record<string, string> = {
   а: "a", б: "b", в: "v", г: "g", д: "d", е: "e", ё: "e", ж: "zh", з: "z", и: "i", й: "y", к: "k", л: "l", м: "m", н: "n",
@@ -26,8 +33,7 @@ function fileSlug(text: string) {
 
 /** Каталог на диске. На сервере ИВС можно задать абсолютный путь через IVS_UPLOADS_DIR. */
 export function uploadsRoot() {
-  const custom = process.env.IVS_UPLOADS_DIR?.trim();
-  return custom ? path.resolve(custom) : DEFAULT_DIR;
+  return storagePath("uploads");
 }
 
 /** Публичный URL от корня сайта. */
@@ -50,7 +56,8 @@ export async function saveUploadFile(file: File, folder: string): Promise<string
   const safeFolder = folder.replace(/[^a-z0-9-_]/gi, "") || "misc";
   const ext = (path.extname(file.name) || ".bin").toLowerCase().replace(/[^.a-z0-9]/g, "");
   const base = fileSlug(path.basename(file.name, path.extname(file.name)));
-  const name = `${Date.now()}-${base}${ext}`;
+  if (process.env.VERCEL || !mediaTypes.has(ext)) throw new Error("Недоступный формат или хранилище");
+  const name = `${randomUUID()}-${base}${ext}`;
   const dir = path.join(uploadsRoot(), safeFolder);
   fs.mkdirSync(dir, { recursive: true });
   const target = path.join(dir, name);

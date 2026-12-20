@@ -1,5 +1,6 @@
 "use client";
 
+import { currentCompetencyId } from "@/lib/project-filters";
 import type { Field } from "@/lib/admin/collections";
 import type { Item } from "@/lib/admin/data";
 import { DIRECTION_ICONS, ICON_LABELS, ICON_PACK } from "@/components/direction-icons";
@@ -119,7 +120,7 @@ export function FieldInput({
     case "multiselect": {
       const options = typeof field.options === "function" ? field.options() : field.options;
       const selected = Array.isArray(value)
-        ? value.map(String)
+        ? value.map(id => String(field.name === "competencyIds" ? currentCompetencyId(Number(id)) : id))
         : str(value).split(/[,\s]+/).filter(Boolean);
       return (
         <div className={className}>

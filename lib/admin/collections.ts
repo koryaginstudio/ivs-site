@@ -1,10 +1,10 @@
 // Разделы админки: какие записи редактируются, какие у них поля и откуда берутся исходные данные.
 import { baseNewsArticles } from "@/lib/news";
 import { projectsSeed } from "@/lib/projects-seed";
-import { competencyFilters, industryGroups } from "@/lib/project-filters";
+import { industryGroups } from "@/lib/project-filters";
 import { baseReviews, baseVacancies } from "@/lib/company-content";
 import { events as baseEvents, eventRegistrationEmails } from "@/components/events-data";
-import { baseServiceGroups, baseProducts, basePartners, baseRequisiteRows, getServiceGroups, getServicePageEntries, getIndustryGroups } from "@/lib/site-data";
+import { getCompetencyFilters, baseServiceGroups, baseProducts, basePartners, baseRequisiteRows, getServiceGroups, getServicePageEntries, getIndustryGroups } from "@/lib/site-data";
 import { ICON_PACK } from "@/components/direction-icons";
 
 export type Option = { value: string; label: string };
@@ -58,7 +58,7 @@ export type Collection = {
 };
 
 const industryOptions = () => getIndustryGroups().map((item) => ({ value: item.label, label: item.label }));
-const competencyOptions = competencyFilters.map((item) => ({ value: String(item.id), label: item.label }));
+const competencyOptions = () => getCompetencyFilters().map((item) => ({ value: String(item.id), label: item.label }));
 const directionOptions = () => getServiceGroups().map((group) => ({ value: group.href, label: group.label }));
 const emailOptions = eventRegistrationEmails.map((email) => ({ value: email, label: email }));
 

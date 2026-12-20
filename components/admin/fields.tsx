@@ -272,9 +272,10 @@ export function Gallery({ name, value: initial }: { name: string; value?: string
 
   const add = (files: FileList | null) => {
     if (!files?.length) return;
+    const picked = Array.from(files);
     setAdded((prev) => [
       ...prev,
-      ...Array.from(files)
+      ...picked
         .filter((file) => file.type.startsWith("image/"))
         .map((file) => ({ src: URL.createObjectURL(file), file })),
     ]);

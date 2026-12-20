@@ -5,7 +5,7 @@ import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { ProjectsCatalog } from "@/components/ProjectsCatalog";
 import { getProjects } from "@/lib/projects";
-import { getIndustryGroups } from "@/lib/site-data";
+import { getCompetencyFilters, getIndustryGroups } from "@/lib/site-data";
 import s from "./projects.module.css";
 
 export const metadata: Metadata = {
@@ -37,6 +37,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
         </header>
 
         <ProjectsCatalog
+          competencyFilters={getCompetencyFilters()}
           projects={projects}
           industries={industries}
           initialFilters={{

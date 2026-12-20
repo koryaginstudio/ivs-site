@@ -267,6 +267,7 @@ export async function duplicateItem(form: FormData) {
   } else if (col.idKey === "id") {
     copy.id = `${String(copy.id ?? col.noun)}-kopiya-${Date.now()}`;
   } else if (col.idKey === "href") {
+    if (col.key === "competencies") delete copy.filterId;
     const href = String(copy.href ?? "/");
     copy.href = href.endsWith("/") ? `${href.slice(0, -1)}-kopiya/` : `${href}-kopiya`;
     if (typeof copy.label === "string") copy.label = `${copy.label} (копия)`;

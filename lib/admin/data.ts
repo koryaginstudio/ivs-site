@@ -1,7 +1,7 @@
 // Чтение и запись разделов админки поверх локального хранилища.
 import { readStore, writeStore, hasStore } from "./store";
 import { industryFilters, industryGroups } from "@/lib/project-filters";
-import { getIndustryGroups } from "@/lib/site-data";
+import { filterIdFor, getIndustryGroups } from "@/lib/site-data";
 import { saveUploadFile } from "./uploads";
 import type { Collection, Field } from "./collections";
 import { baseNewsArticles } from "@/lib/news";
@@ -71,7 +71,7 @@ const parseJson = <T,>(raw: string, fallback: T): T => {
 
 const UPLOAD_ERROR = process.env.VERCEL
   ? "файл не загрузился — на превью Vercel нет постоянного диска для фото"
-  : "файл не загрузился — проверьте права на папку public/uploads";
+  : "файл не загрузился — проверьте формат файла и права на папку загрузок";
 
 /** Значения полей формы → объект записи. Ошибка — строкой для показа над формой. */
 export async function readFields(fields: Field[], form: FormData): Promise<{ values: Item; error?: string }> {
@@ -142,6 +142,7 @@ export function normalize(col: Collection, item: Item, existing: Item[]): Item {
   if (col.key === "competencies") {
     const href = String(out.href || "") || `/services/${slugify(String(out.label ?? ""))}/`;
     out.href = href.endsWith("/") ? href : `${href}/`;
+    out.filterId ??= filterIdFor(String(out.href));
     out.items = ((out.items as { label: string; href?: string }[]) ?? []).filter((sub) => sub.label).map((sub) => ({
       label: sub.label,
       href: sub.href || `${out.href}${slugify(sub.label)}/`,

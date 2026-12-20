@@ -9,7 +9,24 @@ import { industryGroups as baseIndustryGroups, type IndustryGroup } from "@/lib/
 import { readStore } from "@/lib/admin/store";
 
 // ---------- Компетенции и услуги ----------
-export type ServiceGroup = NavGroup & { icon: DirectionIcon; video?: string; poster?: string };
+export type ServiceGroup = NavGroup & { filterId?: number; icon: DirectionIcon; video?: string; poster?: string };
+
+// Связи старого каталога сохраняем по адресу направления, независимо от порядка и названия.
+const oldIds = new Map<string, number>([
+  ["kompleksnye-proekty-stroitelstva", 421], ["razrabotka-i-vnedrenie-po", 426],
+  ["it-infrastruktura-i-bazovyy-servis", 418], ["informatsionnaya-bezopasnost", 416],
+  ["telekommunikatsionnye-sistemy-i-seti", 415], ["inzhenernye-sistemy-zdaniy-i-sooruzheniy", 422],
+  ["tekhnicheskaya-podderzhka-i-servis-vychislitelnoy-i-orgtekhniki", 425], ["postavka-oborudovaniya-i-po", 420],
+]);
+export function filterIdFor(href: string) {
+  const slug = href.replace(/^\/services\//, "").replace(/\/$/, "");
+  let hash = 0;
+  for (const ch of slug) hash = (Math.imul(hash, 31) + ch.charCodeAt(0)) >>> 0;
+  return oldIds.get(slug) ?? 10000 + hash;
+}
+export function getCompetencyFilters() {
+  return getServiceGroups().map(({ href, label, filterId }) => ({ id: filterId ?? filterIdFor(href), label }));
+}
 
 const baseMega = baseNav.find((item) => item.kind === "mega");
 export const baseServiceGroups: ServiceGroup[] = (baseMega?.kind === "mega" ? baseMega.groups : []).map((group, index) => ({
