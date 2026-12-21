@@ -3,12 +3,31 @@
 import { useState } from "react";
 import s from "./OrderForm.module.css";
 
+export type OrderFormCopy = {
+  project?: string;
+  service?: string;
+  consult?: string;
+  name?: string;
+  phone?: string;
+  email?: string;
+  company?: string;
+  comment?: string;
+  commentHint?: string;
+  projectHint?: string;
+  submit?: string;
+  sending?: string;
+  sent?: string;
+  note?: string;
+  error?: string;
+};
+
 export type OrderFormProps = {
   services: string[];
   initialService?: string;
   projectTitle?: string;
   policyHref: string;
   agreementHref: string;
+  copy?: OrderFormCopy;
 };
 
 const PHONE_DIGITS = 11;
@@ -29,7 +48,24 @@ function formatPhone(raw: string) {
   return out;
 }
 
-export function OrderForm({ services, initialService, projectTitle, policyHref, agreementHref }: OrderFormProps) {
+export function OrderForm({ services, initialService, projectTitle, policyHref, agreementHref, copy }: OrderFormProps) {
+  const text = {
+    project: copy?.project ?? "Проект:",
+    service: copy?.service ?? "Услуга",
+    consult: copy?.consult ?? "Консультация по услугам",
+    name: copy?.name ?? "Имя",
+    phone: copy?.phone ?? "Телефон",
+    email: copy?.email ?? "E-mail",
+    company: copy?.company ?? "Компания",
+    comment: copy?.comment ?? "Комментарий",
+    commentHint: copy?.commentHint ?? "Коротко опишите задачу",
+    projectHint: copy?.projectHint ?? "Интересует похожий проект: {проект}",
+    submit: copy?.submit ?? "Отправить заявку",
+    sending: copy?.sending ?? "Отправляем…",
+    sent: copy?.sent ?? "Заявка отправлена. Мы свяжемся с вами в ближайшее время.",
+    note: copy?.note ?? "Нажимая кнопку, вы отправляете заявку специалистам ЗАО «ИВС-Сети».",
+    error: copy?.error ?? "Не получилось отправить заявку. Попробуйте ещё раз.",
+  };
   const [phone, setPhone] = useState("");
   const [sent, setSent] = useState(false);
   const [pending, setPending] = useState(false);
@@ -66,14 +102,14 @@ export function OrderForm({ services, initialService, projectTitle, policyHref, 
       });
       const result = await response.json().catch(() => ({ ok: false }));
       if (!response.ok || !result.ok) {
-        setError(result.error || "Не получилось отправить заявку. Попробуйте ещё раз.");
+        setError(result.error || text.error);
         return;
       }
       setSent(true);
       form.reset();
       setPhone("");
     } catch {
-      setError("Не получилось отправить заявку. Попробуйте ещё раз.");
+      setError(text.error);
     } finally {
       setPending(false);
     }
@@ -82,21 +118,21 @@ export function OrderForm({ services, initialService, projectTitle, policyHref, 
   return (
     <form className={s.form} onSubmit={onSubmit} noValidate={false}>
       {projectTitle ? (
-        <p className={`${s.note} ${s.wide}`}>Проект: {projectTitle}</p>
+        <p className={`${s.note} ${s.wide}`}>{text.project} {projectTitle}</p>
       ) : null}
       <label className={`${s.field} ${s.wide}`}>
-        <span>Услуга</span>
+        <span>{text.service}</span>
         <select name="service" defaultValue={initialService && services.includes(initialService) ? initialService : ""}>
-          <option value="">Консультация по услугам</option>
+          <option value="">{text.consult}</option>
           {services.map((service) => <option key={service} value={service}>{service}</option>)}
         </select>
       </label>
       <label className={s.field}>
-        <span>Имя <b aria-hidden="true">*</b></span>
+        <span>{text.name} <b aria-hidden="true">*</b></span>
         <input name="name" required autoComplete="name" maxLength={120} />
       </label>
       <label className={s.field}>
-        <span>Телефон <b aria-hidden="true">*</b></span>
+        <span>{text.phone} <b aria-hidden="true">*</b></span>
         <input
           name="phone"
           type="tel"
@@ -109,16 +145,16 @@ export function OrderForm({ services, initialService, projectTitle, policyHref, 
         />
       </label>
       <label className={s.field}>
-        <span>E-mail</span>
+        <span>{text.email}</span>
         <input name="email" type="email" autoComplete="email" maxLength={160} />
       </label>
       <label className={s.field}>
-        <span>Компания</span>
+        <span>{text.company}</span>
         <input name="company" autoComplete="organization" maxLength={200} />
       </label>
       <label className={`${s.field} ${s.wide}`}>
-        <span>Комментарий</span>
-        <textarea name="comment" rows={4} maxLength={2000} placeholder="Коротко опишите задачу" defaultValue={projectTitle ? `Интересует похожий проект: ${projectTitle}` : undefined} />
+        <span>{text.comment}</span>
+        <textarea name="comment" rows={4} maxLength={2000} placeholder={text.commentHint} defaultValue={projectTitle ? text.projectHint.replace("{проект}", projectTitle) : undefined} />
       </label>
       <label className={s.hp} aria-hidden="true">
         <span>Сайт</span>
@@ -133,11 +169,9 @@ export function OrderForm({ services, initialService, projectTitle, policyHref, 
       </label>
       {error && <p className={`${s.error} ${s.wide}`} role="alert">{error}</p>}
       <div className={`${s.actions} ${s.wide}`}>
-        <button type="submit" className={s.submit} disabled={pending || sent}>{pending ? "Отправляем…" : "Отправить заявку"}</button>
+        <button type="submit" className={s.submit} disabled={pending || sent}>{pending ? text.sending : text.submit}</button>
         <p className={s.note} aria-live="polite">
-          {sent
-            ? "Заявка отправлена. Мы свяжемся с вами в ближайшее время."
-            : "Нажимая кнопку, вы отправляете заявку специалистам ЗАО «ИВС-Сети»."}
+          {sent ? text.sent : text.note}
         </p>
       </div>
     </form>

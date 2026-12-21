@@ -8,6 +8,18 @@ type Props = {
   eventTitle: string;
   policyHref: string;
   agreementHref: string;
+  copy?: {
+    name?: string;
+    phone?: string;
+    email?: string;
+    company?: string;
+    position?: string;
+    comment?: string;
+    submit?: string;
+    sending?: string;
+    sent?: string;
+    note?: string;
+  };
 };
 
 const PHONE_DIGITS = 11;
@@ -25,7 +37,19 @@ function formatPhone(raw: string) {
   return out;
 }
 
-export function EventRegistration({ eventSlug, eventTitle, policyHref, agreementHref }: Props) {
+export function EventRegistration({ eventSlug, eventTitle, policyHref, agreementHref, copy }: Props) {
+  const text = {
+    name: copy?.name ?? "ФИО",
+    phone: copy?.phone ?? "Телефон",
+    email: copy?.email ?? "E-mail",
+    company: copy?.company ?? "Компания",
+    position: copy?.position ?? "Должность",
+    comment: copy?.comment ?? "Комментарий",
+    submit: copy?.submit ?? "Зарегистрироваться",
+    sending: copy?.sending ?? "Отправляем…",
+    sent: copy?.sent ?? "Регистрация принята. Мы свяжемся с вами по указанным контактам.",
+    note: copy?.note ?? "Участие бесплатное. Нажимая кнопку, вы отправляете регистрацию организаторам.",
+  };
   const [phone, setPhone] = useState("");
   const [sent, setSent] = useState(false);
   const [pending, setPending] = useState(false);
@@ -79,11 +103,11 @@ export function EventRegistration({ eventSlug, eventTitle, policyHref, agreement
   return (
     <form className={s.form} onSubmit={onSubmit}>
       <label className={`${s.field} ${s.wide}`}>
-        <span>ФИО <b aria-hidden="true">*</b></span>
+        <span>{text.name} <b aria-hidden="true">*</b></span>
         <input name="name" required autoComplete="name" maxLength={160} />
       </label>
       <label className={s.field}>
-        <span>Телефон <b aria-hidden="true">*</b></span>
+        <span>{text.phone} <b aria-hidden="true">*</b></span>
         <input
           name="phone"
           type="tel"
@@ -96,19 +120,19 @@ export function EventRegistration({ eventSlug, eventTitle, policyHref, agreement
         />
       </label>
       <label className={s.field}>
-        <span>E-mail <b aria-hidden="true">*</b></span>
+        <span>{text.email} <b aria-hidden="true">*</b></span>
         <input name="email" type="email" required autoComplete="email" maxLength={160} />
       </label>
       <label className={s.field}>
-        <span>Компания <b aria-hidden="true">*</b></span>
+        <span>{text.company} <b aria-hidden="true">*</b></span>
         <input name="company" required autoComplete="organization" maxLength={200} />
       </label>
       <label className={s.field}>
-        <span>Должность <b aria-hidden="true">*</b></span>
+        <span>{text.position} <b aria-hidden="true">*</b></span>
         <input name="position" required autoComplete="organization-title" maxLength={160} />
       </label>
       <label className={`${s.field} ${s.wide}`}>
-        <span>Комментарий</span>
+        <span>{text.comment}</span>
         <textarea name="comment" rows={3} maxLength={2000} />
       </label>
       <label className={s.hp} aria-hidden="true">
@@ -124,11 +148,9 @@ export function EventRegistration({ eventSlug, eventTitle, policyHref, agreement
       </label>
       {error && <p className={`${s.error} ${s.wide}`} role="alert">{error}</p>}
       <div className={`${s.actions} ${s.wide}`}>
-        <button type="submit" className={s.submit} disabled={pending || sent}>{pending ? "Отправляем…" : "Зарегистрироваться"}</button>
+        <button type="submit" className={s.submit} disabled={pending || sent}>{pending ? text.sending : text.submit}</button>
         <p className={s.note} aria-live="polite">
-          {sent
-            ? "Регистрация принята. Мы свяжемся с вами по указанным контактам."
-            : "Участие бесплатное. Нажимая кнопку, вы отправляете регистрацию организаторам."}
+          {sent ? text.sent : text.note}
         </p>
       </div>
     </form>

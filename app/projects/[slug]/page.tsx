@@ -9,6 +9,8 @@ import { Header } from "@/components/Header";
 import { Projects } from "@/components/Projects";
 import { getProjects } from "@/lib/projects";
 import { getIndustryGroups } from "@/lib/site-data";
+import { fieldValue } from "@/lib/site-copy-defaults";
+import { getSitePage } from "@/lib/site-copy";
 import s from "../projects.module.css";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -33,13 +35,14 @@ export default async function ProjectPage({ params }: Props) {
   const project = await findProject(params);
   if (!project) notFound();
   const group = (await getIndustryGroups()).find((item) => project.industryId != null && item.industryIds.includes(project.industryId));
+  const copy = (await getSitePage("projects"))?.blocks.find((block) => block.id === "case");
   const task = (project.description ?? "").trim();
   const solution = (project.solution ?? "").trim();
   const result = (project.result ?? "").trim();
   const sections = [
-    { title: "Задача", text: task },
-    { title: "Решение", text: solution },
-    { title: "Результат", text: result },
+    { title: fieldValue(copy, "task", "Задача"), text: task },
+    { title: fieldValue(copy, "solution", "Решение"), text: solution },
+    { title: fieldValue(copy, "result", "Результат"), text: result },
   ].filter((section) => section.text);
 
   return (
@@ -49,7 +52,7 @@ export default async function ProjectPage({ params }: Props) {
         <article className={s.page}>
           <nav className={s.breadcrumbs} aria-label="Хлебные крошки">
             <Link href="/">Главная</Link><span aria-hidden="true">/</span>
-            <Link href="/projects/">Опыт</Link><span aria-hidden="true">/</span>
+            <Link href="/projects/">{fieldValue((await getSitePage("projects"))?.blocks.find((block) => block.id === "head"), "title", "Опыт")}</Link><span aria-hidden="true">/</span>
             <span aria-current="page">{project.title}</span>
           </nav>
           {/* Карточка кейса: Задача / Решение / Результат (письмо 10–11.12.2026) */}
@@ -76,16 +79,16 @@ export default async function ProjectPage({ params }: Props) {
                   </section>
                 ))
               ) : (
-                <p>Подробности проекта уточняйте у специалистов ЗАО «ИВС-Сети».</p>
+                <p>{fieldValue(copy, "empty", "Подробности проекта уточняйте у специалистов ЗАО «ИВС-Сети».")}</p>
               )}
               <dl className={s.caseFacts}>
-                {group && <div><dt>Направление</dt><dd>{group.label}</dd></div>}
-                {project.industry && <div><dt>Отрасль</dt><dd>{project.industry}</dd></div>}
-                <div><dt>Исполнитель</dt><dd>ЗАО «ИВС-Сети»</dd></div>
+                {group && <div><dt>{fieldValue(copy, "direction", "Направление")}</dt><dd>{group.label}</dd></div>}
+                {project.industry && <div><dt>{fieldValue(copy, "industry", "Отрасль")}</dt><dd>{project.industry}</dd></div>}
+                <div><dt>{fieldValue(copy, "executor", "Исполнитель")}</dt><dd>{fieldValue(copy, "executorName", "ЗАО «ИВС-Сети»")}</dd></div>
               </dl>
               <div className={s.caseActions}>
-                <Link href={`/order/?project=${encodeURIComponent(project.title)}`} className={s.caseButton}>Обсудить похожий проект</Link>
-                <Link href="/projects/" className={s.caseBack}>← Все проекты</Link>
+                <Link href={`/order/?project=${encodeURIComponent(project.title)}`} className={s.caseButton}>{fieldValue(copy, "discuss", "Обсудить похожий проект")}</Link>
+                <Link href="/projects/" className={s.caseBack}>{fieldValue(copy, "back", "← Все проекты")}</Link>
               </div>
             </div>
           </div>
@@ -97,8 +100,8 @@ export default async function ProjectPage({ params }: Props) {
             </ul>
           ) : null}
         </article>
-        <Projects title="Актуальные проекты" />
-        <ContactsBlock title="Наши специалисты ответят на ваши вопросы" />
+        <Projects title={fieldValue(copy, "more", "Актуальные проекты")} />
+        <ContactsBlock title={fieldValue(copy, "contacts", "Наши специалисты ответят на ваши вопросы")} />
       </main>
       <Footer />
     </>

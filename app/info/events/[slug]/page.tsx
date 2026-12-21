@@ -8,6 +8,8 @@ import { Header } from "@/components/Header";
 import { legal } from "@/components/ivs-content";
 import { eventHref, eventsHref, formatEventDate, isUpcoming } from "@/components/events-data";
 import { findEventBySlug as findEvent, getEvents } from "@/lib/site-data";
+import { fieldValue } from "@/lib/site-copy-defaults";
+import { getSitePage } from "@/lib/site-copy";
 import p from "../../../projects/projects.module.css";
 import s from "../events.module.css";
 
@@ -30,6 +32,19 @@ export default async function EventPage({ params }: Props) {
   const upcoming = isUpcoming(event);
   const nextEvent = (await getEvents()).filter((item) => item.slug !== event.slug && isUpcoming(item)).sort((a, b) => a.date.localeCompare(b.date))[0];
   const full = Boolean(event.about?.length || event.program?.length);
+  const copy = (await getSitePage("news"))?.blocks.find((block) => block.id === "event");
+  const formCopy = {
+    name: fieldValue(copy, "name", "ФИО"),
+    phone: fieldValue(copy, "phone", "Телефон"),
+    email: fieldValue(copy, "email", "E-mail"),
+    company: fieldValue(copy, "company", "Компания"),
+    position: fieldValue(copy, "position", "Должность"),
+    comment: fieldValue(copy, "comment", "Комментарий"),
+    submit: fieldValue(copy, "submit", "Зарегистрироваться"),
+    sending: fieldValue(copy, "sending", "Отправляем…"),
+    sent: fieldValue(copy, "sent", "Регистрация принята. Мы свяжемся с вами по указанным контактам."),
+    note: fieldValue(copy, "note", "Участие бесплатное. Нажимая кнопку, вы отправляете регистрацию организаторам."),
+  };
 
   return (
     <>
@@ -37,7 +52,7 @@ export default async function EventPage({ params }: Props) {
       <main className={p.page}>
         <nav className={p.breadcrumbs} aria-label="Хлебные крошки">
           <Link href="/">Главная</Link><span aria-hidden="true">/</span>
-          <Link href={eventsHref}>Мероприятия</Link><span aria-hidden="true">/</span>
+          <Link href={eventsHref}>{fieldValue(copy, "crumb", "Мероприятия")}</Link><span aria-hidden="true">/</span>
           <span aria-current="page">{event.title}</span>
         </nav>
 
@@ -52,22 +67,22 @@ export default async function EventPage({ params }: Props) {
 
         <dl className={s.facts}>
           <div>
-            <dt>Дата</dt>
+            <dt>{fieldValue(copy, "date", "Дата")}</dt>
             <dd><time dateTime={event.date}>{formatEventDate(event.date)}</time></dd>
           </div>
           {event.venue && (
             <div>
-              <dt>Место</dt>
+              <dt>{fieldValue(copy, "venue", "Место")}</dt>
               <dd>{event.venue}</dd>
             </div>
           )}
           <div>
-            <dt>Формат</dt>
+            <dt>{fieldValue(copy, "format", "Формат")}</dt>
             <dd>{event.format}</dd>
           </div>
           <div>
-            <dt>Участие</dt>
-            <dd>Бесплатное</dd>
+            <dt>{fieldValue(copy, "access", "Участие")}</dt>
+            <dd>{fieldValue(copy, "free", "Бесплатное")}</dd>
           </div>
         </dl>
 
@@ -75,13 +90,13 @@ export default async function EventPage({ params }: Props) {
           <div>
             {event.about?.length ? (
               <section className={s.about}>
-                <h2>{upcoming ? "О мероприятии" : "Как это было"}</h2>
+                <h2>{upcoming ? fieldValue(copy, "about", "О мероприятии") : fieldValue(copy, "past", "Как это было")}</h2>
                 {event.about.map((text) => <p key={text}>{text}</p>)}
               </section>
             ) : null}
             {event.photos?.length ? (
-              <section className={s.gallery} aria-label="Фотоотчёт">
-                <h2>Фотоотчёт</h2>
+              <section className={s.gallery} aria-label={fieldValue(copy, "photos", "Фотоотчёт")}>
+                <h2>{fieldValue(copy, "photos", "Фотоотчёт")}</h2>
                 <ul>
                   {event.photos.map((src, index) => (
                     <li key={src}>
@@ -95,7 +110,7 @@ export default async function EventPage({ params }: Props) {
             ) : null}
             {event.program?.length ? (
               <section>
-                <h2 style={{ marginTop: event.about?.length || event.photos?.length ? 48 : 0 }}>Программа</h2>
+                <h2 style={{ marginTop: event.about?.length || event.photos?.length ? 48 : 0 }}>{fieldValue(copy, "program", "Программа")}</h2>
                 <ol className={s.program}>
                   {event.program.map((item) => (
                     <li key={item.time + item.title}>
@@ -111,17 +126,17 @@ export default async function EventPage({ params }: Props) {
             ) : null}
             {!full && (
               <section className={s.about}>
-                <p>Программа и итоги мероприятия опубликованы на его странице.</p>
-                <a className={s.source} href={event.sourceUrl} target="_blank" rel="noopener noreferrer">Страница мероприятия ↗</a>
+                <p>{fieldValue(copy, "external", "Программа и итоги мероприятия опубликованы на его странице.")}</p>
+                <a className={s.source} href={event.sourceUrl} target="_blank" rel="noopener noreferrer">{fieldValue(copy, "externalLink", "Страница мероприятия ↗")}</a>
               </section>
             )}
           </div>
 
           <aside className={s.aside}>
             <dl className={s.asideCard}>
-              {event.address && <><dt>Адрес</dt><dd>{event.address}</dd></>}
-              {event.partners && <><dt>Партнёры</dt><dd>{event.partners}</dd></>}
-              <dt>Организатор</dt><dd>ЗАО «ИВС-Сети»</dd>
+              {event.address && <><dt>{fieldValue(copy, "address", "Адрес")}</dt><dd>{event.address}</dd></>}
+              {event.partners && <><dt>{fieldValue(copy, "partners", "Партнёры")}</dt><dd>{event.partners}</dd></>}
+              <dt>{fieldValue(copy, "organizer", "Организатор")}</dt><dd>{fieldValue(copy, "organizerName", "ЗАО «ИВС-Сети»")}</dd>
             </dl>
           </aside>
         </div>
@@ -129,24 +144,24 @@ export default async function EventPage({ params }: Props) {
         {!upcoming && (
           <section className={s.invite} aria-labelledby="event-next">
             <div>
-              <h2 id="event-next">{nextEvent ? "Хотите на следующее мероприятие?" : "Ближайшее мероприятие готовится"}</h2>
+              <h2 id="event-next">{nextEvent ? fieldValue(copy, "nextTitle", "Хотите на следующее мероприятие?") : fieldValue(copy, "soonTitle", "Ближайшее мероприятие готовится")}</h2>
               <p>
-                Это мероприятие уже прошло. Оставьте контакты — пришлём приглашение и программу следующего, как только откроется регистрация.
+                {fieldValue(copy, "pastText", "Это мероприятие уже прошло. Оставьте контакты — пришлём приглашение и программу следующего, как только откроется регистрация.")}
               </p>
               {nextEvent && (
                 <p className={s.nextLink}>
-                  Ближайшее: <Link href={eventHref(nextEvent)}>{nextEvent.title}, {formatEventDate(nextEvent.date)}</Link>
+                  {fieldValue(copy, "nearest", "Ближайшее:")} <Link href={eventHref(nextEvent)}>{nextEvent.title}, {formatEventDate(nextEvent.date)}</Link>
                 </p>
               )}
             </div>
-            <EventRegistration eventSlug={event.slug} eventTitle="Следующее мероприятие" policyHref={legal.policy} agreementHref={legal.agreement} />
+            <EventRegistration eventSlug={event.slug} eventTitle="Следующее мероприятие" policyHref={legal.policy} agreementHref={legal.agreement} copy={formCopy} />
           </section>
         )}
 
         {upcoming && (
           <section className={s.registration} id="registration">
-            <h2>Регистрация</h2>
-            <EventRegistration eventSlug={event.slug} eventTitle={`${event.title}, ${formatEventDate(event.date)}`} policyHref={legal.policy} agreementHref={legal.agreement} />
+            <h2>{fieldValue(copy, "registration", "Регистрация")}</h2>
+            <EventRegistration eventSlug={event.slug} eventTitle={`${event.title}, ${formatEventDate(event.date)}`} policyHref={legal.policy} agreementHref={legal.agreement} copy={formCopy} />
           </section>
         )}
       </main>

@@ -12,10 +12,11 @@ import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { ReviewsWall } from "@/components/ReviewsWall";
 import { about, aboutPage, nav, partnersHref, type PartnerPage } from "@/components/ivs-content";
-import { fieldValue } from "@/lib/site-copy-defaults";
+import { fieldValue, type SiteBlock } from "@/lib/site-copy-defaults";
 import { getSitePage } from "@/lib/site-copy";
+import { applyMenuLabels } from "@/lib/site-menu";
 import { PendingBlock } from "@/components/PendingBlock";
-import { getPartners, getPartnerLogos, getRequisiteRows, type PartnerEntry } from "@/lib/site-data";
+import { getNav, getPartners, getPartnerLogos, getRequisiteRows, type PartnerEntry } from "@/lib/site-data";
 import s from "../../projects/projects.module.css";
 import c from "../company.module.css";
 
@@ -109,44 +110,46 @@ function Breadcrumbs({ trail }: { trail: { label: string; href?: string }[] }) {
   );
 }
 
-async function PartnerDetail({ partner }: { partner: PartnerPage | PartnerEntry }) {
+async function PartnerDetail({ partner, sectionLabel, partnersLabel, detail }: { partner: PartnerPage | PartnerEntry; sectionLabel: string; partnersLabel: string; detail?: SiteBlock }) {
   const logo = (await getPartnerLogos()).find((item) => item.name === partner.name);
   return (
     <article className={s.page}>
-      <Breadcrumbs trail={[{ label: sectionLabel, href: "/company/" }, { label: "Партнёры", href: partnersHref }, { label: partner.name }]} />
+      <Breadcrumbs trail={[{ label: sectionLabel, href: "/company/" }, { label: partnersLabel, href: partnersHref }, { label: partner.name }]} />
       <header className={s.head}><h1>{partner.name}</h1></header>
       <div className={c.partner}>
         <aside className={c.partnerAside}>
           {logo && <div className={c.partnerLogoBox}><img src={logo.logo} alt={partner.name} /></div>}
           {partner.site && (
             <a className={c.partnerSite} href={partner.site} target="_blank" rel="noopener noreferrer">
-              Официальный сайт: {partner.site.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}
+              {fieldValue(detail, "site", "Официальный сайт:")} {partner.site.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}
             </a>
           )}
           {/* кнопка «Заказать» → форма (письмо 10–11.12.2026); подпись как везде — «Задать вопрос» */}
           <Link className={c.partnerOrder} href={`/order/?service=${encodeURIComponent(partner.name)}`}>
-            Задать вопрос
+            {fieldValue(detail, "ask", "Задать вопрос")}
           </Link>
-          <Link className={c.partnerBack} href={partnersHref}>← Все партнёры</Link>
+          <Link className={c.partnerBack} href={partnersHref}>{fieldValue(detail, "back", "← Все партнёры")}</Link>
         </aside>
         <div className={c.partnerBody}>
-          {partner.blocks.length ? <PartnerText blocks={partner.blocks} /> : <p>{partner.name} — партнёр ЗАО «ИВС-Сети».</p>}
+          {partner.blocks.length ? <PartnerText blocks={partner.blocks} /> : <p>{fieldValue(detail, "fallback", "{партнёр} — партнёр ЗАО «ИВС-Сети».").replace("{партнёр}", partner.name)}</p>}
         </div>
       </div>
     </article>
   );
 }
 
-async function PartnersDirectory() {
+async function PartnersDirectory({ sectionLabel, head, pending }: { sectionLabel: string; head?: SiteBlock; pending: SiteBlock[] }) {
   const logos = await getPartnerLogos();
+  const title = fieldValue(head, "title", "Партнёры");
   return (
     <article className={s.page}>
-      <Breadcrumbs trail={[{ label: sectionLabel, href: "/company/" }, { label: "Партнёры" }]} />
+      <Breadcrumbs trail={[{ label: sectionLabel, href: "/company/" }, { label: title }]} />
       <header className={s.head}>
-        <h1>Партнёры</h1>
-        <p>Ведущие российские и мировые производители оборудования и программного обеспечения. Нажмите на логотип, чтобы узнать о партнёре подробнее.</p>
+        <h1>{title}</h1>
+        <p>{fieldValue(head, "text", "Ведущие российские и мировые производители оборудования и программного обеспечения. Нажмите на логотип, чтобы узнать о партнёре подробнее.")}</p>
       </header>
       <PartnersGrid partners={logos.map(({ name, logo, href }) => ({ name, logo, href }))} />
+      {pending.map((block) => <PendingBlock key={block.id} text={fieldValue(block, "text", "Разработка в процессе")} />)}
     </article>
   );
 }
@@ -184,10 +187,10 @@ async function AboutCompany({ label }: { label: string }) {
             <dt>{fieldValue(intro, "marketLabel", "на рынке ИТ")}</dt>
             <dd>{years} лет</dd>
           </div>
-          {about.numbers.map((item) => (
-            <div key={item.label}>
-              <dt>{item.label}</dt>
-              <dd>{item.value}</dd>
+          {[1, 2].map((index) => (
+            <div key={index}>
+              <dt>{fieldValue(intro, `stat${index}Label`, about.numbers[index - 1]?.label ?? "")}</dt>
+              <dd>{fieldValue(intro, `stat${index}Value`, about.numbers[index - 1]?.value ?? "")}</dd>
             </div>
           ))}
         </dl>
@@ -225,9 +228,9 @@ async function AboutCompany({ label }: { label: string }) {
   );
   return (
     <article className={s.page}>
-      <Breadcrumbs trail={[{ label }]} />
+      <Breadcrumbs trail={[{ label: fieldValue(intro, "title", label) }]} />
       <header className={s.head}>
-        <h1>{label}</h1>
+        <h1>{fieldValue(intro, "title", label)}</h1>
       </header>
       {(page?.blocks ?? []).map((block) => {
         if (block.id === "intro") return <div key={block.id}>{introBlock}</div>;
@@ -245,13 +248,21 @@ export default async function CompanyPage({ params }: Props) {
   const page = findPage(route);
   if (!page && !partner) notFound();
   const slug = route?.[0];
+  const [rawNav, shared, partnersCopy] = await Promise.all([getNav(), getSitePage("shared"), getSitePage("partners")]);
+  const menu = applyMenuLabels(rawNav, shared?.blocks.find((block) => block.kind === "header")).find((item) => item.kind === "menu" && item.href === "/company/");
+  const menuLabel = menu?.label ?? sectionLabel;
+  const partnersLabel = menu?.kind === "menu" ? menu.items.find((item) => item.href === partnersHref)?.label ?? "Партнёры" : "Партнёры";
 
   if (partner || !slug || slug === "partners") {
     return (
       <>
         <Header />
         <main>
-          {partner ? <PartnerDetail partner={partner} /> : slug === "partners" ? <PartnersDirectory /> : <AboutCompany label={page!.label} />}
+          {partner ? (
+            <PartnerDetail partner={partner} sectionLabel={menuLabel} partnersLabel={partnersLabel} detail={partnersCopy?.blocks.find((block) => block.id === "detail")} />
+          ) : slug === "partners" ? (
+            <PartnersDirectory sectionLabel={menuLabel} head={partnersCopy?.blocks.find((block) => block.id === "head")} pending={partnersCopy?.blocks.filter((block) => block.kind === "pending") ?? []} />
+          ) : <AboutCompany label={page!.label} />}
           <ContactsBlock />
         </main>
         <Footer />
@@ -261,20 +272,25 @@ export default async function CompanyPage({ params }: Props) {
 
   const reviews = slug === "reviews" ? await getReviews() : [];
   const vacancies = slug === "vacancy" ? await getVacancies() : [];
+  const pageCopy = await getSitePage(slug === "vacancy" ? "vacancy" : slug);
+  const head = pageCopy?.blocks.find((block) => block.id === "head");
+  const title = fieldValue(head, "title", page!.label);
+  const licensesCopy = pageCopy?.blocks.find((block) => block.id === "gallery");
 
   return (
     <>
       <Header />
       <main>
         <article className={s.page}>
-          <Breadcrumbs trail={[{ label: sectionLabel, href: "/company/" }, { label: page!.label }]} />
-          <header className={s.head}><h1>{page!.label}</h1></header>
+          <Breadcrumbs trail={[{ label: menuLabel, href: "/company/" }, { label: title }]} />
+          <header className={s.head}><h1>{title}</h1></header>
         </article>
 
         {slug === "reviews" && <ReviewsWall reviews={reviews} />}
         {slug === "vacancy" && <Vacancies vacancies={vacancies} />}
-        {slug === "licenses" && <LicensesGallery items={await getLicenses()} pdf={await getSoutPdf()} />}
+        {slug === "licenses" && <LicensesGallery items={await getLicenses()} pdf={await getSoutPdf()} copy={licensesCopy} />}
         {slug === "requisites" && <RequisitesCard rows={await getRequisiteRows()} />}
+        {pageCopy?.blocks.filter((block) => block.kind === "pending").map((block) => <PendingBlock key={block.id} text={fieldValue(block, "text", "Разработка в процессе")} />)}
         <ContactsBlock />
       </main>
       <Footer />
@@ -283,26 +299,28 @@ export default async function CompanyPage({ params }: Props) {
 }
 
 // Лицензии и СОУТ: скан открывается в новой вкладке; если скана нет — пустой лист с названием.
-function LicenseCard({ item }: { item: License }) {
+function LicenseCard({ item, openLabel, missingLabel }: { item: License; openLabel: string; missingLabel: string }) {
   const preview = item.thumb || (item.image && !/\.pdf(\?|$)/i.test(item.image) ? item.image : null);
   const sheet = preview
     ? <img src={preview} alt="" loading="lazy" />
-    : <span className={c.licenseBlank} aria-hidden="true">{item.image ? "Открыть PDF" : "Скан будет добавлен"}</span>;
+    : <span className={c.licenseBlank} aria-hidden="true">{item.image ? openLabel : missingLabel}</span>;
   const body = <><span className={c.licenseSheet}>{sheet}</span><span className={c.licenseTitle}>{item.title}</span></>;
   return item.image
     ? <a className={c.licenseCard} href={item.image} target="_blank" rel="noopener noreferrer">{body}</a>
     : <div className={c.licenseCard}>{body}</div>;
 }
 
-function LicensesGallery({ items, pdf }: { items: License[]; pdf: string | null }) {
+function LicensesGallery({ items, pdf, copy }: { items: License[]; pdf: string | null; copy?: SiteBlock }) {
   const main = items.filter((item) => item.group === "licenses");
   const sout = items.filter((item) => item.group === "sout");
+  const openLabel = fieldValue(copy, "open", "Открыть PDF");
+  const missingLabel = fieldValue(copy, "missing", "Скан будет добавлен");
   return (
     <section className={c.licenses}>
-      <div className={c.licenseGrid}>{main.map((item) => <LicenseCard key={item.id} item={item} />)}</div>
-      {sout.length > 0 && <h2 className={c.licenseGroup}>Специальная оценка условий труда</h2>}
-      {sout.length > 0 && <div className={c.licenseGrid}>{sout.map((item) => <LicenseCard key={item.id} item={item} />)}</div>}
-      {pdf && <a className={c.licensePdf} href={pdf} target="_blank" rel="noopener noreferrer">Сводная ведомость СОУТ, PDF ↗</a>}
+      <div className={c.licenseGrid}>{main.map((item) => <LicenseCard key={item.id} item={item} openLabel={openLabel} missingLabel={missingLabel} />)}</div>
+      {sout.length > 0 && <h2 className={c.licenseGroup}>{fieldValue(copy, "sout", "Специальная оценка условий труда")}</h2>}
+      {sout.length > 0 && <div className={c.licenseGrid}>{sout.map((item) => <LicenseCard key={item.id} item={item} openLabel={openLabel} missingLabel={missingLabel} />)}</div>}
+      {pdf && <a className={c.licensePdf} href={pdf} target="_blank" rel="noopener noreferrer">{fieldValue(copy, "pdf", "Сводная ведомость СОУТ, PDF ↗")}</a>}
     </section>
   );
 }

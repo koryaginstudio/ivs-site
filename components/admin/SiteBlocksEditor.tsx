@@ -6,6 +6,7 @@ import { saveSitePage } from "@/app/admin/actions";
 import { Grip, useDragOrder } from "./fields";
 import { beginAdminSave, finishAdminSave } from "./SaveOverlay";
 import type { SiteBlock } from "@/lib/site-copy-defaults";
+import type { SaveKind } from "./SaveOverlay";
 import a from "@/app/admin/admin.module.css";
 
 export function SiteBlocksEditor({ pageId, initial }: { pageId: string; initial: SiteBlock[] }) {
@@ -14,17 +15,17 @@ export function SiteBlocksEditor({ pageId, initial }: { pageId: string; initial:
   const [pending, start] = useTransition();
   const router = useRouter();
 
-  const persist = (next: SiteBlock[], message: string) => {
+  const persist = (next: SiteBlock[], message: string, kind: SaveKind = "save") => {
     setBlocks(next);
-    beginAdminSave("order");
+    beginAdminSave(kind);
     start(async () => {
       const result = await saveSitePage(pageId, next);
-      finishAdminSave({ ok: result.ok, kind: "order", message: result.ok ? message : result.error ?? "Не получилось сохранить." });
+      finishAdminSave({ ok: result.ok, kind, message: result.ok ? message : result.error ?? "Не получилось сохранить." });
       router.refresh();
     });
   };
 
-  const { handleProps, rowProps } = useDragOrder(blocks, (next) => persist(next, "Порядок блоков сохранён"));
+  const { handleProps, rowProps } = useDragOrder(blocks, (next) => persist(next, "Порядок блоков сохранён", "order"));
 
   const updateField = (blockId: string, key: string, value: string) => {
     setBlocks((current) => current.map((block) => block.id === blockId
@@ -41,11 +42,11 @@ export function SiteBlocksEditor({ pageId, initial }: { pageId: string; initial:
     };
     const next = [...blocks, block];
     setOpen(block.id);
-    persist(next, "Блок добавлен");
+    persist(next, "Блок добавлен", "save");
   };
 
   const removeBlock = (id: string) => {
-    persist(blocks.filter((block) => block.id !== id), "Блок удалён");
+    persist(blocks.filter((block) => block.id !== id), "Блок удалён", "delete");
   };
 
   return (

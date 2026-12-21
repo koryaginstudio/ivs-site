@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { OrderForm } from "@/components/OrderForm";
+import { PendingBlock } from "@/components/PendingBlock";
 import { legal, nav } from "@/components/ivs-content";
 import { fieldValue } from "@/lib/site-copy-defaults";
 import { getSitePage } from "@/lib/site-copy";
@@ -27,6 +28,7 @@ export default async function OrderPage({ searchParams }: { searchParams: Promis
   const project = Array.isArray(params.project) ? params.project[0] : params.project;
   const [page, phone] = await Promise.all([getSitePage("order"), getSiteContacts()]);
   const head = page?.blocks.find((block) => block.id === "head");
+  const form = page?.blocks.find((block) => block.id === "form");
 
   return (
     <>
@@ -51,7 +53,27 @@ export default async function OrderPage({ searchParams }: { searchParams: Promis
             projectTitle={project}
             policyHref={legal.policy}
             agreementHref={legal.agreement}
+            copy={{
+              project: fieldValue(form, "project", "Проект:"),
+              service: fieldValue(form, "service", "Услуга"),
+              consult: fieldValue(form, "consult", "Консультация по услугам"),
+              name: fieldValue(form, "name", "Имя"),
+              phone: fieldValue(form, "phone", "Телефон"),
+              email: fieldValue(form, "email", "E-mail"),
+              company: fieldValue(form, "company", "Компания"),
+              comment: fieldValue(form, "comment", "Комментарий"),
+              commentHint: fieldValue(form, "commentHint", "Коротко опишите задачу"),
+              projectHint: fieldValue(form, "projectHint", "Интересует похожий проект: {проект}"),
+              submit: fieldValue(form, "submit", "Отправить заявку"),
+              sending: fieldValue(form, "sending", "Отправляем…"),
+              sent: fieldValue(form, "sent", "Заявка отправлена. Мы свяжемся с вами в ближайшее время."),
+              note: fieldValue(form, "note", "Нажимая кнопку, вы отправляете заявку специалистам ЗАО «ИВС-Сети»."),
+              error: fieldValue(form, "error", "Не получилось отправить заявку. Попробуйте ещё раз."),
+            }}
           />
+        {page?.blocks.filter((block) => block.kind === "pending").map((block) => (
+          <PendingBlock key={block.id} text={fieldValue(block, "text", "Разработка в процессе")} />
+        ))}
         </div>
       </main>
       <Footer />

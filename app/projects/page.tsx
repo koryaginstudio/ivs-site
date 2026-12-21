@@ -32,7 +32,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
         <nav className={s.breadcrumbs} aria-label="Хлебные крошки">
           <Link href="/">Главная</Link>
           <span aria-hidden="true">/</span>
-          <span aria-current="page">Опыт</span>
+          <span aria-current="page">{fieldValue(head, "title", "Опыт")}</span>
         </nav>
 
         <header className={s.head}>
@@ -49,10 +49,21 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
             competencies: first(params.competencies) ?? "all",
             page: first(params.PAGEN_1) ?? "1",
           }}
+          labels={{
+            industry: fieldValue(head, "industry", "Отрасль"),
+            allIndustries: fieldValue(head, "allIndustries", "Все отрасли"),
+            competency: fieldValue(head, "competency", "Компетенция"),
+            allCompetencies: fieldValue(head, "allCompetencies", "Все компетенции"),
+            found: fieldValue(head, "found", "Найдено:"),
+            reset: fieldValue(head, "reset", "Сбросить фильтры"),
+            emptyTitle: fieldValue(head, "emptyTitle", "Проекты не найдены"),
+            emptyText: fieldValue(head, "emptyText", "Попробуйте изменить сочетание фильтров или посмотреть весь каталог."),
+            showAll: fieldValue(head, "showAll", "Показать все проекты"),
+          }}
         />
         {page?.blocks.filter((block) => block.kind === "pending").map((block) => <PendingBlock key={block.id} text={fieldValue(block, "text", "Разработка в процессе")} />)}
       </main>
-      <ContactsBlock title="Наши специалисты ответят на ваши вопросы" />
+      <ContactsBlock title={fieldValue(head, "contacts", "Наши специалисты ответят на ваши вопросы")} />
       <Footer />
     </>
   );

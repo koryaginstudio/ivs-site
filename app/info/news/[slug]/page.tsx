@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { formatNewsDate, getLatestNews, getNewsBySlug, kindLabel, newsItemHref } from "@/lib/news";
+import { fieldValue } from "@/lib/site-copy-defaults";
+import { getSitePage } from "@/lib/site-copy";
 import s from "../news.module.css";
 
 export const revalidate = 300;
@@ -34,6 +36,7 @@ export default async function NewsArticlePage({ params }: PageProps) {
   const index = items.findIndex((item) => item.slug === article.slug);
   const newer = index > 0 ? items[index - 1] : null;
   const older = index >= 0 && index < items.length - 1 ? items[index + 1] : null;
+  const copy = (await getSitePage("news"))?.blocks.find((block) => block.id === "article");
 
   return (
     <>
@@ -42,9 +45,9 @@ export default async function NewsArticlePage({ params }: PageProps) {
         <nav className={s.breadcrumbs} aria-label="Хлебные крошки">
           <Link href="/">Главная</Link>
           <span aria-hidden="true">/</span>
-          <Link href="/info/news/">Новости</Link>
+          <Link href="/info/news/">{fieldValue(copy, "crumb", "Новости")}</Link>
           <span aria-hidden="true">/</span>
-          <span aria-current="page">Материал</span>
+          <span aria-current="page">{fieldValue(copy, "material", "Материал")}</span>
         </nav>
 
         <article>
@@ -80,11 +83,11 @@ export default async function NewsArticlePage({ params }: PageProps) {
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                   <path d="m15 18-6-6 6-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
-                Все новости и мероприятия
+                {fieldValue(copy, "back", "Все новости и мероприятия")}
               </Link>
               {article.sourceUrl ? (
                 <a href={article.sourceUrl} target="_blank" rel="noopener noreferrer" className={s.sourceLink}>
-                  Оригинал на ivs-corp.ru
+                  {fieldValue(copy, "source", "Оригинал на ivs-corp.ru")}
                   <span aria-hidden="true">↗</span>
                 </a>
               ) : null}
@@ -96,13 +99,13 @@ export default async function NewsArticlePage({ params }: PageProps) {
           <nav className={s.articleNav} aria-label="Соседние публикации">
             {newer ? (
               <Link href={newsItemHref(newer.slug)} className={s.articleNavLink}>
-                <span>Предыдущий материал</span>
+                <span>{fieldValue(copy, "prev", "Предыдущий материал")}</span>
                 <strong>{newer.title}</strong>
               </Link>
             ) : <span />}
             {older ? (
               <Link href={newsItemHref(older.slug)} className={`${s.articleNavLink} ${s.articleNavNext}`}>
-                <span>Следующий материал</span>
+                <span>{fieldValue(copy, "next", "Следующий материал")}</span>
                 <strong>{older.title}</strong>
               </Link>
             ) : null}

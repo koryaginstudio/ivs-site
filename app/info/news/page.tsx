@@ -49,7 +49,7 @@ export default async function NewsPage() {
                 <h2>{featured.title}</h2>
                 {featured.excerpt ? <span className={s.featuredExcerpt}>{featured.excerpt}</span> : null}
                 <span className={s.readMore}>
-                  {featured.kind === "event" ? "Смотреть мероприятие" : "Читать материал"}
+                  {featured.kind === "event" ? fieldValue(head, "event", "Смотреть мероприятие") : fieldValue(head, "article", "Читать материал")}
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                     <path d="M7 17 17 7M8 7h9v9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
@@ -61,7 +61,7 @@ export default async function NewsPage() {
             </Link>
           </article>
         ) : (
-          <p className={s.empty}>Публикации скоро появятся.</p>
+          <p className={s.empty}>{fieldValue(head, "empty", "Публикации скоро появятся.")}</p>
         )}
 
         <NewsArchive items={items} />

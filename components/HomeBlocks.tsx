@@ -1,5 +1,6 @@
 import { getReviews } from "@/lib/company-content";
 import { getNav, getPartnerLogos } from "@/lib/site-data";
+import { getSitePage } from "@/lib/site-copy";
 import { fieldValue, type SiteBlock } from "@/lib/site-copy-defaults";
 import { About } from "@/components/About";
 import { Cards } from "@/components/Cards";
@@ -13,8 +14,9 @@ import { Reviews } from "@/components/Reviews";
 import { Services } from "@/components/Services";
 
 export async function HomeBlocks({ blocks }: { blocks: SiteBlock[] }) {
-  const [reviews, nav, partnerLogos] = await Promise.all([getReviews(), getNav(), getPartnerLogos()]);
+  const [reviews, nav, partnerLogos, servicesPage] = await Promise.all([getReviews(), getNav(), getPartnerLogos(), getSitePage("services")]);
   const mega = nav.find((item) => item.kind === "mega");
+  const askLabel = fieldValue(servicesPage?.blocks.find((block) => block.id === "head"), "ask", "Задать вопрос");
 
   return (
     <>
@@ -23,7 +25,7 @@ export async function HomeBlocks({ blocks }: { blocks: SiteBlock[] }) {
         if (block.kind === "industries") return <Cards key={block.id} copy={block} />;
         if (block.kind === "about") return <About key={block.id} copy={block} />;
         if (block.kind === "services" && mega?.kind === "mega" && mega.groups.length > 0) {
-          return <Services key={block.id} label={fieldValue(block, "title", mega.label)} href={mega.href} groups={mega.groups} allLabel={fieldValue(block, "button", "Все компетенции")} />;
+          return <Services key={block.id} label={fieldValue(block, "title", mega.label)} href={mega.href} groups={mega.groups} allLabel={fieldValue(block, "button", "Все компетенции")} askLabel={askLabel} />;
         }
         if (block.kind === "projects") return <Projects key={block.id} title={fieldValue(block, "title", "Опыт")} allLabel={fieldValue(block, "button", "Все проекты")} />;
         if (block.kind === "partners" && partnerLogos.length > 0) {

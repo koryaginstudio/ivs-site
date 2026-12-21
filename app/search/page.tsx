@@ -53,7 +53,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
             <p className={s.staticLead}>{fieldValue(head, "hint", "Введите минимум две буквы - найду услуги, проекты, новости и страницы.")}</p>
           ) : results.length === 0 ? (
             <p className={s.staticLead}>
-              По запросу «{query}» ничего не нашлось. Попробуйте короче: «ЦОД», «безопасность», «1С», «сети».
+              {fieldValue(head, "empty", "По запросу «{запрос}» ничего не нашлось. Попробуйте короче: «ЦОД», «безопасность», «1С», «сети».").replace("{запрос}", query)}
             </p>
           ) : (
             <>

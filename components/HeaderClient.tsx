@@ -24,7 +24,7 @@ function Chevron() {
 }
 
 // Меню приходит пропсом от серверной обёртки Header — с правками из админки.
-export function HeaderClient({ nav, phone = defaultPhone }: { nav: NavItem[]; phone?: { label: string; href: string } }) {
+export function HeaderClient({ nav, phone = defaultPhone, email = "info@ivs-corp.ru", searchPlaceholder = "Поиск по сайту", askLabel = "Задать вопрос" }: { nav: NavItem[]; phone?: { label: string; href: string }; email?: string; searchPlaceholder?: string; askLabel?: string }) {
   const router = useRouter();
   const [open, setOpen] = useState<string | null>(null);
   const [sheet, setSheet] = useState(false);
@@ -201,7 +201,7 @@ export function HeaderClient({ nav, phone = defaultPhone }: { nav: NavItem[]; ph
                 </ul>
                 {/* плашка «Задать вопрос» вместо перехода к проектам (письмо заказчика 24.11.2026) */}
                 <a href={orderHref(item.groups[group].label)} onClick={close} className={s.megaOrder}>
-                  Задать вопрос
+                  {askLabel}
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                     <path d="M7 17 17 7M8 7h9v9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
@@ -266,7 +266,7 @@ export function HeaderClient({ nav, phone = defaultPhone }: { nav: NavItem[]; ph
             <circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" strokeWidth="2.2" />
             <path d="m15.5 15.5 5 5" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
           </svg>
-          <input className={s.searchInput} type="search" name="q" placeholder="Поиск по сайту" aria-label="Поиск по сайту" />
+          <input className={s.searchInput} type="search" name="q" placeholder={searchPlaceholder} aria-label={searchPlaceholder} />
         </form>
 
         <div className={s.actions}>
@@ -299,8 +299,8 @@ export function HeaderClient({ nav, phone = defaultPhone }: { nav: NavItem[]; ph
               className={s.searchInput}
               type="search"
               name="q"
-              placeholder="Поиск по сайту"
-              aria-label="Поиск по сайту"
+              placeholder={searchPlaceholder}
+              aria-label={searchPlaceholder}
               tabIndex={sheet ? 0 : -1}
             />
           </form>
@@ -331,7 +331,7 @@ export function HeaderClient({ nav, phone = defaultPhone }: { nav: NavItem[]; ph
                             </summary>
                             <ul>
                               {g.items.map(l => <li key={l.href}><a href={l.href} tabIndex={sheet ? 0 : -1} onMouseDown={keepPointerFromScrolling}>{l.label}</a></li>)}
-                              <li><a href={orderHref(g.label)} className={s.sheetOrder} tabIndex={sheet ? 0 : -1}>Задать вопрос ↗</a></li>
+                              <li><a href={orderHref(g.label)} className={s.sheetOrder} tabIndex={sheet ? 0 : -1}>{askLabel} ↗</a></li>
                             </ul>
                           </details>
                         </li>
@@ -346,8 +346,8 @@ export function HeaderClient({ nav, phone = defaultPhone }: { nav: NavItem[]; ph
             <a href={phone.href} className={s.sheetPhone} tabIndex={sheet ? 0 : -1}>
               {phone.label}
             </a>
-            <a href="mailto:info@ivs-corp.ru" className={s.sheetMail} tabIndex={sheet ? 0 : -1}>
-              info@ivs-corp.ru
+            <a href={`mailto:${email}`} className={s.sheetMail} tabIndex={sheet ? 0 : -1}>
+              {email}
             </a>
           </div>
         </nav>

@@ -32,7 +32,7 @@ function subserviceLabel(count: number) {
 type Group = NavGroup & { icon?: DirectionIcon; video?: string; poster?: string };
 
 // Направления приходят пропсом со страницы — с правками из админки (иконка, видео, состав).
-export function Services({ label = "Компетенции", href = "/services/", groups, allLabel = "Все компетенции" }: { label?: string; href?: string; groups: Group[]; allLabel?: string }) {
+export function Services({ label = "Компетенции", href = "/services/", groups, allLabel = "Все компетенции", askLabel = "Задать вопрос" }: { label?: string; href?: string; groups: Group[]; allLabel?: string; askLabel?: string }) {
   const services = { kind: "mega" as const, label, href, groups };
   const previews = groups.map((group, index) => ({ ...basePreviews[index % basePreviews.length], ...(group.video ? { video: group.video, project: group.label } : {}), ...(group.poster ? { poster: group.poster } : {}) }));
   const [active, setActive] = useState(0);
@@ -257,7 +257,7 @@ export function Services({ label = "Компетенции", href = "/services/"
                         ))}
                       </ul>
                       <a className={styles.directionLink} href={orderHref(group.label)} tabIndex={isOpen ? 0 : -1}>
-                        Задать вопрос
+                        {askLabel}
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                           <path d="M7 17 17 7M8 7h9v9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
                         </svg>

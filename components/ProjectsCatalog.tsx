@@ -33,8 +33,19 @@ function pluralProjects(count: number): string {
   return "проектов";
 }
 
-export function ProjectsCatalog({ competencyFilters, projects, initialFilters, industries = [] }: { competencyFilters: ProjectFilterOption[]; projects: ProjectPost[]; initialFilters: Filters; industries?: IndustryGroup[] }) {
+export function ProjectsCatalog({ competencyFilters, projects, initialFilters, industries = [], labels }: { competencyFilters: ProjectFilterOption[]; projects: ProjectPost[]; initialFilters: Filters; industries?: IndustryGroup[]; labels?: { industry?: string; allIndustries?: string; competency?: string; allCompetencies?: string; found?: string; reset?: string; emptyTitle?: string; emptyText?: string; showAll?: string } }) {
   const [filters, setFilters] = useState<Filters>(initialFilters);
+  const copy = {
+    industry: labels?.industry ?? "Отрасль",
+    allIndustries: labels?.allIndustries ?? "Все отрасли",
+    competency: labels?.competency ?? "Компетенция",
+    allCompetencies: labels?.allCompetencies ?? "Все компетенции",
+    found: labels?.found ?? "Найдено:",
+    reset: labels?.reset ?? "Сбросить фильтры",
+    emptyTitle: labels?.emptyTitle ?? "Проекты не найдены",
+    emptyText: labels?.emptyText ?? "Попробуйте изменить сочетание фильтров или посмотреть весь каталог.",
+    showAll: labels?.showAll ?? "Показать все проекты",
+  };
   const topRef = useRef<HTMLElement>(null);
 
   // В адресе группа хранится slug-ом; старые ссылки с id отрасли (?industries=95) тоже работают.
@@ -87,25 +98,25 @@ export function ProjectsCatalog({ competencyFilters, projects, initialFilters, i
     <section className={s.catalog} aria-label="Опыт: реализованные проекты" ref={topRef}>
       <div className={s.filters}>
         <FilterSelect
-          label="Отрасль"
+          label={copy.industry}
           value={industryValue}
           onChange={(value) => changeFilter("industries", value)}
-          allLabel="Все отрасли"
+          allLabel={copy.allIndustries}
           options={industries.map((item) => ({ value: item.slug, label: item.label }))}
         />
         <FilterSelect
-          label="Компетенция"
+          label={copy.competency}
           value={filters.competencies}
           onChange={(value) => changeFilter("competencies", value)}
-          allLabel="Все компетенции"
+          allLabel={copy.allCompetencies}
           options={competencyFilters.map((item) => ({ value: String(item.id), label: item.label }))}
         />
       </div>
 
       <div className={s.resultBar}>
-        <p aria-live="polite">Найдено: <strong>{filtered.length}</strong> {pluralProjects(filtered.length)}</p>
+        <p aria-live="polite">{copy.found} <strong>{filtered.length}</strong> {pluralProjects(filtered.length)}</p>
         <button type="button" className={s.reset} onClick={reset} disabled={!hasFilters && page === 1}>
-          Сбросить фильтры
+          {copy.reset}
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
             <path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
           </svg>
@@ -135,9 +146,9 @@ export function ProjectsCatalog({ competencyFilters, projects, initialFilters, i
         </ul>
       ) : (
         <div className={s.empty}>
-          <h2>Проекты не найдены</h2>
-          <p>Попробуйте изменить сочетание фильтров или посмотреть весь каталог.</p>
-          <button type="button" onClick={reset}>Показать все проекты</button>
+          <h2>{copy.emptyTitle}</h2>
+          <p>{copy.emptyText}</p>
+          <button type="button" onClick={reset}>{copy.showAll}</button>
         </div>
       )}
 

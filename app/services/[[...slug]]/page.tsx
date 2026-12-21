@@ -4,9 +4,10 @@ import { notFound } from "next/navigation";
 import { nav, orderHref } from "@/components/ivs-content";
 import type { ServiceBlock } from "@/components/service-pages-data";
 import { DIRECTION_ICONS } from "@/components/direction-icons";
-import { getServiceGroups, getServicePage } from "@/lib/site-data";
+import { getNav, getServiceGroups, getServicePage } from "@/lib/site-data";
 import { fieldValue } from "@/lib/site-copy-defaults";
 import { getSitePage } from "@/lib/site-copy";
+import { applyMenuLabels } from "@/lib/site-menu";
 import { PendingBlock } from "@/components/PendingBlock";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
@@ -72,8 +73,10 @@ export default async function ServicePage({ params }: Props) {
   const { href, group, item, title, groups } = await resolve(slug);
   if (slug?.length && !group) notFound();
   const { blocks: description, html: descriptionHtml, photo } = await getServicePage(href);
-  const servicesCopy = await getSitePage("services");
-  const askLabel = fieldValue(servicesCopy?.blocks.find((block) => block.id === "head"), "ask", "Задать вопрос");
+  const [servicesCopy, shared, rawNav] = await Promise.all([getSitePage("services"), getSitePage("shared"), getNav()]);
+  const head = servicesCopy?.blocks.find((block) => block.id === "head");
+  const askLabel = fieldValue(head, "ask", "Задать вопрос");
+  const menuLabel = applyMenuLabels(rawNav, shared?.blocks.find((block) => block.kind === "header")).find((item) => item.kind === "mega")?.label ?? sectionLabel;
 
   const mapping = serviceProjects as Record<string, string[]>;
   const selectedSlugs = item ? mapping[href] ?? [] : group ? group.items.flatMap((entry) => mapping[entry.href] ?? []) : [];
@@ -86,7 +89,7 @@ export default async function ServicePage({ params }: Props) {
       <main className={styles.page}>
         <nav className={styles.breadcrumbs} aria-label="Хлебные крошки">
           <Link href="/">Главная</Link><span>/</span>
-          {group ? <Link href="/services/">{sectionLabel}</Link> : <span>{sectionLabel}</span>}
+          {group ? <Link href="/services/">{menuLabel}</Link> : <span>{menuLabel}</span>}
           {group && <><span>/</span>{item ? <Link href={group.href}>{group.label}</Link> : <span>{group.label}</span>}</>}
           {item && <><span>/</span><span aria-current="page">{item.label}</span></>}
         </nav>
@@ -119,7 +122,7 @@ export default async function ServicePage({ params }: Props) {
                 <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <rect x="3" y="4" width="18" height="16" rx="3" /><circle cx="9" cy="10" r="2" /><path d="m21 16-5-5-9 9" />
                 </svg>
-                <figcaption>Фото направления</figcaption>
+                <figcaption>{fieldValue(head, "photo", "Фото направления")}</figcaption>
               </figure>
             )}
             <div className={styles.content}>
@@ -130,7 +133,7 @@ export default async function ServicePage({ params }: Props) {
               )}
               {!item && (
                 <section aria-label="Состав направления">
-                  <h2>Что входит в направление</h2>
+                  <h2>{fieldValue(head, "includes", "Что входит в направление")}</h2>
                   <ul className={styles.subtypes}>
                     {group.items.map((sub) => (
                       <li key={sub.href}><Link href={sub.href}>{sub.label}<span aria-hidden="true">↗︎</span></Link></li>
@@ -148,21 +151,20 @@ export default async function ServicePage({ params }: Props) {
                   ) : (
                     <div className={styles.description}>
                       <p className={styles.lead}>
-                        Услуга входит в направление «{group.label}». Состав и сроки работ специалисты ЗАО «ИВС-Сети»
-                        подберут под вашу задачу — оставьте заявку или позвоните нам.
+                        {fieldValue(head, "fallback", "Услуга входит в направление «{направление}». Состав и сроки работ специалисты ЗАО «ИВС-Сети» подберут под вашу задачу — оставьте заявку или позвоните нам.").replace("{направление}", group.label)}
                       </p>
                     </div>
                   )}
-                  <section className={styles.cta} aria-label="Задать вопрос">
+                  <section className={styles.cta} aria-label={fieldValue(head, "ctaButton", "Задать вопрос")}>
                     <div>
-                      <h2>Обсудим вашу задачу</h2>
-                      <p>Оставьте заявку — свяжемся в ближайшее время и ответим на вопросы.</p>
+                      <h2>{fieldValue(head, "ctaTitle", "Обсудим вашу задачу")}</h2>
+                      <p>{fieldValue(head, "ctaText", "Оставьте заявку — свяжемся в ближайшее время и ответим на вопросы.")}</p>
                     </div>
-                    <Link href={orderHref(title)} className={styles.button}>Задать вопрос</Link>
+                    <Link href={orderHref(title)} className={styles.button}>{fieldValue(head, "ctaButton", "Задать вопрос")}</Link>
                   </section>
                   {group.items.length > 1 && (
-                    <section aria-label="Другие услуги направления">
-                      <h2>Другие услуги направления</h2>
+                    <section aria-label={fieldValue(head, "other", "Другие услуги направления")}>
+                      <h2>{fieldValue(head, "other", "Другие услуги направления")}</h2>
                       <ul className={styles.subtypes}>
                         {group.items.filter((sub) => sub.href !== href).map((sub) => (
                           <li key={sub.href}><Link href={sub.href}>{sub.label}<span aria-hidden="true">↗︎</span></Link></li>
@@ -186,13 +188,13 @@ export default async function ServicePage({ params }: Props) {
                   </div>
                 </section>
               )}
-              <Link href={item ? group.href : "/services/"} className={styles.back}>← Назад к списку</Link>
+              <Link href={item ? group.href : "/services/"} className={styles.back}>{fieldValue(head, "back", "← Назад к списку")}</Link>
             </div>
           </div>
         )}
       </main>
       {servicesCopy?.blocks.filter((block) => block.kind === "pending").map((block) => <PendingBlock key={block.id} text={fieldValue(block, "text", "Разработка в процессе")} />)}
-      <ContactsBlock title="Наши специалисты ответят на ваши вопросы" />
+      <ContactsBlock title={fieldValue(head, "contacts", "Наши специалисты ответят на ваши вопросы")} />
       <Footer />
     </>
   );

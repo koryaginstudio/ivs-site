@@ -3,30 +3,31 @@ import { getNav } from "@/lib/site-data";
 import { fieldValue } from "@/lib/site-copy-defaults";
 import { getSitePage } from "@/lib/site-copy";
 import { getSiteContacts } from "@/lib/site-contacts";
+import { applyMenuLabels } from "@/lib/site-menu";
 import s from "../app/home.module.css";
 import { BackToTop } from "./BackToTop";
 
 // Футер: тёмная подложка (surface-inverse из ДС), разделы и контакты — как на ivs-corp.ru.
 // Документы — реальные ссылки старого сайта (проверены 20.11). «Использование cookie» -
 // наша страница /cookie/: отдельного документа у ИВС нет, текст взят из их cookie-уведомления.
-const legalDocs = [
-  { label: "Политика обработки персональных данных", href: "/policy/" },
-  { label: "Согласие на обработку персональных данных", href: "/agreement/" },
-  { label: "Использование cookie", href: "/cookie/" },
-  { label: "Реквизиты компании", href: "/company/requisites/" },
-  {
-    label: "Сведения о СОУТ",
-    href: "https://ivs-corp.ru/upload/%D0%A1%D0%92%D0%9E%D0%94%D0%9D%D0%90%D0%AF%20%D0%92%D0%95%D0%94%D0%9E%D0%9C%D0%9E%D0%A1%D0%A2%D0%AC%20%D0%A1%D0%9E%D0%A3%D0%A2%20%D0%97%D0%90%D0%9E%20%D0%98%D0%92%D0%A1%20%D0%A1%D0%95%D0%A2%D0%98%2018.04.24.pdf",
-  },
-];
+const soutHref = "https://ivs-corp.ru/upload/%D0%A1%D0%92%D0%9E%D0%94%D0%9D%D0%90%D0%AF%20%D0%92%D0%95%D0%94%D0%9E%D0%9C%D0%9E%D0%A1%D0%A2%D0%AC%20%D0%A1%D0%9E%D0%A3%D0%A2%20%D0%97%D0%90%D0%9E%20%D0%98%D0%92%D0%A1%20%D0%A1%D0%95%D0%A2%D0%98%2018.04.24.pdf";
 
 export async function Footer() {
-  const [nav, contacts, shared] = await Promise.all([getNav(), getSiteContacts(), getSitePage("shared")]);
+  const [rawNav, contacts, shared] = await Promise.all([getNav(), getSiteContacts(), getSitePage("shared")]);
   const footer = shared?.blocks.find((block) => block.kind === "footer");
+  const header = shared?.blocks.find((block) => block.kind === "header");
+  const nav = applyMenuLabels(rawNav, header);
   const company = nav.find((n) => n.kind === "menu" && n.href === "/company/");
   const services = nav.find((n) => n.kind === "mega");
   const companyItems = company?.kind === "menu" ? company.items : [];
   const serviceGroups = services?.kind === "mega" ? services.groups : [];
+  const legalDocs = [
+    { label: fieldValue(footer, "policy", "Политика обработки персональных данных"), href: "/policy/" },
+    { label: fieldValue(footer, "agreement", "Согласие на обработку персональных данных"), href: "/agreement/" },
+    { label: fieldValue(footer, "cookie", "Использование cookie"), href: "/cookie/" },
+    { label: fieldValue(footer, "requisites", "Реквизиты компании"), href: "/company/requisites/" },
+    { label: fieldValue(footer, "sout", "Сведения о СОУТ"), href: soutHref },
+  ];
 
   return (
     <footer className={s.footer}>
@@ -53,8 +54,8 @@ export async function Footer() {
             ))}
           </nav>
 
-          <nav className={s.footerCol} aria-label="Компетенции">
-            <span className={s.footerColTitle}>Компетенции</span>
+          <nav className={s.footerCol} aria-label={services?.label ?? "Компетенции"}>
+            <span className={s.footerColTitle}>{services?.label ?? "Компетенции"}</span>
             {serviceGroups.map((g) => (
               <a key={g.label} href={g.href} className={s.footerLink}>
                 {g.label}
@@ -93,7 +94,7 @@ export async function Footer() {
           <span>
             © 1990–{new Date().getFullYear()} {requisites.name}
           </span>
-          <BackToTop />
+          <BackToTop label={fieldValue(footer, "top", "Наверх")} />
         </div>
       </div>
     </footer>
