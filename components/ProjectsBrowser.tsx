@@ -1,6 +1,6 @@
 "use client";
 
-import { ResponsivePhoto } from "@/components/ResponsivePhoto";
+import { CoverPhoto } from "@/components/CoverPhoto";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ProjectPost } from "@/lib/projects";
 import { type IndustryGroup } from "@/lib/project-filters";
@@ -190,7 +190,7 @@ export function ProjectsBrowser({ projects, industries = [] }: { projects: Proje
             <li key={p.slug} style={{ "--i": i } as React.CSSProperties}>
               <a href={"/projects/" + p.slug + "/"} className={s.projCard}>
                 <span className={s.projMedia}>
-                  {p.image ? <ResponsivePhoto src={p.image} alt="" size="card" /> : null}
+                  {p.image ? <CoverPhoto src={p.image} alt="" size="card" /> : null}
                 </span>
                 <span className={s.projMeta}>
                   {industries.find((group) => p.industryId != null && group.industryIds.includes(p.industryId)) ? <span className={s.projIndustry}>{industries.find((group) => p.industryId != null && group.industryIds.includes(p.industryId))!.label}</span> : null}

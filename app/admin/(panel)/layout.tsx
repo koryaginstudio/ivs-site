@@ -33,6 +33,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
             {collections.filter((col) => col.group === group && !col.hidden).map((col) => (
               <SideLink key={col.key} href={`/admin/${col.key}`} icon={col.icon} label={col.title} />
             ))}
+            {group === "Контент" ? <SideLink href="/admin/requests" icon="mail" label="Заявки с сайта" /> : null}
           </nav>
         ))}
         <div className={a.navGroup}>

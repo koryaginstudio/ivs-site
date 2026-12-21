@@ -75,6 +75,16 @@ export async function saveEventRegistration(input: Omit<EventRegistration, "id" 
   return item;
 }
 
+export async function listOrderRequests() {
+  return readStore<OrderRequest[]>(ORDER_KEY, []);
+}
+
+export async function deleteOrderRequest(id: string) {
+  if (!supabaseConfigured()) throw new Error("Supabase не подключён");
+  const items = await readStore<OrderRequest[]>(ORDER_KEY, []);
+  await writeStore(ORDER_KEY, items.filter((item) => item.id !== id));
+}
+
 export async function listEventRegistrations(eventSlug: string) {
   const items = await readStore<EventRegistration[]>(EVENT_KEY, []);
   return items.filter((item) => item.eventSlug === eventSlug);

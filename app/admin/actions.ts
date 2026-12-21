@@ -298,3 +298,14 @@ export async function deleteRegistration(form: FormData) {
   if (!written.ok) redirect(`${back}?error=${encodeURIComponent(written.error)}`);
   redirect(`${back}?saved=1`);
 }
+
+export async function deleteOrderRequest(form: FormData) {
+  await requireAdmin();
+  const id = String(form.get("id") ?? "");
+  const back = "/admin/requests";
+  if (!id) redirect(back);
+  const { deleteOrderRequest: remove } = await import("@/lib/admin/submissions");
+  const written = await tryWrite(async () => remove(id));
+  if (!written.ok) redirect(`${back}?error=${encodeURIComponent(written.error)}`);
+  redirect(`${back}?saved=1`);
+}

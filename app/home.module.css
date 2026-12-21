@@ -1704,6 +1704,11 @@
   transition: transform var(--dur-hover) var(--ease-hover);
 }
 
+.projMedia img[data-fit="contain"] {
+  object-fit: contain;
+  background: var(--surface-200);
+}
+
 .projMeta {
   display: flex;
   align-items: center;
