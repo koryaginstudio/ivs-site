@@ -43,12 +43,12 @@ function BlockPreview({ pageId, block, stamp }: { pageId: string; block: SiteBlo
     const fit = () => {
       const doc = view.current?.contentDocument;
       if (!doc?.body) return;
-      const next = Math.ceil(Math.max(doc.body.scrollHeight, doc.documentElement.scrollHeight, 240));
+      const next = Math.ceil(Math.max(doc.body.scrollHeight, doc.body.offsetHeight, 240));
       setContentHeight((current) => (Math.abs(current - next) > 2 ? next : current));
     };
     fit();
     const timer = window.setInterval(fit, 350);
-    const stop = window.setTimeout(() => window.clearInterval(timer), 5000);
+    const stop = window.setTimeout(() => window.clearInterval(timer), 8000);
     return () => {
       window.clearInterval(timer);
       window.clearTimeout(stop);
@@ -75,7 +75,7 @@ function BlockPreview({ pageId, block, stamp }: { pageId: string; block: SiteBlo
         onLoad={() => {
           const doc = view.current?.contentDocument;
           if (!doc?.body) return;
-          setContentHeight(Math.ceil(Math.max(doc.body.scrollHeight, doc.documentElement.scrollHeight, 240)));
+          setContentHeight(Math.ceil(Math.max(doc.body.scrollHeight, doc.body.offsetHeight, 240)));
         }}
         style={{ width: 1440, height: contentHeight, transform: `scale(${scale})` }}
       />
