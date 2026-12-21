@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { orderHref, phone, type NavItem } from "@/components/ivs-content";
-import { ScrollReset } from "@/components/ScrollReset";
 import { DIRECTION_ICONS, SERVICE_GROUP_ICONS } from "@/components/direction-icons";
 import s from "../app/home.module.css";
 
@@ -216,7 +215,6 @@ export function HeaderClient({ nav }: { nav: NavItem[] }) {
 
   return (
     <header className={s.header} ref={root}>
-      <ScrollReset />
       <div className={s.bar}>
         <a href="/" className={s.logo} aria-label="ИВС-СЕТИ — на главную">
           {/* актуальный знак компании: градиентный квадрат с микросхемой (файл Антона, 23.11) */}
