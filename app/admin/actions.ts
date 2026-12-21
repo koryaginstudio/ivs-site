@@ -299,12 +299,23 @@ export async function deleteRegistration(form: FormData) {
   redirect(`${back}?saved=1`);
 }
 
-export async function saveSitePage(pageId: string, blocks: { id: string; kind: string; title: string; fields: { key: string; label: string; value: string; multiline?: boolean }[] }[]) {
+export async function saveSitePage(pageId: string, blocks: { id: string; kind: string; title: string; fields: { key: string; label: string; value: string; multiline?: boolean }[]; hidden?: boolean; buttons?: import("@/lib/site-copy-defaults").SiteButton[] }[]) {
   await requireAdmin();
   const { getSitePages } = await import("@/lib/site-copy");
+  const { cleanButton, hasButtonEditor } = await import("@/lib/site-copy-defaults");
   const pages = await getSitePages();
   if (!pages.some((page) => page.id === pageId)) return { ok: false, error: "Такой страницы нет." };
-  const next = pages.map((page) => (page.id === pageId ? { ...page, blocks } : page));
+  const clean = blocks.map((block) => ({
+    id: block.id,
+    kind: block.kind,
+    title: block.title,
+    fields: block.fields,
+    hidden: pageId === "home" ? Boolean(block.hidden) : undefined,
+    buttons: hasButtonEditor(pageId, block) && Array.isArray(block.buttons)
+      ? block.buttons.slice(0, 8).map((item, index) => cleanButton(item, `button-${index + 1}`))
+      : undefined,
+  }));
+  const next = pages.map((page) => (page.id === pageId ? { ...page, blocks: clean } : page));
   const written = await tryWrite(async () => writeStore("site-blocks", next));
   if (!written.ok) return written;
   refreshSite();

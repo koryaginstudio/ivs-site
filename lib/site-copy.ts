@@ -1,51 +1,81 @@
 import "server-only";
 import { readStore } from "@/lib/admin/store";
 import {
+  buttonsOf,
   defaultSitePages,
   findBlock,
   findPage,
+  hasButtonEditor,
   type SiteBlock,
   type SitePage,
 } from "@/lib/site-copy-defaults";
 
 export type { SiteBlock, SitePage };
 
-function mergeBlock(base: SiteBlock, saved?: SiteBlock): SiteBlock {
-  if (!saved) return base;
+const STAT_KEYS = ["stat1Value", "stat1Label", "stat2Value", "stat2Label", "stat3Value", "stat3Label"] as const;
+
+function mergeBlock(pageId: string, base: SiteBlock, saved?: SiteBlock): SiteBlock {
+  if (!saved) {
+    return hasButtonEditor(pageId, base) ? { ...base, buttons: buttonsOf(pageId, base) } : base;
+  }
   const savedFields = new Map(saved.fields.map((item) => [item.key, item.value]));
-  return {
+  const merged: SiteBlock = {
     ...base,
     title: saved.title || base.title,
+    hidden: pageId === "home" ? Boolean(saved.hidden) : undefined,
     fields: base.fields.map((item) => ({
       ...item,
       value: savedFields.has(item.key) ? String(savedFields.get(item.key) ?? "") : item.value,
     })),
   };
+  if (hasButtonEditor(pageId, base)) merged.buttons = buttonsOf(pageId, { ...merged, buttons: saved.buttons });
+  return merged;
+}
+
+function migrateHomeStats(blocks: SiteBlock[], stored: SiteBlock[]) {
+  const about = blocks.find((block) => block.id === "about");
+  const savedAbout = stored.find((block) => block.id === "about");
+  const savedIndustries = stored.find((block) => block.id === "industries");
+  if (!about || !savedIndustries) return blocks;
+  const aboutHasStats = STAT_KEYS.some((key) => savedAbout?.fields.some((item) => item.key === key));
+  if (aboutHasStats) return blocks;
+  const fromIndustries = new Map(savedIndustries.fields.map((item) => [item.key, item.value]));
+  if (!STAT_KEYS.some((key) => fromIndustries.has(key))) return blocks;
+  return blocks.map((block) => block.id !== "about" ? block : {
+    ...block,
+    fields: block.fields.map((item) => fromIndustries.has(item.key) ? { ...item, value: String(fromIndustries.get(item.key) ?? "") } : item),
+  });
 }
 
 export function mergeSitePages(saved: SitePage[] | null | undefined): SitePage[] {
   const savedPages = new Map((saved ?? []).map((page) => [page.id, page]));
   return defaultSitePages.map((page) => {
     const stored = savedPages.get(page.id);
-    if (!stored) return page;
+    if (!stored) {
+      return {
+        ...page,
+        blocks: page.blocks.map((block) => hasButtonEditor(page.id, block) ? { ...block, buttons: buttonsOf(page.id, block) } : block),
+      };
+    }
     const defaults = new Map(page.blocks.map((block) => [block.id, block]));
     const ordered: SiteBlock[] = [];
     for (const block of stored.blocks ?? []) {
       const base = defaults.get(block.id);
       if (base) {
-        ordered.push(mergeBlock(base, block));
+        ordered.push(mergeBlock(page.id, base, block));
         defaults.delete(block.id);
       } else if (block.kind === "pending") {
         ordered.push({
           id: block.id,
           kind: "pending",
           title: block.title || "Новый блок",
+          hidden: page.id === "home" ? Boolean(block.hidden) : undefined,
           fields: block.fields?.length ? block.fields : [{ key: "text", label: "Текст", value: "Разработка в процессе", multiline: true }],
         });
       }
     }
-    ordered.push(...defaults.values());
-    return { ...page, blocks: ordered };
+    ordered.push(...[...defaults.values()].map((block) => mergeBlock(page.id, block)));
+    return { ...page, blocks: page.id === "home" ? migrateHomeStats(ordered, stored.blocks ?? []) : ordered };
   });
 }
 

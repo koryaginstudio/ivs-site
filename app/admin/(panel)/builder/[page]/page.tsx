@@ -18,7 +18,7 @@ export default async function SectionBlocksPage({ params }: { params: Promise<{ 
       <header className={a.top}>
         <div>
           <h1>{page.title}</h1>
-          <p>Блоки стоят в порядке страницы. Перетащите блок за значок слева. Тексты и кнопки сохраняются кнопкой «Сохранить».</p>
+          <p>Блоки стоят в порядке страницы. Перетащите карточку за значок слева. На главной блок можно скрыть переключателем. Тексты и кнопки сохраняются кнопкой «Сохранить».</p>
         </div>
         <a className={`${a.btn} ${a.btnGhost}`} href={page.href} target="_blank" rel="noopener noreferrer">Открыть на сайте</a>
       </header>

@@ -1,15 +1,8 @@
 import { heroV2 } from "@/components/ivs-content";
-import { fieldValue, type SiteBlock } from "@/lib/site-copy-defaults";
+import { buttonsOf, fieldValue, type SiteBlock } from "@/lib/site-copy-defaults";
 import { HeroIllustration } from "./HeroIllustration";
+import { SiteButton } from "./SiteButton";
 import s from "../app/home.module.css";
-
-function ArrowIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M7 17 17 7M8 7h9v9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
 
 // Один продающий экран: заголовок, описание, две кнопки и 3D-иллюстрация.
 // accent — версия 2.2: плашка залита радиальным градиентом акцентного цвета (референс — cortel.cloud/importozameshhenie-vmware).
@@ -43,18 +36,9 @@ export function Hero({ accent = false, copy }: { accent?: boolean; copy?: SiteBl
           </div>
 
           <div className={`${s.actions2} ${s.reveal}`} style={{ "--i": 2 } as React.CSSProperties}>
-            <a href="/services/" className={`${s.btn} ${s.btnPrimary}`}>
-              <span className={s.btnChip}>
-                <ArrowIcon />
-              </span>
-              {fieldValue(copy, "primary", "Все компетенции")}
-            </a>
-            <a href="/projects/" className={`${s.btn} ${s.btnSecondary}`}>
-              <span className={s.btnChip}>
-                <ArrowIcon />
-              </span>
-              {fieldValue(copy, "secondary", "Реализованные проекты")}
-            </a>
+            {buttonsOf("home", copy ?? { id: "hero", kind: "hero", title: "", fields: [] }).map((button, index) => (
+              <SiteButton key={button.id} button={button} fallbackHref={index === 0 ? "/services/" : "/projects/"} />
+            ))}
           </div>
         </div>
       </section>

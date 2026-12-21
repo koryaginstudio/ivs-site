@@ -107,6 +107,14 @@
   transition: color 250ms var(--ease-soft);
 }
 
+.questionActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 32px;
+}
+
 .questionLink {
   display: inline-flex;
   align-items: center;

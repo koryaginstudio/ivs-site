@@ -3,6 +3,7 @@
 import { Reveal } from "./Reveal";
 import { useEffect, useRef, useState } from "react";
 import { orderHref, type DirectionIcon, type NavGroup } from "@/components/ivs-content";
+import type { SiteButton } from "@/lib/site-copy-defaults";
 import { DIRECTION_ICONS, SERVICE_GROUP_ICONS } from "@/components/direction-icons";
 import { SectionHead } from "./SectionHead";
 import s from "../app/home.module.css";
@@ -32,7 +33,7 @@ function subserviceLabel(count: number) {
 type Group = NavGroup & { icon?: DirectionIcon; video?: string; poster?: string };
 
 // Направления приходят пропсом со страницы — с правками из админки (иконка, видео, состав).
-export function Services({ label = "Компетенции", href = "/services/", groups, allLabel = "Все компетенции", askLabel = "Задать вопрос" }: { label?: string; href?: string; groups: Group[]; allLabel?: string; askLabel?: string }) {
+export function Services({ label = "Компетенции", href = "/services/", groups, allLabel = "Все компетенции", askLabel = "Задать вопрос", buttons }: { label?: string; href?: string; groups: Group[]; allLabel?: string; askLabel?: string; buttons?: SiteButton[] }) {
   const services = { kind: "mega" as const, label, href, groups };
   const previews = groups.map((group, index) => ({ ...basePreviews[index % basePreviews.length], ...(group.video ? { video: group.video, project: group.label } : {}), ...(group.poster ? { poster: group.poster } : {}) }));
   const [active, setActive] = useState(0);
@@ -193,7 +194,7 @@ export function Services({ label = "Компетенции", href = "/services/"
 
   return (
     <Reveal as="section" id="services" className={`${s.section} ${s.sectionMuted}`} ariaLabel={services.label}>
-      <SectionHead title={services.label} linkHref={services.href} linkLabel={allLabel} />
+      <SectionHead title={services.label} linkHref={services.href} linkLabel={allLabel} buttons={buttons} />
       <div className={styles.layout}>
         <ol className={styles.list}>
           {services.groups.map((group, index) => {

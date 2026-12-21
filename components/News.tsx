@@ -3,19 +3,20 @@ import { Reveal } from "./Reveal";
 import { getCombinedFeed } from "@/lib/feed";
 import { formatNewsDate, feedItemHref, kindLabel } from "@/lib/news-format";
 import { newsHref } from "@/components/ivs-content";
+import type { SiteButton } from "@/lib/site-copy-defaults";
 import { SectionHead } from "./SectionHead";
 import s from "../app/home.module.css";
 
 const SHOWCASE_SIZE = 4;
 
 // Витрина главной: общая лента новостей и мероприятий за последний год.
-export async function News({ title = "Новости и мероприятия", allLabel = "Все материалы" }: { title?: string; allLabel?: string }) {
+export async function News({ title = "Новости и мероприятия", allLabel = "Все материалы", buttons }: { title?: string; allLabel?: string; buttons?: SiteButton[] }) {
   const items = (await getCombinedFeed(20)).slice(0, SHOWCASE_SIZE);
   if (!items.length) return null;
 
   return (
     <Reveal as="section" className={s.section} ariaLabel="Новости и мероприятия">
-      <SectionHead title={title} linkHref={newsHref} linkLabel={allLabel} />
+      <SectionHead title={title} linkHref={newsHref} linkLabel={allLabel} buttons={buttons} />
       <ul className={s.newsGrid} data-count={items.length}>
         {items.map((n) => (
           <li key={n.slug}>

@@ -1,5 +1,6 @@
 import { Reveal } from "./Reveal";
-import { fieldValue, type SiteBlock } from "@/lib/site-copy-defaults";
+import { buttonsOf, fieldValue, type SiteBlock } from "@/lib/site-copy-defaults";
+import { SiteButton } from "./SiteButton";
 import { getSiteContacts } from "@/lib/site-contacts";
 import { getSitePage } from "@/lib/site-copy";
 import s from "../app/home.module.css";
@@ -24,14 +25,11 @@ export async function ContactsBlock({ title, copy }: { title?: string; copy?: Si
             {contacts.email}
           </a>
           <span className={s.contactAddr}>{contacts.address}</span>
-          <a href="/contacts/" className={`${s.btn} ${s.btnPrimary} ${s.contactBtn}`}>
-            <span className={s.btnChip}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M7 17 17 7M8 7h9v9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </span>
-            {fieldValue(block, "button", "Все контакты")}
-          </a>
+          <div className={s.contactActions}>
+            {buttonsOf("home", block ?? { id: "contacts", kind: "contacts", title: "", fields: [] }).map((button) => (
+              <SiteButton key={button.id} button={button} fallbackHref="/contacts/" className={s.contactBtn} />
+            ))}
+          </div>
         </div>
         <ul className={s.officeList} aria-label="Офисы">
           {contacts.offices.map((office) => (

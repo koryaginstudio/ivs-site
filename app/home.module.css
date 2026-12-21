@@ -1449,6 +1449,26 @@
   text-wrap: balance;
 }
 
+.headActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px 18px;
+}
+
+.homeStats {
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 0 var(--gutter) 8px;
+}
+
+.aboutActions,
+.contactActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
 .headLink {
   flex: none;
   display: inline-flex;

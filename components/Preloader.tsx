@@ -18,7 +18,7 @@ export function Preloader() {
   // Если заход уже был в этой сессии - экран не показываем вовсе.
   useLayoutEffect(() => {
     try {
-      if (sessionStorage.getItem(SESSION_KEY)) setVisible(false);
+      if (window.location.pathname.startsWith("/admin/preview") || sessionStorage.getItem(SESSION_KEY)) setVisible(false);
       else sessionStorage.setItem(SESSION_KEY, "1");
     } catch {
       /* приватный режим: просто показываем экран */

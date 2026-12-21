@@ -11,5 +11,4 @@
 .wrap span { font: 700 clamp(88px, 15vw, 216px)/1 var(--font-sans); color: var(--red_main); letter-spacing: -.07em; }
 .wrap h1 { margin: 0; font-size: clamp(28px, 3vw, 48px); letter-spacing: -.04em; }
 .wrap p { max-width: 42ch; line-height: 1.5; color: var(--text-muted); }
-.wrap a { display: inline-block; margin: 12px 18px 0 0; padding-block: 14px; }
-.wrap a:first-of-type { background: var(--red_main); color: white; text-decoration: none; padding-inline: 22px; border-radius: var(--radius-12); }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }

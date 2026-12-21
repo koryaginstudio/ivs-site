@@ -10,12 +10,40 @@ export type CopyField = {
   multiline?: boolean;
 };
 
+export type SiteButtonIcon = "arrow" | "chevron" | "phone" | "mail" | "none";
+export type SiteButtonTone = "primary" | "secondary" | "link";
+
+export type SiteButton = {
+  id: string;
+  label: string;
+  href: string;
+  icon: SiteButtonIcon;
+  tone: SiteButtonTone;
+  color: string;
+};
+
 export type SiteBlock = {
   id: string;
   kind: string;
   title: string;
   fields: CopyField[];
+  hidden?: boolean;
+  buttons?: SiteButton[];
 };
+
+export const BUTTON_ICONS: { id: SiteButtonIcon; label: string }[] = [
+  { id: "arrow", label: "Стрелка" },
+  { id: "chevron", label: "Уголок" },
+  { id: "phone", label: "Телефон" },
+  { id: "mail", label: "Почта" },
+  { id: "none", label: "Без иконки" },
+];
+
+export const BUTTON_TONES: { id: SiteButtonTone; label: string }[] = [
+  { id: "primary", label: "Красная" },
+  { id: "secondary", label: "Светлая" },
+  { id: "link", label: "Ссылка" },
+];
 
 export type SitePage = {
   id: string;
@@ -55,12 +83,6 @@ export const defaultSitePages: SitePage[] = [
         kind: "industries",
         title: "Отрасли",
         fields: [
-          field("stat1Value", "Цифра 1", "1400+"),
-          field("stat1Label", "Подпись 1", "крупных ИТ-проектов"),
-          field("stat2Value", "Цифра 2", "200+"),
-          field("stat2Label", "Подпись 2", "сертифицированных специалистов"),
-          field("stat3Value", "Цифра 3", "1990"),
-          field("stat3Label", "Подпись 3", "Год основания"),
           field("title", "Заголовок блока", "Отрасли"),
           field("button", "Кнопка", "Все проекты"),
         ],
@@ -76,6 +98,12 @@ export const defaultSitePages: SitePage[] = [
           field("num1Label", "Подпись 1", "крупных ИТ-проектов"),
           field("num2Value", "Цифра 2", "6000"),
           field("num2Label", "Подпись 2", "заказчиков"),
+          field("stat1Value", "Преимущество 1", "1400+"),
+          field("stat1Label", "Подпись преимущества 1", "крупных ИТ-проектов"),
+          field("stat2Value", "Преимущество 2", "200+"),
+          field("stat2Label", "Подпись преимущества 2", "сертифицированных специалистов"),
+          field("stat3Value", "Преимущество 3", "1990"),
+          field("stat3Label", "Подпись преимущества 3", "Год основания"),
           field("button", "Кнопка", "Подробнее о компании"),
         ],
       },
@@ -646,6 +674,88 @@ export const defaultSitePages: SitePage[] = [
 
 export function fieldValue(block: SiteBlock | undefined, key: string, fallback = "") {
   return block?.fields.find((item) => item.key === key)?.value ?? fallback;
+}
+
+const BUTTON_FIELD_KEYS = new Set(["primary", "secondary", "button", "home", "search"]);
+
+export function buttonFieldKeys() {
+  return BUTTON_FIELD_KEYS;
+}
+
+function makeButton(id: string, label: string, href: string, tone: SiteButtonTone, icon: SiteButtonIcon = "arrow"): SiteButton {
+  return { id, label, href, icon, tone, color: "" };
+}
+
+export function defaultButtons(pageId: string, block: Pick<SiteBlock, "id" | "kind">): SiteButton[] {
+  if (pageId === "home" && block.kind === "hero") {
+    return [
+      makeButton("primary", "Все компетенции", "/services/", "primary"),
+      makeButton("secondary", "Реализованные проекты", "/projects/", "secondary"),
+    ];
+  }
+  if (pageId === "home" && block.kind === "industries") return [makeButton("all", "Все проекты", "/projects/", "link")];
+  if (pageId === "home" && block.kind === "about") return [makeButton("more", "Подробнее о компании", "/company/", "secondary")];
+  if (pageId === "home" && block.kind === "services") return [makeButton("all", "Все компетенции", "/services/", "link")];
+  if (pageId === "home" && block.kind === "projects") return [makeButton("all", "Все проекты", "/projects/", "link")];
+  if (pageId === "home" && block.kind === "partners") return [makeButton("all", "Все партнёры", "/company/partners/", "link")];
+  if (pageId === "home" && block.kind === "news") return [makeButton("all", "Все материалы", "/info/news/", "link")];
+  if (pageId === "home" && block.kind === "reviews") return [makeButton("all", "Все отзывы", "/company/reviews/", "link")];
+  if (pageId === "home" && block.kind === "contacts") return [makeButton("all", "Все контакты", "/contacts/", "primary")];
+  if (pageId === "contacts-page" && block.id === "central") return [makeButton("ask", "Задать вопрос", "", "link")];
+  if (pageId === "not-found" && block.id === "head") {
+    return [
+      makeButton("home", "На главную", "/", "primary"),
+      makeButton("search", "Поиск по сайту", "/search/", "secondary"),
+    ];
+  }
+  return [];
+}
+
+export function hasButtonEditor(pageId: string, block: Pick<SiteBlock, "id" | "kind">) {
+  return defaultButtons(pageId, block).length > 0;
+}
+
+function cleanIcon(value: unknown): SiteButtonIcon {
+  return BUTTON_ICONS.some((item) => item.id === value) ? value as SiteButtonIcon : "arrow";
+}
+
+function cleanTone(value: unknown): SiteButtonTone {
+  return BUTTON_TONES.some((item) => item.id === value) ? value as SiteButtonTone : "primary";
+}
+
+export function cleanButton(raw: Partial<SiteButton> | null | undefined, fallbackId: string): SiteButton {
+  const color = typeof raw?.color === "string" && /^#[0-9a-fA-F]{6}$/.test(raw.color) ? raw.color : "";
+  return {
+    id: typeof raw?.id === "string" && raw.id.trim() ? raw.id.trim().slice(0, 40) : fallbackId,
+    label: typeof raw?.label === "string" ? raw.label.slice(0, 80) : "",
+    href: typeof raw?.href === "string" ? raw.href.trim().slice(0, 300) : "",
+    icon: cleanIcon(raw?.icon),
+    tone: cleanTone(raw?.tone),
+    color,
+  };
+}
+
+export function safeHref(href: string, fallback = "/") {
+  const value = href.trim();
+  if (!value) return fallback;
+  if (/^(javascript|data|vbscript):/i.test(value)) return fallback;
+  if (/^(https?:|mailto:|tel:)/i.test(value)) return value;
+  if (value.startsWith("/") || value.startsWith("#") || value.startsWith("?")) return value;
+  return fallback;
+}
+
+export function buttonsOf(pageId: string, block: SiteBlock | undefined): SiteButton[] {
+  if (!block) return [];
+  if (Array.isArray(block.buttons)) return block.buttons.map((item, index) => cleanButton(item, `button-${index + 1}`));
+  const defaults = defaultButtons(pageId, block);
+  return defaults.map((item) => {
+    if (item.id === "primary") return { ...item, label: fieldValue(block, "primary", item.label) };
+    if (item.id === "secondary") return { ...item, label: fieldValue(block, "secondary", item.label) };
+    if (item.id === "home") return { ...item, label: fieldValue(block, "home", item.label) };
+    if (item.id === "search") return { ...item, label: fieldValue(block, "search", item.label) };
+    if (defaults.length === 1) return { ...item, label: fieldValue(block, "button", item.label) };
+    return item;
+  });
 }
 
 export function findPage(pages: SitePage[], id: string) {

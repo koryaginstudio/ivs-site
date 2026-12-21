@@ -4,6 +4,7 @@ import { Reveal } from "./Reveal";
 import { useEffect, useRef, useState } from "react";
 import { SectionHead } from "./SectionHead";
 import type { Review } from "@/lib/company-content";
+import type { SiteButton } from "@/lib/site-copy-defaults";
 import home from "../app/home.module.css";
 import styles from "./Reviews.module.css";
 
@@ -26,7 +27,7 @@ function Arrow({ direction }: { direction: "left" | "right" }) {
 }
 
 // Слайдер отзывов: нативный свайп, карточки со scroll-snap, стрелки гаснут в крайних положениях.
-export function Reviews({ reviews, title = "Отзывы клиентов", allLabel = "Все отзывы" }: { reviews: Review[]; title?: string; allLabel?: string }) {
+export function Reviews({ reviews, title = "Отзывы клиентов", allLabel = "Все отзывы", buttons }: { reviews: Review[]; title?: string; allLabel?: string; buttons?: SiteButton[] }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   const targetIndex = useRef(0);
@@ -184,7 +185,7 @@ export function Reviews({ reviews, title = "Отзывы клиентов", allL
 
   return (
     <Reveal as="section" className={`${home.section} ${home.sectionMuted}`} ariaLabel="Отзывы клиентов">
-      <SectionHead title={title} linkHref={reviewsUrl} linkLabel={allLabel} />
+      <SectionHead title={title} linkHref={reviewsUrl} linkLabel={allLabel} buttons={buttons} />
       <div
         ref={trackRef}
         className={styles.track}

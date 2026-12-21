@@ -16,6 +16,7 @@ export function CookieBanner({ copy }: { copy?: { title: string; text: string; m
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
+    if (window.location.pathname.startsWith("/admin/preview")) return;
     try {
       const raw = localStorage.getItem(KEY);
       if (raw) {

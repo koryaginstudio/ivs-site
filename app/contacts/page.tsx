@@ -4,7 +4,8 @@ import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { PendingBlock } from "@/components/PendingBlock";
 import { YandexOfficesMap } from "@/components/YandexOfficesMap";
-import { fieldValue } from "@/lib/site-copy-defaults";
+import { buttonsOf, fieldValue } from "@/lib/site-copy-defaults";
+import { SiteButton } from "@/components/SiteButton";
 import { getSitePage } from "@/lib/site-copy";
 import { getSiteContacts } from "@/lib/site-contacts";
 import s from "./contacts.module.css";
@@ -53,15 +54,15 @@ export default async function ContactsPage() {
                       <dd><a href={`mailto:${contacts.email}`}>{contacts.email}</a></dd>
                     </div>
                   </dl>
-                  <a
-                    className={s.questionLink}
-                    href={`mailto:${contacts.email}?subject=%D0%92%D0%BE%D0%BF%D1%80%D0%BE%D1%81%20%D1%81%20%D1%81%D0%B0%D0%B9%D1%82%D0%B0`}
-                  >
-                    {fieldValue(block, "button", "Задать вопрос")}
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                      <path d="M7 17 17 7M8 7h9v9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </a>
+                  <div className={s.questionActions}>
+                    {buttonsOf("contacts-page", block).map((button) => (
+                      <SiteButton
+                        key={button.id}
+                        button={button}
+                        fallbackHref={`mailto:${contacts.email}?subject=%D0%92%D0%BE%D0%BF%D1%80%D0%BE%D1%81%20%D1%81%20%D1%81%D0%B0%D0%B9%D1%82%D0%B0`}
+                      />
+                    ))}
+                  </div>
                 </div>
                 <YandexOfficesMap offices={contacts.offices} />
               </section>

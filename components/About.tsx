@@ -3,7 +3,8 @@
 import { Reveal } from "./Reveal";
 import { useEffect, useRef, useState } from "react";
 import { about } from "@/components/ivs-content";
-import { fieldValue, type SiteBlock } from "@/lib/site-copy-defaults";
+import { buttonsOf, fieldValue, type SiteBlock } from "@/lib/site-copy-defaults";
+import { SiteButton } from "./SiteButton";
 import s from "../app/home.module.css";
 
 // О компании коротко: формулировка из раздела «О компании» ivs-corp.ru, цифры — с главной старого сайта.
@@ -49,14 +50,11 @@ export function About({ copy }: { copy?: SiteBlock }) {
               </li>
             ))}
           </ul>
-          <a href={about.href} className={`${s.btn} ${s.btnSecondary} ${s.aboutBtn}`}>
-            <span className={s.btnChip}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M7 17 17 7M8 7h9v9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </span>
-            {fieldValue(copy, "button", "Подробнее о компании")}
-          </a>
+          <div className={s.aboutActions}>
+            {buttonsOf("home", copy ?? { id: "about", kind: "about", title: "", fields: [] }).map((button) => (
+              <SiteButton key={button.id} button={button} fallbackHref={about.href} className={s.aboutBtn} />
+            ))}
+          </div>
         </div>
         <div className={s.aboutMedia}>
           <video

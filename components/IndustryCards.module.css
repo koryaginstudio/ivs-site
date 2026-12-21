@@ -240,7 +240,7 @@
   background: #f6f5f5;
 }
 .industriesHead {
-  margin-top: clamp(56px, 6vw, 96px);
+  margin-top: 0;
   margin-bottom: clamp(24px, 3vw, 40px);
 }
 .industriesHead > div { margin-bottom: 0; }
