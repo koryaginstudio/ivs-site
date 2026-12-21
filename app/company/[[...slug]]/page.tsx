@@ -38,12 +38,18 @@ async function findPartner(slug?: string[]) {
   return (await getPartners()).find((page) => page.slug === slug[1]);
 }
 
+async function findLicense(slug?: string[]) {
+  if (slug?.length !== 2 || slug[0] !== "licenses") return undefined;
+  return (await getLicenses()).find((item) => item.id === slug[1]);
+}
+
 export async function generateStaticParams() {
   const companyPages = pages.filter((page) => page.href.startsWith("/company/"));
-  const partners = await getPartners();
+  const [partners, licenses] = await Promise.all([getPartners(), getLicenses()]);
   return [
     ...companyPages.map(({ href }) => ({ slug: href.split("/").filter(Boolean).slice(1) })),
     ...partners.map(({ slug }) => ({ slug: ["partners", slug] })),
+    ...licenses.map(({ id }) => ({ slug: ["licenses", id] })),
   ];
 }
 
@@ -51,6 +57,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const slug = (await params).slug;
   const partner = await findPartner(slug);
   if (partner) return { title: partner.name + " — партнёры ЗАО «ИВС-Сети»" };
+  const license = await findLicense(slug);
+  if (license) return { title: license.title + " — ЗАО «ИВС-Сети»" };
   const page = findPage(slug);
   return page ? { title: page.label + " — ЗАО «ИВС-Сети»" } : {};
 }
@@ -244,14 +252,44 @@ async function AboutCompany({ label }: { label: string }) {
 
 export default async function CompanyPage({ params }: Props) {
   const route = (await params).slug;
-  const partner = await findPartner(route);
+  const [partner, license] = await Promise.all([findPartner(route), findLicense(route)]);
   const page = findPage(route);
-  if (!page && !partner) notFound();
+  if (!page && !partner && !license) notFound();
   const slug = route?.[0];
   const [rawNav, shared, partnersCopy] = await Promise.all([getNav(), getSitePage("shared"), getSitePage("partners")]);
   const menu = applyMenuLabels(rawNav, shared?.blocks.find((block) => block.kind === "header")).find((item) => item.kind === "menu" && item.href === "/company/");
   const menuLabel = menu?.label ?? sectionLabel;
   const partnersLabel = menu?.kind === "menu" ? menu.items.find((item) => item.href === partnersHref)?.label ?? "Партнёры" : "Партнёры";
+
+  if (license) {
+    const copy = await getSitePage("licenses");
+    const gallery = copy?.blocks.find((block) => block.id === "gallery");
+    const label = fieldValue(copy?.blocks.find((block) => block.id === "head"), "title", "Лицензии");
+    return (
+      <>
+        <Header />
+        <main>
+          <article className={s.page}>
+            <Breadcrumbs trail={[{ label: menuLabel, href: "/company/" }, { label, href: "/company/licenses/" }, { label: license.title }]} />
+            <header className={s.head}><h1>{license.title}</h1></header>
+            <div className={c.licenseDetail}>
+              {license.image ? (
+                <>
+                  {/\.pdf(\?|$)/i.test(license.image)
+                    ? <object className={c.licenseDocument} data={license.image} type="application/pdf"><p>Для просмотра документа откройте PDF по ссылке ниже.</p></object>
+                    : <img className={c.licenseDocument} src={license.image} alt={license.title} />}
+                  <a className={c.licensePdf} href={license.image} target="_blank" rel="noopener noreferrer">Открыть документ ↗</a>
+                </>
+              ) : <p className={c.licenseBlank}>{fieldValue(gallery, "missing", "Скан будет добавлен")}</p>}
+              <Link className={c.partnerBack} href="/company/licenses/">← Все лицензии</Link>
+            </div>
+          </article>
+          <ContactsBlock />
+        </main>
+        <Footer />
+      </>
+    );
+  }
 
   if (partner || !slug || slug === "partners") {
     return (
@@ -298,16 +336,14 @@ export default async function CompanyPage({ params }: Props) {
   );
 }
 
-// Лицензии и СОУТ: скан открывается в новой вкладке; если скана нет — пустой лист с названием.
+// Лицензии и СОУТ: каждая карточка ведёт на собственную страницу, даже если скан ещё не загружен.
 function LicenseCard({ item, openLabel, missingLabel }: { item: License; openLabel: string; missingLabel: string }) {
   const preview = item.thumb || (item.image && !/\.pdf(\?|$)/i.test(item.image) ? item.image : null);
   const sheet = preview
     ? <img src={preview} alt="" loading="lazy" />
     : <span className={c.licenseBlank} aria-hidden="true">{item.image ? openLabel : missingLabel}</span>;
   const body = <><span className={c.licenseSheet}>{sheet}</span><span className={c.licenseTitle}>{item.title}</span></>;
-  return item.image
-    ? <a className={c.licenseCard} href={item.image} target="_blank" rel="noopener noreferrer">{body}</a>
-    : <div className={c.licenseCard}>{body}</div>;
+  return <Link className={c.licenseCard} href={`/company/licenses/${encodeURIComponent(item.id)}/`}>{body}</Link>;
 }
 
 function LicensesGallery({ items, pdf, copy }: { items: License[]; pdf: string | null; copy?: SiteBlock }) {

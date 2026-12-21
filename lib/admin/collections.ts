@@ -397,7 +397,7 @@ export const collections: Collection[] = [
       { name: "image", label: "Скан", type: "image", folder: "licenses", accept: "document", hint: "JPG, PNG или PDF. Если файла нет, на сайте будет пустой лист." },
     ],
     base: () => licenseSeed,
-    publicUrl: () => "/company/licenses/",
+    publicUrl: (item) => `/company/licenses/${encodeURIComponent(String(item.id))}/`,
   },
   {
     key: "license-docs",
