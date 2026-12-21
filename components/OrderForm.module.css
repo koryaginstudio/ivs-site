@@ -103,6 +103,19 @@
   background: var(--red_pressed, #b5282b);
 }
 
+.submit:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
 .submit:active {
   transform: scale(0.98);
 }

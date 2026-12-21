@@ -215,6 +215,7 @@ export const collections: Collection[] = [
     description: "Единый раздел: новости и мероприятия. Тип выбирается в карточке.",
     columns: [
       { key: "image", label: "Фото", type: "image" },
+      { key: "kind", label: "Тип" },
       { key: "title", label: "Заголовок" },
       { key: "publishedAt", label: "Дата", type: "date" },
     ],

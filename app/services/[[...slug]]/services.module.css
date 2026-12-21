@@ -1,4 +1,16 @@
-.page { max-width: 1640px; margin: auto; padding: 32px clamp(16px,4vw,56px) 80px; }
+.page {
+  --container: 1440px;
+  --gutter: clamp(16px, 4vw, 56px);
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 28px var(--gutter) 80px;
+}
+@media (min-width: 1920px) {
+  .page {
+    --container: 1760px;
+    --gutter: 64px;
+  }
+}
 .breadcrumbs { display: flex; flex-wrap: wrap; gap: 10px; font-size: 13px; color: var(--text-muted); line-height: 1.5; }
 .breadcrumbs a { text-decoration: none; }
 .page h1 { max-width: 1200px; font-size: clamp(30px,3.5vw,56px); font-weight: 600; line-height: 1.15; letter-spacing: -.035em; margin: 28px 0 48px; overflow-wrap: anywhere; }

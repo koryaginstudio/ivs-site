@@ -17,7 +17,9 @@ const formatDate = (value: unknown) => {
   return Number.isNaN(date.getTime()) ? String(value ?? "") : date.toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" });
 };
 
-function Cell({ item, column }: { item: Item; column: { key: string; type?: string } }) {
+const coverKeys = new Set(["projects", "news", "service-pages"]);
+
+function Cell({ item, column, section }: { item: Item; column: { key: string; type?: string }; section: string }) {
   const value = item[column.key];
   if (column.key === "icon") {
     const name = String(value ?? "");
@@ -28,9 +30,13 @@ function Cell({ item, column }: { item: Item; column: { key: string; type?: stri
     }
     return <span className={a.cellIcon}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{DIRECTION_ICONS[value as DirectionIcon] ?? DIRECTION_ICONS.box}</svg></span>;
   }
-  if (column.type === "image") return value ? <img className={`${a.thumb} ${a.thumbContain}`} src={String(value)} alt="" loading="lazy" /> : <span className={a.thumb} />;
+  if (column.type === "image") {
+    const cover = coverKeys.has(section);
+    return value ? <img className={`${a.thumb} ${cover ? a.thumbCover : a.thumbContain}`} src={String(value)} alt="" loading="lazy" /> : <span className={a.thumb} />;
+  }
   if (column.type === "date") return <span className={a.muted}>{formatDate(value)}</span>;
   if (column.type === "count") return <span className={a.muted}>{Array.isArray(value) ? value.length : 0}</span>;
+  if (column.key === "kind") return <span className={a.muted}>{value === "event" ? "Мероприятие" : "Новость"}</span>;
   if (column.key === "group") return <span className={a.muted}>{value === "sout" ? "СОУТ" : value === "licenses" ? "Лицензии" : String(value ?? "—")}</span>;
   return <span className={a.muted}>{value === 0 || value === "" || value == null ? "—" : String(value)}</span>;
 }
@@ -45,21 +51,28 @@ export default async function SectionPage({ params, searchParams }: Props) {
 
   const all = await loadList(col);
   const q = (query.q ?? "").trim().toLowerCase();
-  const items = q ? all.filter((item) => JSON.stringify(item).toLowerCase().includes(q)) : all;
-  const titleKey = col.columns.find((c) => !c.type && c.key !== "icon")?.key ?? col.idKey;
+  const kindFilter = col.key === "news" ? (query.kind === "news" || query.kind === "event" ? query.kind : "all") : "all";
+  const byKind = kindFilter === "all" ? all : all.filter((item) => (item.kind === "event" ? "event" : "news") === kindFilter);
+  const items = q ? byKind.filter((item) => JSON.stringify(item).toLowerCase().includes(q)) : byKind;
+  const titleKey = col.columns.find((c) => !c.type && c.key !== "icon" && c.key !== "kind")?.key ?? col.idKey;
   const savedTitle = query.saved ? all.find((item) => String(item[col.idKey]) === decodeId(query.saved!))?.[titleKey] : null;
+  const filterLocked = Boolean(q) || kindFilter !== "all";
 
   const rows: TableRow[] = items.map((item) => {
     const id = encodeId(String(item[col.idKey]));
     const url = col.publicUrl?.(item);
     const deletable = !(col.key === "service-pages" && item.isGroup);
+    const emptyCompetencies = col.key === "projects" && !(Array.isArray(item.competencyIds) && item.competencyIds.length);
     return {
       id,
       cells: col.columns.map((column) =>
         column.key === titleKey ? (
-          <Link key={column.key} className={a.title} href={`/admin/${col.key}/${id}`}>{String(item[column.key] ?? "—")}</Link>
+          <span key={column.key} className={a.titleCell}>
+            <Link className={a.title} href={`/admin/${col.key}/${id}`}>{String(item[column.key] ?? "—")}</Link>
+            {emptyCompetencies ? <span className={a.warnIcon} title="компетенции не указаны" aria-label="компетенции не указаны">!</span> : null}
+          </span>
         ) : (
-          <Cell key={column.key} item={item} column={column} />
+          <Cell key={column.key} item={item} column={column} section={col.key} />
         ),
       ),
       actions: (
@@ -89,6 +102,14 @@ export default async function SectionPage({ params, searchParams }: Props) {
     };
   });
 
+  const kindHref = (kind: string) => {
+    const params = new URLSearchParams();
+    if (q) params.set("q", query.q ?? "");
+    if (kind !== "all") params.set("kind", kind);
+    const qs = params.toString();
+    return `/admin/${col.key}${qs ? `?${qs}` : ""}`;
+  };
+
   return (
     <>
       <nav className={a.crumbs}><Link href="/admin">Обзор</Link><span>/</span><span>{col.title}</span></nav>
@@ -103,22 +124,33 @@ export default async function SectionPage({ params, searchParams }: Props) {
       {query.error && <p className={`${a.notice} ${a.noticeErr}`} role="alert">{query.error}</p>}
       {query.deleted && <p className={`${a.notice} ${a.noticeOk}`}>Запись удалена.</p>}
 
+      {col.key === "news" && (
+        <div className={a.kindFilter} role="tablist" aria-label="Тип материала">
+          {([["all", "Все"], ["news", "Новости"], ["event", "Мероприятия"]] as const).map(([value, label]) => (
+            <Link key={value} href={kindHref(value)} className={a.kindFilterBtn} data-on={kindFilter === value || undefined} role="tab" aria-selected={kindFilter === value}>
+              {label}
+            </Link>
+          ))}
+        </div>
+      )}
+
       <div className={a.toolbar}>
         <form className={a.searchBox} role="search" data-admin-save-skip="1">
+          {kindFilter !== "all" && <input type="hidden" name="kind" value={kindFilter} />}
           <input type="search" name="q" defaultValue={query.q ?? ""} placeholder={`Поиск: ${col.title.toLowerCase()}`} aria-label="Поиск" />
           <button type="submit" aria-label="Найти" title="Найти">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
           </button>
         </form>
-        <span className={a.muted}>{q ? `Найдено ${items.length} из ${all.length}` : `Всего ${all.length}`}</span>
+        <span className={a.muted}>{q || kindFilter !== "all" ? `Найдено ${items.length} из ${all.length}` : `Всего ${all.length}`}</span>
         <Link href={`/admin/${col.key}/new`} className={`${a.btn} ${a.btnPrimary} ${a.toolbarAdd}`}>
           <AdminIcon name="plus" />
           Добавить {col.noun}
         </Link>
       </div>
-      {q && <p className={a.muted} style={{ margin: "-4px 0 12px", fontSize: 13 }}>Во время поиска порядок не меняется. <Link href={`/admin/${col.key}`}>Сбросить поиск</Link></p>}
+      {filterLocked && <p className={a.muted} style={{ margin: "-4px 0 12px", fontSize: 13 }}>Во время поиска и фильтра порядок не меняется. <Link href={`/admin/${col.key}`}>Сбросить</Link></p>}
 
-      <SortableTable section={col.key} headers={col.columns.map((column) => column.label)} rows={rows} sortable={!q && !col.derived} />
+      <SortableTable section={col.key} headers={col.columns.map((column) => column.label)} rows={rows} sortable={!filterLocked && !col.derived} />
     </>
   );
 }

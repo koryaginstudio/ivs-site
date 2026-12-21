@@ -2,11 +2,20 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { findCollection, resolveFields } from "@/lib/admin/collections";
 import { decodeId, loadList, loadSingle, type Item } from "@/lib/admin/data";
+import { listEventRegistrations } from "@/lib/admin/submissions";
 import { FormFields } from "@/components/admin/FormFields";
-import { saveItem } from "../../../actions";
+import { ConfirmSubmit } from "@/components/admin/ConfirmSubmit";
+import { deleteRegistration, saveItem } from "../../../actions";
 import a from "../../../admin.module.css";
 
 type Props = { params: Promise<{ section: string; id: string }>; searchParams: Promise<Record<string, string | undefined>> };
+
+const formatWhen = (value: string) => {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? value
+    : date.toLocaleString("ru-RU", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
+};
 
 export default async function EditPage({ params, searchParams }: Props) {
   const { section, id } = await params;
@@ -30,9 +39,15 @@ export default async function EditPage({ params, searchParams }: Props) {
     item = { groupHref: query.group };
   }
 
-  const titleField = col.fields[0]?.name;
-  const heading = singleton ? col.title : isNew ? `Добавить ${col.noun}` : String(item[titleField === "groupHref" ? "title" : titleField] ?? col.noun);
+  const heading = singleton
+    ? col.title
+    : isNew
+      ? (col.key === "news" && item.kind === "event" ? "Добавить мероприятие" : `Добавить ${col.noun}`)
+      : String(item.title ?? item.label ?? item.name ?? col.noun);
   const url = !isNew ? col.publicUrl?.(item) : null;
+  const eventSlug = col.key === "news" && item.kind === "event" && !isNew ? String(item.slug ?? "") : "";
+  const registrations = eventSlug ? await listEventRegistrations(eventSlug) : [];
+  const back = `/admin/${col.key}/${id}`;
 
   return (
     <>
@@ -69,6 +84,60 @@ export default async function EditPage({ params, searchParams }: Props) {
           <p>Сохранение сразу обновляет сайт. Выбранные фото и файлы загружаются вместе с формой. Поля со звёздочкой обязательны.</p>
         </aside>
       </form>
+
+      {eventSlug ? (
+        <section className={a.registrations}>
+          <div className={a.registrationsHead}>
+            <h2>Регистрации</h2>
+            <a className={`${a.btn} ${a.btnGhost} ${a.btnSmall}`} href={`/api/admin/event-registrations?slug=${encodeURIComponent(eventSlug)}`}>
+              Скачать Excel
+            </a>
+          </div>
+          {registrations.length ? (
+            <div className={a.tableWrap}>
+              <table className={a.table}>
+                <thead>
+                  <tr>
+                    <th>Дата</th>
+                    <th>Имя</th>
+                    <th>Телефон</th>
+                    <th>E-mail</th>
+                    <th>Компания</th>
+                    <th>Должность</th>
+                    <th>Комментарий</th>
+                    <th />
+                  </tr>
+                </thead>
+                <tbody>
+                  {registrations.map((row) => (
+                    <tr key={row.id}>
+                      <td className={a.muted}>{formatWhen(row.createdAt)}</td>
+                      <td>{row.name}</td>
+                      <td>{row.phone}</td>
+                      <td>{row.email}</td>
+                      <td>{row.company}</td>
+                      <td>{row.position}</td>
+                      <td className={a.muted}>{row.comment || "—"}</td>
+                      <td>
+                        <form action={deleteRegistration} data-admin-save="delete">
+                          <input type="hidden" name="slug" value={eventSlug} />
+                          <input type="hidden" name="id" value={row.id} />
+                          <input type="hidden" name="back" value={back} />
+                          <ConfirmSubmit className={`${a.btn} ${a.btnDanger} ${a.btnSmall}`} title="Удалить" message={`Удалить регистрацию «${row.name}»?`}>
+                            Удалить
+                          </ConfirmSubmit>
+                        </form>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p className={a.muted}>Пока нет регистраций на это мероприятие.</p>
+          )}
+        </section>
+      ) : null}
     </>
   );
 }

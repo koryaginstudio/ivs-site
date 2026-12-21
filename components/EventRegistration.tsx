@@ -3,13 +3,9 @@
 import { useState } from "react";
 import s from "./OrderForm.module.css";
 
-// Регистрация на мероприятие (письмо Леонида): ФИО, телефон +7 (XXX) XXXXXXX, e-mail,
-// компания, должность, комментарий. Заявка уходит на адреса организаторов.
-// Пока серверной отправки нет, заявка собирается в письмо почтовой программы посетителя;
-// при появлении обработчика на сервере ИВС submit меняется на POST, поля остаются.
 type Props = {
+  eventSlug: string;
   eventTitle: string;
-  emails: string[];
   policyHref: string;
   agreementHref: string;
 };
@@ -29,12 +25,13 @@ function formatPhone(raw: string) {
   return out;
 }
 
-export function EventRegistration({ eventTitle, emails, policyHref, agreementHref }: Props) {
+export function EventRegistration({ eventSlug, eventTitle, policyHref, agreementHref }: Props) {
   const [phone, setPhone] = useState("");
   const [sent, setSent] = useState(false);
+  const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
 
-  const onSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const onSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget;
     if (!form.reportValidity()) return;
@@ -44,19 +41,39 @@ export function EventRegistration({ eventTitle, emails, policyHref, agreementHre
       return;
     }
     setError("");
+    setPending(true);
     const data = new FormData(form);
     const field = (name: string) => String(data.get(name) ?? "").trim();
-    const body = [
-      `Мероприятие: ${eventTitle}`,
-      `ФИО: ${field("name")}`,
-      `Телефон: ${phone}`,
-      `E-mail: ${field("email")}`,
-      `Компания: ${field("company")}`,
-      `Должность: ${field("position")}`,
-      field("comment") && `\nКомментарий:\n${field("comment")}`,
-    ].filter(Boolean).join("\n");
-    window.location.href = `mailto:${emails.join(",")}?subject=${encodeURIComponent(`Регистрация: ${eventTitle}`)}&body=${encodeURIComponent(body)}`;
-    setSent(true);
+    try {
+      const response = await fetch("/api/event-registrations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          eventSlug,
+          eventTitle,
+          name: field("name"),
+          phone,
+          email: field("email"),
+          company: field("company"),
+          position: field("position"),
+          comment: field("comment"),
+          consent: data.get("consent") === "on",
+          website: field("website"),
+        }),
+      });
+      const result = await response.json().catch(() => ({ ok: false }));
+      if (!response.ok || !result.ok) {
+        setError(result.error || "Не получилось отправить регистрацию. Попробуйте ещё раз.");
+        return;
+      }
+      setSent(true);
+      form.reset();
+      setPhone("");
+    } catch {
+      setError("Не получилось отправить регистрацию. Попробуйте ещё раз.");
+    } finally {
+      setPending(false);
+    }
   };
 
   return (
@@ -94,6 +111,10 @@ export function EventRegistration({ eventTitle, emails, policyHref, agreementHre
         <span>Комментарий</span>
         <textarea name="comment" rows={3} maxLength={2000} />
       </label>
+      <label className={s.hp} aria-hidden="true">
+        <span>Сайт</span>
+        <input name="website" tabIndex={-1} autoComplete="off" />
+      </label>
       <label className={`${s.consent} ${s.wide}`}>
         <input type="checkbox" name="consent" required />
         <span>
@@ -103,11 +124,11 @@ export function EventRegistration({ eventTitle, emails, policyHref, agreementHre
       </label>
       {error && <p className={`${s.error} ${s.wide}`} role="alert">{error}</p>}
       <div className={`${s.actions} ${s.wide}`}>
-        <button type="submit" className={s.submit}>Зарегистрироваться</button>
+        <button type="submit" className={s.submit} disabled={pending || sent}>{pending ? "Отправляем…" : "Зарегистрироваться"}</button>
         <p className={s.note} aria-live="polite">
           {sent
-            ? `Откроется письмо с заявкой в вашей почтовой программе. Если она не открылась, напишите на ${emails.join(" или ")}.`
-            : "Участие бесплатное. Нажимая кнопку, вы подготовите письмо с заявкой в своей почтовой программе."}
+            ? "Регистрация принята. Мы свяжемся с вами по указанным контактам."
+            : "Участие бесплатное. Нажимая кнопку, вы отправляете регистрацию организаторам."}
         </p>
       </div>
     </form>

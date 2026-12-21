@@ -3,14 +3,10 @@
 import { useState } from "react";
 import s from "./OrderForm.module.css";
 
-// Форма «Задать вопрос» (письмо заказчика 24.11.2026: кнопка ведёт на форму обратной связи).
-// Пока серверной отправки нет, заявка собирается в письмо почтовой программы посетителя.
-// Когда на сервере ИВС появится обработчик, достаточно заменить submit на POST в API -
-// поля и проверка останутся теми же.
 export type OrderFormProps = {
   services: string[];
   initialService?: string;
-  email: string;
+  projectTitle?: string;
   policyHref: string;
   agreementHref: string;
 };
@@ -33,12 +29,13 @@ function formatPhone(raw: string) {
   return out;
 }
 
-export function OrderForm({ services, initialService, email, policyHref, agreementHref }: OrderFormProps) {
+export function OrderForm({ services, initialService, projectTitle, policyHref, agreementHref }: OrderFormProps) {
   const [phone, setPhone] = useState("");
   const [sent, setSent] = useState(false);
+  const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
 
-  const onSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const onSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget;
     if (!form.reportValidity()) return;
@@ -48,24 +45,45 @@ export function OrderForm({ services, initialService, email, policyHref, agreeme
       return;
     }
     setError("");
+    setPending(true);
     const data = new FormData(form);
     const field = (name: string) => String(data.get(name) ?? "").trim();
-    const service = field("service") || "Консультация";
-    const body = [
-      `Услуга: ${service}`,
-      `Имя: ${field("name")}`,
-      `Телефон: ${phone}`,
-      field("email") && `E-mail: ${field("email")}`,
-      field("company") && `Компания: ${field("company")}`,
-      field("comment") && `\nКомментарий:\n${field("comment")}`,
-    ].filter(Boolean).join("\n");
-    const href = `mailto:${email}?subject=${encodeURIComponent(`Заявка на услугу «${service}»`)}&body=${encodeURIComponent(body)}`;
-    window.location.href = href;
-    setSent(true);
+    try {
+      const response = await fetch("/api/requests", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: field("name"),
+          phone,
+          email: field("email"),
+          company: field("company"),
+          comment: field("comment"),
+          service: field("service") || "Консультация",
+          project: projectTitle ?? "",
+          consent: data.get("consent") === "on",
+          website: field("website"),
+        }),
+      });
+      const result = await response.json().catch(() => ({ ok: false }));
+      if (!response.ok || !result.ok) {
+        setError(result.error || "Не получилось отправить заявку. Попробуйте ещё раз.");
+        return;
+      }
+      setSent(true);
+      form.reset();
+      setPhone("");
+    } catch {
+      setError("Не получилось отправить заявку. Попробуйте ещё раз.");
+    } finally {
+      setPending(false);
+    }
   };
 
   return (
     <form className={s.form} onSubmit={onSubmit} noValidate={false}>
+      {projectTitle ? (
+        <p className={`${s.note} ${s.wide}`}>Проект: {projectTitle}</p>
+      ) : null}
       <label className={`${s.field} ${s.wide}`}>
         <span>Услуга</span>
         <select name="service" defaultValue={initialService && services.includes(initialService) ? initialService : ""}>
@@ -100,7 +118,11 @@ export function OrderForm({ services, initialService, email, policyHref, agreeme
       </label>
       <label className={`${s.field} ${s.wide}`}>
         <span>Комментарий</span>
-        <textarea name="comment" rows={4} maxLength={2000} placeholder="Коротко опишите задачу" />
+        <textarea name="comment" rows={4} maxLength={2000} placeholder="Коротко опишите задачу" defaultValue={projectTitle ? `Интересует похожий проект: ${projectTitle}` : undefined} />
+      </label>
+      <label className={s.hp} aria-hidden="true">
+        <span>Сайт</span>
+        <input name="website" tabIndex={-1} autoComplete="off" />
       </label>
       <label className={`${s.consent} ${s.wide}`}>
         <input type="checkbox" name="consent" required />
@@ -111,11 +133,11 @@ export function OrderForm({ services, initialService, email, policyHref, agreeme
       </label>
       {error && <p className={`${s.error} ${s.wide}`} role="alert">{error}</p>}
       <div className={`${s.actions} ${s.wide}`}>
-        <button type="submit" className={s.submit}>Отправить заявку</button>
+        <button type="submit" className={s.submit} disabled={pending || sent}>{pending ? "Отправляем…" : "Отправить заявку"}</button>
         <p className={s.note} aria-live="polite">
           {sent
-            ? `Откроется письмо с заявкой в вашей почтовой программе. Если она не открылась, напишите на ${email}.`
-            : "Нажимая кнопку, вы подготовите письмо с заявкой в своей почтовой программе."}
+            ? "Заявка отправлена. Мы свяжемся с вами в ближайшее время."
+            : "Нажимая кнопку, вы отправляете заявку специалистам ЗАО «ИВС-Сети»."}
         </p>
       </div>
     </form>

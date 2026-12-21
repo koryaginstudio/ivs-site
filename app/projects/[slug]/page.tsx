@@ -83,7 +83,7 @@ export default async function ProjectPage({ params }: Props) {
                 <div><dt>Исполнитель</dt><dd>ЗАО «ИВС-Сети»</dd></div>
               </dl>
               <div className={s.caseActions}>
-                <a href="#contacts" className={s.caseButton}>Обсудить похожий проект</a>
+                <Link href={`/order/?project=${encodeURIComponent(project.title)}`} className={s.caseButton}>Обсудить похожий проект</Link>
                 <Link href="/projects/" className={s.caseBack}>← Все проекты</Link>
               </div>
             </div>

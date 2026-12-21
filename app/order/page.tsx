@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { OrderForm } from "@/components/OrderForm";
-import { contacts, legal, nav, phone } from "@/components/ivs-content";
+import { legal, nav, phone } from "@/components/ivs-content";
 import s from "../projects/projects.module.css";
 
 export const metadata: Metadata = {
@@ -21,6 +21,7 @@ const services = competencies?.kind === "mega"
 export default async function OrderPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const params = await searchParams;
   const service = Array.isArray(params.service) ? params.service[0] : params.service;
+  const project = Array.isArray(params.project) ? params.project[0] : params.project;
 
   return (
     <>
@@ -42,7 +43,7 @@ export default async function OrderPage({ searchParams }: { searchParams: Promis
           <OrderForm
             services={services}
             initialService={service}
-            email={contacts.email}
+            projectTitle={project}
             policyHref={legal.policy}
             agreementHref={legal.agreement}
           />

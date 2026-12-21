@@ -86,7 +86,10 @@ async function saveFeedItem(form: FormData, values: Item, back: (query: string) 
     if (!merged.sourceUrl) merged.sourceUrl = "";
   }
   const id = String(merged.slug);
-  if (items.some((item, i) => i !== index && String(item.slug) === id)) {
+  const otherKeyCheck = kind === "event" ? "news" : "events";
+  const taken = items.some((item, i) => i !== index && String(item.slug) === id)
+    || (await readStore<Item[]>(otherKeyCheck, [])).some((item) => String(item.slug) === id);
+  if (taken) {
     redirect(back(`error=${encodeURIComponent("Запись с таким адресом уже есть — поменяйте адрес (slug).")}`));
   }
   const otherKey = kind === "event" ? "news" : "events";
@@ -197,7 +200,12 @@ export async function duplicateItem(form: FormData) {
   const col = findCollection(String(form.get("__section")));
   if (!col || col.kind !== "list" || col.derived) redirect("/admin");
   const id = decodeId(String(form.get("__id")));
-  const items = await loadList(col);
+  const items = col.key === "news"
+    ? [
+        ...(await readStore<Item[]>("news", [])).map((item) => ({ ...item, kind: item.kind || "news" })),
+        ...(await readStore<Item[]>("events", [])).map((item) => ({ ...item, kind: "event" })),
+      ]
+    : await loadList(col);
   const source = items.find((item) => String(item[col.idKey]) === id);
   if (!source) redirect(`/admin/${col.key}?error=${encodeURIComponent("Запись для копирования не найдена.")}`);
 
@@ -225,8 +233,18 @@ export async function duplicateItem(form: FormData) {
   if (col.key === "projects") copy.featured = false;
 
   const merged = await normalize(col, copy, items);
-  items.unshift(merged);
-  const written = await tryWrite(async () => writeList(col, items));
+  const written = await tryWrite(async () => {
+    if (col.key === "news") {
+      const storeKey = merged.kind === "event" ? "events" : "news";
+      const stored = [...(await readStore<Item[]>(storeKey, []))];
+      stored.unshift(merged);
+      await writeStore(storeKey, stored);
+      return;
+    }
+    const next = [...items];
+    next.unshift(merged);
+    await writeList(col, next);
+  });
   if (!written.ok) redirect(`/admin/${col.key}?error=${encodeURIComponent(written.error)}`);
   refreshSite();
   redirect(`/admin/${col.key}/${encodeId(String(merged[col.idKey]))}?saved=1`);
@@ -236,6 +254,28 @@ export async function reorderItems(section: string, ids: string[]): Promise<{ ok
   await requireAdmin();
   const col = findCollection(section);
   if (!col || col.kind !== "list" || col.derived) return { ok: false };
+  if (col.key === "news") {
+    const news = await readStore<Item[]>("news", []);
+    const events = await readStore<Item[]>("events", []);
+    const order = ids.map((id) => decodeId(id));
+    const newsBySlug = new Map(news.map((item) => [String(item.slug), item]));
+    const eventsBySlug = new Map(events.map((item) => [String(item.slug), item]));
+    const nextNews = [
+      ...order.map((slug) => newsBySlug.get(slug)).filter((item): item is Item => Boolean(item)),
+      ...news.filter((item) => !order.includes(String(item.slug))),
+    ];
+    const nextEvents = [
+      ...order.map((slug) => eventsBySlug.get(slug)).filter((item): item is Item => Boolean(item)),
+      ...events.filter((item) => !order.includes(String(item.slug))),
+    ];
+    const written = await tryWrite(async () => {
+      await writeStore("news", nextNews);
+      await writeStore("events", nextEvents);
+    });
+    if (!written.ok) return { ok: false, error: written.error };
+    refreshSite();
+    return { ok: true };
+  }
   const items = await loadList(col);
   const byId = new Map(items.map((item) => [String(item[col.idKey]), item]));
   const ordered = ids.map((id) => byId.get(decodeId(id))).filter((item): item is Item => Boolean(item));
@@ -245,4 +285,16 @@ export async function reorderItems(section: string, ids: string[]): Promise<{ ok
   if (!written.ok) return { ok: false, error: written.error };
   refreshSite();
   return { ok: true };
+}
+
+export async function deleteRegistration(form: FormData) {
+  await requireAdmin();
+  const slug = String(form.get("slug") ?? "");
+  const id = String(form.get("id") ?? "");
+  const back = String(form.get("back") ?? "/admin/news");
+  if (!slug || !id) redirect(back);
+  const { deleteEventRegistration } = await import("@/lib/admin/submissions");
+  const written = await tryWrite(async () => deleteEventRegistration(id, slug));
+  if (!written.ok) redirect(`${back}?error=${encodeURIComponent(written.error)}`);
+  redirect(`${back}?saved=1`);
 }

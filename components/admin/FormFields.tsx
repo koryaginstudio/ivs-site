@@ -22,6 +22,7 @@ export function FormFields({ fields, item, isNew }: { fields: Field[]; item: Ite
           field={field}
           item={field.name === "kind" ? { ...item, kind } : item}
           isNew={isNew}
+          slugPrefix={field.type === "slug" && kind === "event" ? "/info/events/" : undefined}
           onValueChange={field.name === "kind" ? setKind : undefined}
         />
       ))}

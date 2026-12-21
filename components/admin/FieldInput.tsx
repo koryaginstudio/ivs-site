@@ -24,11 +24,13 @@ export function FieldInput({
   field,
   item,
   isNew,
+  slugPrefix,
   onValueChange,
 }: {
   field: Field;
   item: Item;
   isNew: boolean;
+  slugPrefix?: string;
   onValueChange?: (value: string) => void;
 }) {
   const value = item[field.name];
@@ -83,7 +85,7 @@ export function FieldInput({
       return (
         <div className={className}>
           {label}
-          <SlugInput name={field.name} value={str(value)} prefix={field.prefix} required={field.required} />
+          <SlugInput name={field.name} value={str(value)} prefix={slugPrefix ?? field.prefix} required={field.required} />
           {hint}
         </div>
       );

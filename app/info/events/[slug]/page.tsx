@@ -7,7 +7,7 @@ import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { legal } from "@/components/ivs-content";
 import { eventHref, eventsHref, formatEventDate, isUpcoming } from "@/components/events-data";
-import { findEventBySlug as findEvent, getEvents, getRegistrationEmails } from "@/lib/site-data";
+import { findEventBySlug as findEvent, getEvents } from "@/lib/site-data";
 import p from "../../../projects/projects.module.css";
 import s from "../events.module.css";
 
@@ -28,7 +28,6 @@ export default async function EventPage({ params }: Props) {
   const event = await findEvent((await params).slug);
   if (!event) notFound();
   const upcoming = isUpcoming(event);
-  const eventRegistrationEmails = await getRegistrationEmails(event);
   const nextEvent = (await getEvents()).filter((item) => item.slug !== event.slug && isUpcoming(item)).sort((a, b) => a.date.localeCompare(b.date))[0];
   const full = Boolean(event.about?.length || event.program?.length);
 
@@ -140,14 +139,14 @@ export default async function EventPage({ params }: Props) {
                 </p>
               )}
             </div>
-            <EventRegistration eventTitle="Следующее мероприятие" emails={await getRegistrationEmails(nextEvent)} policyHref={legal.policy} agreementHref={legal.agreement} />
+            <EventRegistration eventSlug={event.slug} eventTitle="Следующее мероприятие" policyHref={legal.policy} agreementHref={legal.agreement} />
           </section>
         )}
 
         {upcoming && (
           <section className={s.registration} id="registration">
             <h2>Регистрация</h2>
-            <EventRegistration eventTitle={`${event.title}, ${formatEventDate(event.date)}`} emails={eventRegistrationEmails} policyHref={legal.policy} agreementHref={legal.agreement} />
+            <EventRegistration eventSlug={event.slug} eventTitle={`${event.title}, ${formatEventDate(event.date)}`} policyHref={legal.policy} agreementHref={legal.agreement} />
           </section>
         )}
       </main>
