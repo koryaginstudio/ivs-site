@@ -1,5 +1,8 @@
-import { phone, contacts, requisites } from "@/components/ivs-content";
+import { requisites } from "@/components/ivs-content";
 import { getNav } from "@/lib/site-data";
+import { fieldValue } from "@/lib/site-copy-defaults";
+import { getSitePage } from "@/lib/site-copy";
+import { getSiteContacts } from "@/lib/site-contacts";
 import s from "../app/home.module.css";
 import { BackToTop } from "./BackToTop";
 
@@ -18,7 +21,8 @@ const legalDocs = [
 ];
 
 export async function Footer() {
-  const nav = await getNav();
+  const [nav, contacts, shared] = await Promise.all([getNav(), getSiteContacts(), getSitePage("shared")]);
+  const footer = shared?.blocks.find((block) => block.kind === "footer");
   const company = nav.find((n) => n.kind === "menu" && n.href === "/company/");
   const services = nav.find((n) => n.kind === "mega");
   const companyItems = company?.kind === "menu" ? company.items : [];
@@ -30,9 +34,9 @@ export async function Footer() {
         <div className={s.footerTop}>
           <div className={s.footerBrand}>
             <img src="/ivs-mark-white.svg" alt="ИВС" width={72} height={72} className={s.footerLogo} />
-            <span className={s.footerTagline}>Создаём будущее с 1990 года</span>
-            <a href={phone.href} className={s.footerPhone}>
-              {phone.label}
+            <span className={s.footerTagline}>{fieldValue(footer, "tagline", "Создаём будущее с 1990 года")}</span>
+            <a href={contacts.phoneHref} className={s.footerPhone}>
+              {contacts.phone}
             </a>
             <a href={`mailto:${contacts.email}`} className={s.footerMail}>
               {contacts.email}
@@ -59,23 +63,23 @@ export async function Footer() {
           </nav>
 
           <nav className={s.footerCol} aria-label="Разделы">
-            <span className={s.footerColTitle}>Разделы</span>
+            <span className={s.footerColTitle}>{fieldValue(footer, "sections", "Разделы")}</span>
             <a href="/projects/" className={s.footerLink}>
-              Опыт
+              {fieldValue(footer, "experience", "Опыт")}
             </a>
             <a href="/info/news/" className={s.footerLink}>
-              Новости и мероприятия
+              {fieldValue(footer, "news", "Новости и мероприятия")}
             </a>
             <a href="/contacts/" className={s.footerLink}>
-              Контакты
+              {fieldValue(footer, "contacts", "Контакты")}
             </a>
             <a href="https://link-services-ivs.tilda.ws/" className={s.footerLink}>
-              Продукты Link для ВКС
+              {fieldValue(footer, "products", "Продукты Link для ВКС")}
             </a>
           </nav>
 
           <nav className={s.footerCol} aria-label="Документы">
-            <span className={s.footerColTitle}>Документы</span>
+            <span className={s.footerColTitle}>{fieldValue(footer, "docs", "Документы")}</span>
             {legalDocs.map((d) => (
               <a key={d.label} href={d.href} className={s.footerLink}>
                 {d.label}

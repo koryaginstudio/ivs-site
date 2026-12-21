@@ -5,6 +5,9 @@ import { nav, orderHref } from "@/components/ivs-content";
 import type { ServiceBlock } from "@/components/service-pages-data";
 import { DIRECTION_ICONS } from "@/components/direction-icons";
 import { getServiceGroups, getServicePage } from "@/lib/site-data";
+import { fieldValue } from "@/lib/site-copy-defaults";
+import { getSitePage } from "@/lib/site-copy";
+import { PendingBlock } from "@/components/PendingBlock";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { ContactsBlock } from "@/components/ContactsBlock";
@@ -69,6 +72,8 @@ export default async function ServicePage({ params }: Props) {
   const { href, group, item, title, groups } = await resolve(slug);
   if (slug?.length && !group) notFound();
   const { blocks: description, html: descriptionHtml, photo } = await getServicePage(href);
+  const servicesCopy = await getSitePage("services");
+  const askLabel = fieldValue(servicesCopy?.blocks.find((block) => block.id === "head"), "ask", "Задать вопрос");
 
   const mapping = serviceProjects as Record<string, string[]>;
   const selectedSlugs = item ? mapping[href] ?? [] : group ? group.items.flatMap((entry) => mapping[entry.href] ?? []) : [];
@@ -98,7 +103,7 @@ export default async function ServicePage({ params }: Props) {
                 </span>
                 <h2><Link href={entry.href}>{entry.label}</Link></h2>
                 <ul>{entry.items.map((sub) => <li key={sub.href}><Link href={sub.href}>{sub.label}</Link></li>)}</ul>
-                <Link href={orderHref(entry.label)} className={styles.orderSmall}>Задать вопрос ↗︎</Link>
+                <Link href={orderHref(entry.label)} className={styles.orderSmall}>{askLabel} ↗︎</Link>
               </article>
             ))}
           </div>
@@ -186,6 +191,7 @@ export default async function ServicePage({ params }: Props) {
           </div>
         )}
       </main>
+      {servicesCopy?.blocks.filter((block) => block.kind === "pending").map((block) => <PendingBlock key={block.id} text={fieldValue(block, "text", "Разработка в процессе")} />)}
       <ContactsBlock title="Наши специалисты ответят на ваши вопросы" />
       <Footer />
     </>

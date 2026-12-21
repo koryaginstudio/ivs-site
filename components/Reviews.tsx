@@ -26,7 +26,7 @@ function Arrow({ direction }: { direction: "left" | "right" }) {
 }
 
 // Слайдер отзывов: нативный свайп, карточки со scroll-snap, стрелки гаснут в крайних положениях.
-export function Reviews({ reviews }: { reviews: Review[] }) {
+export function Reviews({ reviews, title = "Отзывы клиентов", allLabel = "Все отзывы" }: { reviews: Review[]; title?: string; allLabel?: string }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   const targetIndex = useRef(0);
@@ -184,7 +184,7 @@ export function Reviews({ reviews }: { reviews: Review[] }) {
 
   return (
     <Reveal as="section" className={`${home.section} ${home.sectionMuted}`} ariaLabel="Отзывы клиентов">
-      <SectionHead title="Отзывы клиентов" linkHref={reviewsUrl} linkLabel="Все отзывы" />
+      <SectionHead title={title} linkHref={reviewsUrl} linkLabel={allLabel} />
       <div
         ref={trackRef}
         className={styles.track}

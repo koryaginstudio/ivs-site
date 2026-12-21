@@ -1,5 +1,5 @@
 import { heroV2 } from "@/components/ivs-content";
-import { Header } from "./Header";
+import { fieldValue, type SiteBlock } from "@/lib/site-copy-defaults";
 import { HeroIllustration } from "./HeroIllustration";
 import s from "../app/home.module.css";
 
@@ -13,19 +13,17 @@ function ArrowIcon() {
 
 // Один продающий экран: заголовок, описание, две кнопки и 3D-иллюстрация.
 // accent — версия 2.2: плашка залита радиальным градиентом акцентного цвета (референс — cortel.cloud/importozameshhenie-vmware).
-export function Hero({ accent = false }: { accent?: boolean }) {
+export function Hero({ accent = false, copy }: { accent?: boolean; copy?: SiteBlock }) {
+  const slogan = fieldValue(copy, "slogan", "Создаём\nбудущее").split("\n");
   return (
-    <>
-      <Header />
-
       <section className={s.hero}>
         <div className={accent ? `${s.panel} ${s.panelAccent}` : s.panel}>
           <div className={s.copy}>
             <h1 className={`${s.title} ${s.reveal}`} style={{ "--i": 0 } as React.CSSProperties}>
-              {heroV2.title} <span className={s.titleAccent}>{heroV2.accent}</span>
+              {fieldValue(copy, "title", heroV2.title)} <span className={s.titleAccent}>{fieldValue(copy, "accent", heroV2.accent)}</span>
             </h1>
             <p className={`${s.lead} ${s.reveal}`} style={{ "--i": 1 } as React.CSSProperties}>
-              {heroV2.text}
+              {fieldValue(copy, "text", heroV2.text)}
             </p>
           </div>
 
@@ -35,7 +33,7 @@ export function Hero({ accent = false }: { accent?: boolean }) {
                 Знак не перерисован, слоган набран текстом, как в шапке старого сайта. */}
             <div className={s.heroBrand}>
               <img className={s.heroBrandMark} src="/ivs-mark-v2.svg" width={96} height={96} alt="ИВС" />
-              <span className={s.heroBrandSlogan}>Создаём<br />будущее</span>
+              <span className={s.heroBrandSlogan}>{slogan[0]}{slogan[1] ? <><br />{slogan[1]}</> : null}</span>
             </div>
             <div className={s.glassScene}>
               <span className={s.blobA} aria-hidden="true" />
@@ -49,17 +47,16 @@ export function Hero({ accent = false }: { accent?: boolean }) {
               <span className={s.btnChip}>
                 <ArrowIcon />
               </span>
-              Все компетенции
+              {fieldValue(copy, "primary", "Все компетенции")}
             </a>
             <a href="/projects/" className={`${s.btn} ${s.btnSecondary}`}>
               <span className={s.btnChip}>
                 <ArrowIcon />
               </span>
-              Реализованные проекты
+              {fieldValue(copy, "secondary", "Реализованные проекты")}
             </a>
           </div>
         </div>
       </section>
-    </>
   );
 }

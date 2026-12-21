@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { orderHref, phone, type NavItem } from "@/components/ivs-content";
+import { orderHref, phone as defaultPhone, type NavItem } from "@/components/ivs-content";
+import { ScrollReset } from "@/components/ScrollReset";
 import { DIRECTION_ICONS, SERVICE_GROUP_ICONS } from "@/components/direction-icons";
 import s from "../app/home.module.css";
 
@@ -23,7 +24,7 @@ function Chevron() {
 }
 
 // Меню приходит пропсом от серверной обёртки Header — с правками из админки.
-export function HeaderClient({ nav }: { nav: NavItem[] }) {
+export function HeaderClient({ nav, phone = defaultPhone }: { nav: NavItem[]; phone?: { label: string; href: string } }) {
   const router = useRouter();
   const [open, setOpen] = useState<string | null>(null);
   const [sheet, setSheet] = useState(false);
@@ -215,6 +216,7 @@ export function HeaderClient({ nav }: { nav: NavItem[] }) {
 
   return (
     <header className={s.header} ref={root}>
+      <ScrollReset />
       <div className={s.bar}>
         <a href="/" className={s.logo} aria-label="ИВС-СЕТИ — на главную">
           {/* актуальный знак компании: градиентный квадрат с микросхемой (файл Антона, 23.11) */}

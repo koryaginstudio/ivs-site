@@ -4,6 +4,8 @@ import { Footer } from "@/components/Footer";
 import { getProjects } from "@/lib/projects";
 import { getLatestNews } from "@/lib/news";
 import { staticEntries, projectEntries, newsEntries, searchEntries } from "@/lib/search";
+import { fieldValue } from "@/lib/site-copy-defaults";
+import { getSitePage } from "@/lib/site-copy";
 import s from "../home.module.css";
 
 export const metadata: Metadata = { title: "Поиск по сайту — ЗАО «ИВС-Сети»" };
@@ -15,7 +17,8 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const { q } = await searchParams;
   const query = (q ?? "").trim();
 
-  const [projects, news] = await Promise.all([getProjects(), getLatestNews(50)]);
+  const [projects, news, page] = await Promise.all([getProjects(), getLatestNews(50), getSitePage("search")]);
+  const head = page?.blocks.find((block) => block.id === "head");
   const index = [...(await staticEntries()), ...projectEntries(projects), ...newsEntries(news)];
   const results = searchEntries(index, query);
 
@@ -29,7 +32,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       <Header />
       <main className={s.staticPage}>
         <div className={s.staticWrap}>
-          <h1 className={s.staticTitle}>Поиск по сайту</h1>
+          <h1 className={s.staticTitle}>{fieldValue(head, "title", "Поиск по сайту")}</h1>
 
           <form className={s.searchForm} action="/search" method="get" role="search">
             <input
@@ -37,17 +40,17 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
               type="search"
               name="q"
               defaultValue={query}
-              placeholder="Услуга, проект, новость, партнёр…"
+              placeholder={fieldValue(head, "placeholder", "Услуга, проект, новость, партнёр…")}
               aria-label="Поисковый запрос"
               autoFocus
             />
             <button className={s.searchFormBtn} type="submit">
-              Найти
+              {fieldValue(head, "button", "Найти")}
             </button>
           </form>
 
           {query.length < 2 ? (
-            <p className={s.staticLead}>Введите минимум две буквы - найду услуги, проекты, новости и страницы.</p>
+            <p className={s.staticLead}>{fieldValue(head, "hint", "Введите минимум две буквы - найду услуги, проекты, новости и страницы.")}</p>
           ) : results.length === 0 ? (
             <p className={s.staticLead}>
               По запросу «{query}» ничего не нашлось. Попробуйте короче: «ЦОД», «безопасность», «1С», «сети».

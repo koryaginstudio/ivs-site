@@ -32,7 +32,7 @@ function subserviceLabel(count: number) {
 type Group = NavGroup & { icon?: DirectionIcon; video?: string; poster?: string };
 
 // Направления приходят пропсом со страницы — с правками из админки (иконка, видео, состав).
-export function Services({ label = "Компетенции", href = "/services/", groups }: { label?: string; href?: string; groups: Group[] }) {
+export function Services({ label = "Компетенции", href = "/services/", groups, allLabel = "Все компетенции" }: { label?: string; href?: string; groups: Group[]; allLabel?: string }) {
   const services = { kind: "mega" as const, label, href, groups };
   const previews = groups.map((group, index) => ({ ...basePreviews[index % basePreviews.length], ...(group.video ? { video: group.video, project: group.label } : {}), ...(group.poster ? { poster: group.poster } : {}) }));
   const [active, setActive] = useState(0);
@@ -193,7 +193,7 @@ export function Services({ label = "Компетенции", href = "/services/"
 
   return (
     <Reveal as="section" id="services" className={`${s.section} ${s.sectionMuted}`} ariaLabel={services.label}>
-      <SectionHead title={services.label} linkHref={services.href} linkLabel="Все компетенции" />
+      <SectionHead title={services.label} linkHref={services.href} linkLabel={allLabel} />
       <div className={styles.layout}>
         <ol className={styles.list}>
           {services.groups.map((group, index) => {

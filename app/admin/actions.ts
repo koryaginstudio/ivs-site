@@ -299,6 +299,65 @@ export async function deleteRegistration(form: FormData) {
   redirect(`${back}?saved=1`);
 }
 
+export async function saveSitePage(pageId: string, blocks: { id: string; kind: string; title: string; fields: { key: string; label: string; value: string; multiline?: boolean }[] }[]) {
+  await requireAdmin();
+  const { getSitePages } = await import("@/lib/site-copy");
+  const pages = await getSitePages();
+  if (!pages.some((page) => page.id === pageId)) return { ok: false, error: "Такой страницы нет." };
+  const next = pages.map((page) => (page.id === pageId ? { ...page, blocks } : page));
+  const written = await tryWrite(async () => writeStore("site-blocks", next));
+  if (!written.ok) return written;
+  refreshSite();
+  return { ok: true as const };
+}
+
+export async function saveContacts(form: FormData) {
+  await requireAdmin();
+  const { defaultContacts, phoneHref } = await import("@/lib/site-contacts");
+  const base = defaultContacts();
+  const phone = String(form.get("phone") ?? "").trim();
+  const email = String(form.get("email") ?? "").trim();
+  const address = String(form.get("address") ?? "").trim();
+  if (!phone || !email || !address) redirect("/admin/contacts?error=" + encodeURIComponent("Заполните телефон, почту и адрес."));
+  const count = Number(form.get("officeCount") ?? 0);
+  const offices = Array.from({ length: count }, (_, index) => {
+    const fallback = base.offices[index];
+    const city = String(form.get(`city-${index}`) ?? "").trim();
+    const officeAddress = String(form.get(`address-${index}`) ?? "").trim();
+    const officePhone = String(form.get(`phone-${index}`) ?? "").trim();
+    const emails = String(form.get(`emails-${index}`) ?? "").split(/[\s,;]+/).map((item) => item.trim()).filter(Boolean);
+    const lat = Number(form.get(`lat-${index}`) ?? fallback?.coordinates[0] ?? 0);
+    const lon = Number(form.get(`lon-${index}`) ?? fallback?.coordinates[1] ?? 0);
+    const servicePhone = String(form.get(`servicePhone-${index}`) ?? "").trim();
+    return {
+      city,
+      address: officeAddress,
+      phone: officePhone,
+      phoneHref: phoneHref(officePhone),
+      emails,
+      coordinates: [lat, lon] as [number, number],
+      service: servicePhone
+        ? {
+            label: String(form.get(`serviceLabel-${index}`) ?? "Сервисный центр").trim() || "Сервисный центр",
+            email: String(form.get(`serviceEmail-${index}`) ?? "").trim(),
+            phone: servicePhone,
+            phoneHref: phoneHref(servicePhone),
+          }
+        : undefined,
+    };
+  }).filter((office) => office.city && office.address && office.phone);
+  const written = await tryWrite(async () => writeStore("contacts", {
+    phone,
+    phoneHref: phoneHref(phone),
+    email,
+    address,
+    offices: offices.length ? offices : base.offices,
+  }));
+  if (!written.ok) redirect("/admin/contacts?error=" + encodeURIComponent(written.error));
+  refreshSite();
+  redirect("/admin/contacts?saved=1");
+}
+
 export async function deleteOrderRequest(form: FormData) {
   await requireAdmin();
   const id = String(form.get("id") ?? "");

@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { CookieBanner } from "@/components/CookieBanner";
 import { Preloader } from "@/components/Preloader";
+import { fieldValue } from "@/lib/site-copy-defaults";
+import { getSitePage } from "@/lib/site-copy";
 import "./globals.css";
 
 // Дизайн-система ИВС-СЕТИ: только Inter в разных начертаниях.
@@ -21,13 +23,20 @@ export const metadata: Metadata = {
   robots: { index: allowIndexing(), follow: allowIndexing() },
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const cookie = (await getSitePage("shared"))?.blocks.find((block) => block.kind === "cookie");
   return (
     <html lang="ru" className={inter.variable} suppressHydrationWarning>
       <body id="page-top" tabIndex={-1}>
         <Preloader />
         {children}
-        <CookieBanner />
+        <CookieBanner copy={{
+          title: fieldValue(cookie, "title", "Файлы cookie - только с вашего согласия"),
+          text: fieldValue(cookie, "text", "Сайт использует необходимые cookie для работы сайта. Аналитические, функциональные и рекламные cookie включатся только после вашего выбора."),
+          more: fieldValue(cookie, "more", "Подробнее об использовании cookie"),
+          necessary: fieldValue(cookie, "necessary", "Только необходимые"),
+          all: fieldValue(cookie, "all", "Принять все"),
+        }} />
       </body>
     </html>
   );

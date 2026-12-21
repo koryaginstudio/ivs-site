@@ -7,7 +7,12 @@ const KEY = "ivs-cookie-consent";
 
 // Классическая плашка согласия на cookie: выбор хранится локально (как у ИВС - 180 дней).
 // Подключение аналитики по согласию - когда добавим Яндекс.Метрику.
-export function CookieBanner() {
+export function CookieBanner({ copy }: { copy?: { title: string; text: string; more: string; necessary: string; all: string } }) {
+  const title = copy?.title ?? "Файлы cookie - только с вашего согласия";
+  const text = copy?.text ?? "Сайт использует необходимые cookie для работы сайта. Аналитические, функциональные и рекламные cookie включатся только после вашего выбора.";
+  const more = copy?.more ?? "Подробнее об использовании cookie";
+  const necessary = copy?.necessary ?? "Только необходимые";
+  const all = copy?.all ?? "Принять все";
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -36,18 +41,17 @@ export function CookieBanner() {
   return (
     <div className={s.cookieBar} role="dialog" aria-live="polite" aria-label="Уведомление об использовании cookie">
       <div className={s.cookieText}>
-        <strong>Файлы cookie - только с вашего согласия</strong>
+        <strong>{title}</strong>
         <p>
-          Сайт использует необходимые cookie для работы сайта. Аналитические, функциональные и рекламные cookie
-          включатся только после вашего выбора. <a href="/cookie/">Подробнее об использовании cookie</a>
+          {text} <a href="/cookie/">{more}</a>
         </p>
       </div>
       <div className={s.cookieActions}>
         <button type="button" className={`${s.btn} ${s.btnSecondary} ${s.cookieBtn}`} onClick={() => choose("necessary")}>
-          Только необходимые
+          {necessary}
         </button>
         <button type="button" className={`${s.btn} ${s.btnPrimary} ${s.cookieBtn}`} onClick={() => choose("all")}>
-          Принять все
+          {all}
         </button>
       </div>
     </div>

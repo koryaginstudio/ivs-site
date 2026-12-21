@@ -9,13 +9,13 @@ import s from "../app/home.module.css";
 const SHOWCASE_SIZE = 4;
 
 // Витрина главной: общая лента новостей и мероприятий за последний год.
-export async function News() {
+export async function News({ title = "Новости и мероприятия", allLabel = "Все материалы" }: { title?: string; allLabel?: string }) {
   const items = (await getCombinedFeed(20)).slice(0, SHOWCASE_SIZE);
   if (!items.length) return null;
 
   return (
     <Reveal as="section" className={s.section} ariaLabel="Новости и мероприятия">
-      <SectionHead title="Новости и мероприятия" linkHref={newsHref} linkLabel="Все материалы" />
+      <SectionHead title={title} linkHref={newsHref} linkLabel={allLabel} />
       <ul className={s.newsGrid} data-count={items.length}>
         {items.map((n) => (
           <li key={n.slug}>

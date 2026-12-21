@@ -36,7 +36,7 @@ function PartnerImage({ partner }: { partner: Partner }) {
 
 // Официальные вендоры ИВС по алфавиту: 15 логотипов на экран, нативный свайп и покадровая навигация.
 // Логотип с href ведёт на страницу партнёра, как на старом сайте.
-export function Partners({ standalone = false, partners }: { standalone?: boolean; partners: Partner[] }) {
+export function Partners({ standalone = false, partners, title = "Наши партнёры", allLabel = "Все партнёры" }: { standalone?: boolean; partners: Partner[]; title?: string; allLabel?: string }) {
   const partnerLogos = partners;
   const pages = Array.from({ length: Math.ceil(partners.length / PAGE_SIZE) }, (_, index) =>
     partners.slice(index * PAGE_SIZE, (index + 1) * PAGE_SIZE),
@@ -194,7 +194,7 @@ export function Partners({ standalone = false, partners }: { standalone?: boolea
 
   return (
     <Reveal as="section" id="partners" className={`${s.section} ${s.sectionMuted}`} ariaLabel="Партнёры">
-      {!standalone && <SectionHead title="Наши партнёры" linkHref={partnersHref} linkLabel="Все партнёры" />}
+      {!standalone && <SectionHead title={title} linkHref={partnersHref} linkLabel={allLabel} />}
       <div
         ref={trackRef}
         className={s.partnerTrack}

@@ -6,6 +6,9 @@ import { Header } from "@/components/Header";
 import { NewsArchive } from "@/components/NewsArchive";
 import { formatNewsDate, feedItemHref, kindLabel } from "@/lib/news-format";
 import { getCombinedFeed } from "@/lib/feed";
+import { fieldValue } from "@/lib/site-copy-defaults";
+import { getSitePage } from "@/lib/site-copy";
+import { PendingBlock } from "@/components/PendingBlock";
 import s from "./news.module.css";
 
 export const revalidate = 300;
@@ -16,8 +19,10 @@ export const metadata: Metadata = {
 };
 
 export default async function NewsPage() {
-  const items = await getCombinedFeed(100);
+  const [items, page] = await Promise.all([getCombinedFeed(100), getSitePage("news")]);
   const [featured] = items;
+  const head = page?.blocks.find((block) => block.id === "head");
+  const title = fieldValue(head, "title", "Новости и мероприятия");
 
   return (
     <>
@@ -26,11 +31,11 @@ export default async function NewsPage() {
         <nav className={s.breadcrumbs} aria-label="Хлебные крошки">
           <Link href="/">Главная</Link>
           <span aria-hidden="true">/</span>
-          <span aria-current="page">Новости и мероприятия</span>
+          <span aria-current="page">{title}</span>
         </nav>
 
         <header className={s.pageHead}>
-          <h1>Новости и мероприятия</h1>
+          <h1>{title}</h1>
         </header>
 
         {featured ? (
@@ -60,6 +65,7 @@ export default async function NewsPage() {
         )}
 
         <NewsArchive items={items} />
+        {page?.blocks.filter((block) => block.kind === "pending").map((block) => <PendingBlock key={block.id} text={fieldValue(block, "text", "Разработка в процессе")} />)}
       </main>
       <Footer />
     </>

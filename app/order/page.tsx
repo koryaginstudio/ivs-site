@@ -3,7 +3,10 @@ import Link from "next/link";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { OrderForm } from "@/components/OrderForm";
-import { legal, nav, phone } from "@/components/ivs-content";
+import { legal, nav } from "@/components/ivs-content";
+import { fieldValue } from "@/lib/site-copy-defaults";
+import { getSitePage } from "@/lib/site-copy";
+import { getSiteContacts } from "@/lib/site-contacts";
 import s from "../projects/projects.module.css";
 
 export const metadata: Metadata = {
@@ -22,6 +25,8 @@ export default async function OrderPage({ searchParams }: { searchParams: Promis
   const params = await searchParams;
   const service = Array.isArray(params.service) ? params.service[0] : params.service;
   const project = Array.isArray(params.project) ? params.project[0] : params.project;
+  const [page, phone] = await Promise.all([getSitePage("order"), getSiteContacts()]);
+  const head = page?.blocks.find((block) => block.id === "head");
 
   return (
     <>
@@ -30,13 +35,13 @@ export default async function OrderPage({ searchParams }: { searchParams: Promis
         <nav className={s.breadcrumbs} aria-label="Хлебные крошки">
           <Link href="/">Главная</Link><span aria-hidden="true">/</span>
           <Link href="/services/">{competencies?.label ?? "Компетенции"}</Link><span aria-hidden="true">/</span>
-          <span aria-current="page">Задать вопрос</span>
+          <span aria-current="page">{fieldValue(head, "title", "Задать вопрос")}</span>
         </nav>
         <header className={s.head}>
-          <h1>Задать вопрос</h1>
+          <h1>{fieldValue(head, "title", "Задать вопрос")}</h1>
           <p>
-            Оформите заявку на услугу, мы свяжемся с вами в ближайшее время и ответим на все интересующие вопросы.
-            Можно и позвонить: <a href={phone.href}>{phone.label}</a>.
+            {fieldValue(head, "text", "Оформите заявку на услугу, мы свяжемся с вами в ближайшее время и ответим на все интересующие вопросы. Можно и позвонить:")}{" "}
+            <a href={phone.phoneHref}>{phone.phone}</a>.
           </p>
         </header>
         <div style={{ marginTop: "clamp(32px, 4vw, 48px)" }}>

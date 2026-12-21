@@ -12,6 +12,9 @@ import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { ReviewsWall } from "@/components/ReviewsWall";
 import { about, aboutPage, nav, partnersHref, type PartnerPage } from "@/components/ivs-content";
+import { fieldValue } from "@/lib/site-copy-defaults";
+import { getSitePage } from "@/lib/site-copy";
+import { PendingBlock } from "@/components/PendingBlock";
 import { getPartners, getPartnerLogos, getRequisiteRows, type PartnerEntry } from "@/lib/site-data";
 import s from "../../projects/projects.module.css";
 import c from "../company.module.css";
@@ -156,47 +159,54 @@ const qualityIcons: Record<string, ReactNode> = {
   spark: <><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" /><circle cx="12" cy="12" r="3" /></>,
 };
 
-function AboutCompany({ label }: { label: string }) {
-  const { founded } = aboutPage;
-  const years = new Date().getFullYear() - Number(founded.year);
-  return (
-    <article className={s.page}>
-      <Breadcrumbs trail={[{ label }]} />
-      <header className={s.head}>
-        <h1>{label}</h1>
-      </header>
-      <div className={c.about}>
-        <div className={c.aboutIntro}>
-          <p className={c.aboutLead}>{aboutPage.lead}</p>
-          <dl className={c.aboutFacts}>
-            <div className={c.aboutYear}>
-              <dt>{founded.label}</dt>
-              <dd>{founded.year}</dd>
+async function AboutCompany({ label }: { label: string }) {
+  const page = await getSitePage("company");
+  const intro = page?.blocks.find((block) => block.id === "intro");
+  const qualities = page?.blocks.find((block) => block.id === "qualities");
+  const year = fieldValue(intro, "year", aboutPage.founded.year);
+  const years = new Date().getFullYear() - Number(year);
+  const cards = [1, 2, 3, 4].map((index) => ({
+    icon: aboutPage.qualities[index - 1]?.icon ?? "spark",
+    title: fieldValue(qualities, `q${index}Title`, aboutPage.qualities[index - 1]?.title ?? ""),
+    fact: fieldValue(qualities, `q${index}Fact`, aboutPage.qualities[index - 1]?.fact ?? ""),
+    text: fieldValue(qualities, `q${index}Text`, (aboutPage.qualities[index - 1]?.text ?? []).join("\n\n")).split(/\n+/).filter(Boolean),
+  }));
+  const introBlock = (
+    <div className={c.about}>
+      <div className={c.aboutIntro}>
+        <p className={c.aboutLead}>{fieldValue(intro, "lead", aboutPage.lead)}</p>
+        <dl className={c.aboutFacts}>
+          <div className={c.aboutYear}>
+            <dt>{fieldValue(intro, "yearLabel", aboutPage.founded.label)}</dt>
+            <dd>{year}</dd>
+          </div>
+          <div>
+            <dt>{fieldValue(intro, "marketLabel", "на рынке ИТ")}</dt>
+            <dd>{years} лет</dd>
+          </div>
+          {about.numbers.map((item) => (
+            <div key={item.label}>
+              <dt>{item.label}</dt>
+              <dd>{item.value}</dd>
             </div>
-            <div>
-              <dt>на рынке ИТ</dt>
-              <dd>{years} лет</dd>
-            </div>
-            {about.numbers.map((item) => (
-              <div key={item.label}>
-                <dt>{item.label}</dt>
-                <dd>{item.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-        <AutoVideo
-          src={about.video}
-          poster={about.poster}
-          label="Корпоративный видеоролик ЗАО «ИВС-Сети»"
-          frameClassName={c.aboutVideoFrame}
-          className={c.aboutVideo}
-          buttonClassName={c.aboutSound}
-        />
+          ))}
+        </dl>
       </div>
-      <h2 className={c.qualitiesIntro}>{aboutPage.intro}</h2>
+      <AutoVideo
+        src={about.video}
+        poster={about.poster}
+        label="Корпоративный видеоролик ЗАО «ИВС-Сети»"
+        frameClassName={c.aboutVideoFrame}
+        className={c.aboutVideo}
+        buttonClassName={c.aboutSound}
+      />
+    </div>
+  );
+  const qualitiesBlock = (
+    <>
+      <h2 className={c.qualitiesIntro}>{fieldValue(qualities, "intro", aboutPage.intro)}</h2>
       <ul className={c.qualities}>
-        {aboutPage.qualities.map((quality) => (
+        {cards.map((quality) => (
           <li key={quality.title} className={c.quality}>
             <span className={c.qualityIcon} aria-hidden="true">
               <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
@@ -211,7 +221,20 @@ function AboutCompany({ label }: { label: string }) {
           </li>
         ))}
       </ul>
-      {/* красный блок с цитатой «Бизнес будет жить…» убран — письмо 10–11.12.2026 */}
+    </>
+  );
+  return (
+    <article className={s.page}>
+      <Breadcrumbs trail={[{ label }]} />
+      <header className={s.head}>
+        <h1>{label}</h1>
+      </header>
+      {(page?.blocks ?? []).map((block) => {
+        if (block.id === "intro") return <div key={block.id}>{introBlock}</div>;
+        if (block.id === "qualities") return <div key={block.id}>{qualitiesBlock}</div>;
+        if (block.kind === "pending") return <PendingBlock key={block.id} text={fieldValue(block, "text", "Разработка в процессе")} />;
+        return null;
+      })}
     </article>
   );
 }
