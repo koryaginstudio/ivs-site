@@ -25,17 +25,35 @@ function prepare(pageId: string, blocks: SiteBlock[]) {
 
 function BlockPreview({ pageId, block, stamp }: { pageId: string; block: SiteBlock; stamp: number }) {
   const frame = useRef<HTMLDivElement>(null);
+  const view = useRef<HTMLIFrameElement>(null);
   const [scale, setScale] = useState(0.28);
+  const [contentHeight, setContentHeight] = useState(720);
 
   useEffect(() => {
     const node = frame.current;
     if (!node) return;
-    const update = () => setScale(Math.max(node.clientWidth / 1440, 0.22));
+    const update = () => setScale(Math.max(node.clientWidth / 1440, 0.18));
     update();
     const observer = new ResizeObserver(update);
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
+
+  useEffect(() => {
+    const fit = () => {
+      const doc = view.current?.contentDocument;
+      if (!doc?.body) return;
+      const next = Math.ceil(Math.max(doc.body.scrollHeight, doc.documentElement.scrollHeight, 240));
+      setContentHeight((current) => (Math.abs(current - next) > 2 ? next : current));
+    };
+    fit();
+    const timer = window.setInterval(fit, 350);
+    const stop = window.setTimeout(() => window.clearInterval(timer), 5000);
+    return () => {
+      window.clearInterval(timer);
+      window.clearTimeout(stop);
+    };
+  }, [block.id, stamp]);
 
   if (pageId !== "home") {
     const line = block.fields.find((field) => field.multiline)?.value || block.fields[0]?.value || block.title;
@@ -48,12 +66,18 @@ function BlockPreview({ pageId, block, stamp }: { pageId: string; block: SiteBlo
   }
 
   return (
-    <div ref={frame} className={a.blockShot} aria-hidden="true">
+    <div ref={frame} className={a.blockShot} style={{ height: Math.max(160, Math.round(contentHeight * scale)) }} aria-hidden="true">
       <iframe
+        ref={view}
         title={`Вид блока ${block.title}`}
         src={`/admin/preview/home/${encodeURIComponent(block.id)}?v=${stamp}`}
         tabIndex={-1}
-        style={{ width: 1440, height: 1400, transform: `scale(${scale})` }}
+        onLoad={() => {
+          const doc = view.current?.contentDocument;
+          if (!doc?.body) return;
+          setContentHeight(Math.ceil(Math.max(doc.body.scrollHeight, doc.documentElement.scrollHeight, 240)));
+        }}
+        style={{ width: 1440, height: contentHeight, transform: `scale(${scale})` }}
       />
     </div>
   );

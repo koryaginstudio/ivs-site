@@ -12,7 +12,7 @@ export default async function HomeBlockPreviewPage({ params }: { params: Promise
   const block = page?.blocks.find((item) => item.id === blockId);
   if (!block) notFound();
   return (
-    <main style={{ background: "#fff", minHeight: "100vh" }}>
+    <main className="homeBlockPreview" style={{ background: "#fff" }}>
       <HomeBlocks blocks={[block]} preview />
     </main>
   );

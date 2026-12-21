@@ -2826,11 +2826,13 @@
   .hero,
   .cards,
   .section,
+  .homeStats,
   .footerInner {
     --container: 1760px;
     --gutter: 64px;
   }
-  .section {
+  .section,
+  .homeStats {
     padding-top: var(--space-80);
     padding-bottom: var(--space-80);
   }
@@ -2852,11 +2854,13 @@
   .hero,
   .cards,
   .section,
+  .homeStats,
   .footerInner {
     --container: 2112px;
     --gutter: 80px;
   }
-  .section {
+  .section,
+  .homeStats {
     padding-top: 96px;
     padding-bottom: 96px;
   }
@@ -2864,6 +2868,11 @@
   .headTitle {
     font-size: clamp(48px, 2.6vw, 72px);
   }
+}
+
+/* В предпросмотре админки блок показывается целиком, без высоты окна. */
+:global(.homeBlockPreview) .panel {
+  min-height: 720px;
 }
 
 /* При переносе цифры сохраняют одну сетку без боковых отступов. */
