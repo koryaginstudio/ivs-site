@@ -1,3 +1,4 @@
+import { CoverPhoto } from "@/components/CoverPhoto";
 import { ResponsivePhoto } from "@/components/ResponsivePhoto";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -58,7 +59,7 @@ export default async function ProjectPage({ params }: Props) {
           </header>
           <div className={s.case}>
             <figure className={s.caseMedia}>
-              {project.image ? <ResponsivePhoto src={project.image} alt="" size="half" loading="eager" /> : <span className={s.caseMediaEmpty} aria-hidden="true" />}
+              {project.image ? <CoverPhoto src={project.image} alt="" size="half" loading="eager" /> : <span className={s.caseMediaEmpty} aria-hidden="true" />}
             </figure>
             <div className={s.caseBody}>
               {sections.length ? (

@@ -237,6 +237,11 @@
   aspect-ratio: 4 / 3;
 }
 
+.card .media img[data-fit="contain"] {
+  object-fit: contain;
+  background: var(--surface-200);
+}
+
 .card:focus-visible {
   border-radius: var(--radius-20);
 }
@@ -412,6 +417,7 @@
 .case { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: start; }
 .caseMedia { position: sticky; top: 96px; margin: 0; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 24px; background: var(--surface-200); }
 .caseMedia img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.caseMedia img[data-fit="contain"] { object-fit: contain; }
 .caseMediaEmpty { display: block; width: 100%; height: 100%; }
 .caseBody h2 { margin: 0 0 16px; font: 600 clamp(20px, 1.6vw, 24px)/1.25 var(--font-sans); }
 .caseBody > p { margin: 0 0 14px; font: 400 17px/1.7 var(--font-sans); color: var(--Dark_text_elements); text-wrap: pretty; }

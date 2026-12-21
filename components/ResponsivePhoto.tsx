@@ -1,3 +1,4 @@
+import type { ReactEventHandler, Ref } from "react";
 import { getImageProps } from "next/image";
 
 const widths = {
@@ -7,13 +8,21 @@ const widths = {
   thumbnail: "112px",
 };
 
-type Props = { src: string; alt: string; size?: keyof typeof widths; loading?: "eager" | "lazy" };
+type Props = {
+  src: string;
+  alt: string;
+  size?: keyof typeof widths;
+  loading?: "eager" | "lazy";
+  fit?: "cover" | "contain";
+  onLoad?: ReactEventHandler<HTMLImageElement>;
+  imageRef?: Ref<HTMLImageElement>;
+};
 
 // Сохраняем геометрию родительской карточки. Внешние ссылки остаются прямыми.
-export function ResponsivePhoto({ src, alt, size = "card", loading = "lazy" }: Props) {
+export function ResponsivePhoto({ src, alt, size = "card", loading = "lazy", fit, onLoad, imageRef }: Props) {
   if (!/^\/(?!\/).+\.(jpe?g|png|webp|avif)(\?.*)?$/i.test(src)) {
-    return <img src={src} alt={alt} loading={loading} decoding="async" />;
+    return <img ref={imageRef} src={src} alt={alt} loading={loading} decoding="async" data-fit={fit} onLoad={onLoad} />;
   }
   const { props } = getImageProps({ src, alt, sizes: widths[size], width: 1440, height: 960, loading });
-  return <img alt={alt} loading={loading} decoding="async" sizes={props.sizes} srcSet={props.srcSet} src={props.src} />;
+  return <img ref={imageRef} alt={alt} loading={loading} decoding="async" sizes={props.sizes} srcSet={props.srcSet} src={props.src} data-fit={fit} onLoad={onLoad} />;
 }
