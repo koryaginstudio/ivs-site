@@ -3252,7 +3252,7 @@
 }
 
 /* сцена сдвинута на -48px с 1200px - плашка идёт за ней */
-@media (min-width: 1200px) { .heroBrand { right: 16%; } }
+@media (min-width: 1200px) { .heroBrand { right: calc(16% - 16px); } }
 
 /* === Единый ритм отступов между блоками (правка 09.12.2026) ===
    Было 64 + 64 = 128px пустоты между секциями. Теперь 48 + 48 = 96px,
@@ -3329,8 +3329,8 @@
 
 /* 3D-схема: камера отодвинута, холст больше — модель целиком в кадре при любом повороте.
    Плашка ИВС сдвинута правее, к правому краю схемы (правка 09.12.2026) */
-@media (min-width: 641px) { .heroBrand { right: 10%; } }
-@media (min-width: 1200px) { .heroBrand { right: 16%; } }
+@media (min-width: 641px) { .heroBrand { right: calc(10% - 12px); } }
+@media (min-width: 1200px) { .heroBrand { right: calc(16% - 16px); } }
 @media (max-width: 640px) {
   .glassScene { width: min(134%, 528px); margin: -12% -17% -14%; transform: none; }
 }

@@ -1,7 +1,8 @@
 // Запуск проекта одной командой на macOS, Linux и Windows:
 // npm run local
 import { spawn, spawnSync } from "node:child_process";
-import { copyFileSync, existsSync } from "node:fs";
+import { existsSync } from "node:fs";
+import "./setup-env.mjs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -36,12 +37,6 @@ if (!existsSync(path.join(root, "node_modules", "next", "package.json"))) {
     console.error("Не удалось установить зависимости. Проверьте доступ к npm и повторите команду.");
     process.exit(installed.status || 1);
   }
-}
-
-const envPath = path.join(root, ".env.local");
-if (!existsSync(envPath)) {
-  copyFileSync(path.join(root, ".env.example"), envPath);
-  console.log("Создан .env.local. Без ключей Supabase разделы сайта и админки пустые.");
 }
 
 if (checkOnly) {

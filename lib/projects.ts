@@ -1,4 +1,5 @@
 import { readStore } from "./admin/store";
+import { isLegacyLink } from "./legacy-links";
 
 export type ProjectPost = {
   slug: string;
@@ -17,5 +18,5 @@ export type ProjectPost = {
 };
 
 export async function getProjects(): Promise<ProjectPost[]> {
-  return [...(await readStore<ProjectPost[]>("projects", []))];
+  return (await readStore<ProjectPost[]>("projects", [])).map(item=>({...item,sourceUrl:isLegacyLink(item.sourceUrl)?"":item.sourceUrl}));
 }

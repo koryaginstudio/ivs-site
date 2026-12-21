@@ -1,5 +1,6 @@
 import { requisites } from "@/components/ivs-content";
 import { getNav } from "@/lib/site-data";
+import { getSoutPdf } from "@/lib/company-content";
 import { fieldValue } from "@/lib/site-copy-defaults";
 import { getSitePage } from "@/lib/site-copy";
 import { getSiteContacts } from "@/lib/site-contacts";
@@ -7,13 +8,10 @@ import { applyMenuLabels } from "@/lib/site-menu";
 import s from "../app/home.module.css";
 import { BackToTop } from "./BackToTop";
 
-// Футер: тёмная подложка (surface-inverse из ДС), разделы и контакты — как на ivs-corp.ru.
-// Документы — реальные ссылки старого сайта (проверены 20.11). «Использование cookie» -
-// наша страница /cookie/: отдельного документа у ИВС нет, текст взят из их cookie-уведомления.
-const soutHref = "https://ivs-corp.ru/upload/%D0%A1%D0%92%D0%9E%D0%94%D0%9D%D0%90%D0%AF%20%D0%92%D0%95%D0%94%D0%9E%D0%9C%D0%9E%D0%A1%D0%A2%D0%AC%20%D0%A1%D0%9E%D0%A3%D0%A2%20%D0%97%D0%90%D0%9E%20%D0%98%D0%92%D0%A1%20%D0%A1%D0%95%D0%A2%D0%98%2018.04.24.pdf";
+// Документы берутся из действующего контента сайта.
 
 export async function Footer() {
-  const [rawNav, contacts, shared] = await Promise.all([getNav(), getSiteContacts(), getSitePage("shared")]);
+  const [rawNav, contacts, shared, soutHref] = await Promise.all([getNav(), getSiteContacts(), getSitePage("shared"), getSoutPdf()]);
   const footer = shared?.blocks.find((block) => block.kind === "footer");
   const header = shared?.blocks.find((block) => block.kind === "header");
   const nav = applyMenuLabels(rawNav, header);
@@ -26,7 +24,7 @@ export async function Footer() {
     { label: fieldValue(footer, "agreement", "Согласие на обработку персональных данных"), href: "/agreement/" },
     { label: fieldValue(footer, "cookie", "Использование cookie"), href: "/cookie/" },
     { label: fieldValue(footer, "requisites", "Реквизиты компании"), href: "/company/requisites/" },
-    { label: fieldValue(footer, "sout", "Сведения о СОУТ"), href: soutHref },
+    { label: fieldValue(footer, "sout", "Сведения о СОУТ"), href: soutHref || "/company/licenses/" },
   ];
 
   return (

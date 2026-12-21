@@ -9,8 +9,13 @@
     "build": "next build",
     "start": "next start",
     "seed-content": "node --experimental-strip-types scripts/seed-content.ts",
-    "prebuild": "node scripts/migrate-license-media.mjs --production-build",
-    "migrate:licenses": "node scripts/migrate-license-media.mjs"
+    "migrate:licenses": "node --env-file-if-exists=.env.local scripts/migrate-license-media.mjs",
+    "migrate:content": "node --env-file-if-exists=.env.local scripts/migrate-license-media.mjs",
+    "test:concurrency": "node --test --experimental-strip-types scripts/store-conflicts.test.mjs",
+    "setup:env": "node scripts/setup-env.mjs",
+    "predev": "npm run setup:env",
+    "prebuild": "npm run setup:env",
+    "prestart": "npm run setup:env"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",

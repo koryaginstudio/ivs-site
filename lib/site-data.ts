@@ -6,6 +6,7 @@ import { SERVICE_GROUP_ICONS } from "@/components/direction-icons";
 import type { ServiceBlock } from "@/components/service-pages-data";
 import { industryGroups as baseIndustryGroups, type IndustryGroup } from "@/lib/project-filters";
 import { readStore } from "@/lib/admin/store";
+import { isLegacyLink } from "@/lib/legacy-links";
 
 // ---------- Компетенции и услуги ----------
 export type ServiceGroup = NavGroup & { filterId?: number; icon: DirectionIcon; video?: string; poster?: string };
@@ -143,7 +144,7 @@ export type RequisiteRow = { label: string; value: string };
 export const baseRequisiteRows: RequisiteRow[] = baseRequisites.rows;
 export const getRequisiteRows = async (): Promise<RequisiteRow[]> => (await readStore("requisites", { rows: [] as RequisiteRow[] })).rows;
 
-export const getEvents = (): Promise<IvsEvent[]> => readStore("events", []);
+export const getEvents = async (): Promise<IvsEvent[]> => (await readStore<IvsEvent[]>("events", [])).map(item=>({...item,sourceUrl:isLegacyLink(item.sourceUrl)?"":item.sourceUrl,externalUrl:isLegacyLink(item.externalUrl)?undefined:item.externalUrl}));
 export const findEventBySlug = async (slug: string) => (await getEvents()).find((event) => event.slug === slug && !event.externalUrl);
 
 export const getRegistrationEmails = async (event?: { registrationEmails?: string[] } | null): Promise<string[]> =>

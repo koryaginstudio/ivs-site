@@ -1,87 +1,111 @@
-// Контент админки хранится в Supabase, в одной строке таблицы ivs_content.
-// Без подключения сайт и админка показывают пустые разделы: локальных снимков из кода больше нет.
+// Server-only content repository. CAS protects whole-row changes.
 import "server-only";
 import { cache } from "react";
+import { AsyncLocalStorage } from "node:async_hooks";
 import { supabaseAdmin, supabaseConfigured } from "./supabase";
+import { rebaseChanges, type Content, type Change } from "./store-conflicts";
 
-type Content = Record<string, unknown>;
-type Snapshot = { version: number; data: Content; exists: boolean };
-
-const empty = (): Snapshot => ({ version: 0, data: {}, exists: false });
-const requestState = cache(() => ({ current: null as Snapshot | null }));
-
-async function loadSnapshot(): Promise<Snapshot> {
-  const state = requestState();
-  if (state.current) return state.current;
-  if (!supabaseConfigured()) {
-    state.current = empty();
-    return state.current;
-  }
-  const { data, error } = await supabaseAdmin().from("ivs_content").select("version,data").eq("id", 1).maybeSingle();
-  if (error || !data) {
-    if (error) console.error("[content] Supabase недоступен:", error.message);
-    state.current = empty();
-    return state.current;
-  }
-  const payload = data.data;
-  state.current = {
-    version: Number(data.version ?? 0),
-    data: payload && typeof payload === "object" && !Array.isArray(payload) ? (payload as Content) : {},
-    exists: true,
-  };
-  return state.current;
+type Snapshot = { version: number; data: Content; exists: boolean; failed?: boolean };
+type State = { current: Snapshot | null; pending?: Map<string, Change> };
+const empty = (failed = false): Snapshot => ({ version: 0, data: {}, exists: false, failed });
+const requestContext = new AsyncLocalStorage<State>();
+const renderState = cache((): State => ({ current: null }));
+const state = () => requestContext.getStore() ?? renderState();
+export function withStoreRequest<T>(fn: () => Promise<T>): Promise<T> {
+  return requestContext.getStore() ? fn() : requestContext.run({ current: null }, fn);
 }
-
-async function saveSnapshot(next: { version: number; data: Content }) {
-  const db = supabaseAdmin();
-  const snapshot = await loadSnapshot();
-  const result = snapshot.exists
-    ? await db.from("ivs_content").update(next).eq("id", 1).eq("version", snapshot.version).select("version")
-    : await db.from("ivs_content").insert({ id: 1, ...next }).select("version");
+async function fetchSnapshot(): Promise<Snapshot> {
+  if (!supabaseConfigured()) return empty(true);
+  const { data, error } = await supabaseAdmin().from("ivs_content").select("version,data").eq("id",1).maybeSingle();
+  if (error) {
+    console.error("[content] Supabase недоступен:", error.message);
+    return empty(true);
+  }
+  if (!data) return empty();
+  const payload = data.data;
+  return { version: Number(data.version ?? 0), data: payload && typeof payload === "object" && !Array.isArray(payload) ? payload as Content : {}, exists: true };
+}
+async function loadSnapshot(): Promise<Snapshot> {
+  const ctx=state();
+  if (!ctx.current) ctx.current=await fetchSnapshot();
+  return ctx.current;
+}
+function assertWritable(snapshot: Snapshot) {
+  if (!snapshot.exists || snapshot.failed) throw new Error("Контент недоступен. Проверьте подключение и инициализацию Supabase.");
+}
+async function saveSnapshot(snapshot: Snapshot, data: Content): Promise<boolean> {
+  assertWritable(snapshot);
+  const result = await supabaseAdmin().from("ivs_content").update({version:snapshot.version+1,data}).eq("id",1).eq("version",snapshot.version).select("version");
   if (result.error) throw new Error("Не получилось сохранить контент в Supabase");
   if (!result.data?.length) return false;
-  requestState().current = { ...next, exists: true };
+  state().current={version:snapshot.version+1,data,exists:true};
   return true;
 }
-
-export async function contentConnected(): Promise<boolean> {
-  if (!supabaseConfigured()) return false;
-  const { error } = await supabaseAdmin().from("ivs_content").select("id").eq("id", 1).maybeSingle();
-  return !error;
-}
-
-export async function hasStoreKey(key: string): Promise<boolean> {
-  const snapshot = await loadSnapshot();
-  return Object.prototype.hasOwnProperty.call(snapshot.data, key);
-}
-
-export async function readStore<T>(key: string, fallback: T): Promise<T> {
-  const snapshot = await loadSnapshot();
-  return Object.prototype.hasOwnProperty.call(snapshot.data, key) ? (snapshot.data[key] as T) : fallback;
-}
-
-export async function writeStore(key: string, value: unknown) {
-  if (!supabaseConfigured()) throw new Error("Supabase не подключён");
-  for (let attempt = 0; attempt < 6; attempt++) {
-    const snapshot = await loadSnapshot();
-    const next = { version: snapshot.version + 1, data: { ...snapshot.data, [key]: value } };
-    if (await saveSnapshot(next)) return;
-    requestState().current = null;
-    await new Promise((resolve) => setTimeout(resolve, 20 * (attempt + 1)));
+const pause=(attempt:number)=>new Promise(resolve=>setTimeout(resolve,20*(attempt+1)));
+async function commitChanges(base: Snapshot, changes: Change[]) {
+  if (!changes.length) return;
+  assertWritable(base);
+  let current=base;
+  for(let attempt=0;attempt<6;attempt++){
+    assertWritable(current);
+    const next=rebaseChanges(base.data,current.data,changes);
+    if(await saveSnapshot(current,next)) return;
+    await pause(attempt);
+    current=await fetchSnapshot();
   }
   throw new Error("Контент сейчас сохраняет другой редактор. Повторите действие.");
 }
-
-export async function resetStore(key: string) {
-  if (!supabaseConfigured()) throw new Error("Supabase не подключён");
-  for (let attempt = 0; attempt < 6; attempt++) {
-    const snapshot = await loadSnapshot();
-    if (!Object.prototype.hasOwnProperty.call(snapshot.data, key)) return;
-    const data = { ...snapshot.data };
-    delete data[key];
-    if (await saveSnapshot({ version: snapshot.version + 1, data })) return;
-    requestState().current = null;
-    await new Promise((resolve) => setTimeout(resolve, 20 * (attempt + 1)));
+// All writes in an admin action are staged and committed atomically, including linked collections.
+export async function withStoreTransaction<T>(fn:()=>Promise<T>):Promise<T>{
+  return withStoreRequest(async()=>{
+    const ctx=state();
+    if(ctx.pending) return fn();
+    const base=await loadSnapshot();
+    assertWritable(base);
+    ctx.pending=new Map();
+    try {
+      const result=await fn();
+      await commitChanges(base,[...ctx.pending.values()]);
+      return result;
+    }finally{ctx.pending=undefined;}
+  });
+}
+export async function contentConnected():Promise<boolean>{
+  const snapshot=await fetchSnapshot();
+  return snapshot.exists&&!snapshot.failed;
+}
+export async function hasStoreKey(key:string):Promise<boolean>{
+  const pending=state().pending?.get(key);
+  if(pending)return !pending.remove;
+  return Object.prototype.hasOwnProperty.call((await loadSnapshot()).data,key);
+}
+export async function readStore<T>(key:string,fallback:T):Promise<T>{
+  const pending=state().pending?.get(key);
+  if(pending)return structuredClone((pending.remove?fallback:pending.value) as T);
+  const snapshot=await loadSnapshot();
+  return structuredClone(Object.prototype.hasOwnProperty.call(snapshot.data,key)?snapshot.data[key] as T:fallback);
+}
+export async function writeStore(key:string,value:unknown){
+  const change={key,value:structuredClone(value)};
+  const ctx=state();
+  if(ctx.pending){ctx.pending.set(key,change);return;}
+  await commitChanges(await loadSnapshot(),[change]);
+}
+export async function resetStore(key:string){
+  const change={key,value:undefined,remove:true};
+  const ctx=state();
+  if(ctx.pending){ctx.pending.set(key,change);return;}
+  await commitChanges(await loadSnapshot(),[change]);
+}
+// For append/delete operations, recompute on every CAS retry rather than rejecting concurrent submissions.
+export async function updateStore<T>(key:string,fallback:T,update:(value:T)=>T){
+  for(let attempt=0;attempt<6;attempt++){
+    const snapshot=await fetchSnapshot();
+    assertWritable(snapshot);
+    const current=structuredClone(Object.prototype.hasOwnProperty.call(snapshot.data,key)?snapshot.data[key] as T:fallback);
+    const value=update(current);
+    if(await saveSnapshot(snapshot,{...snapshot.data,[key]:value}))return;
+    await pause(attempt);
   }
   throw new Error("Контент сейчас сохраняет другой редактор. Повторите действие.");
 }

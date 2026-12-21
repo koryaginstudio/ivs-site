@@ -4,7 +4,8 @@ import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { OrderForm } from "@/components/OrderForm";
 import { PendingBlock } from "@/components/PendingBlock";
-import { legal, nav } from "@/components/ivs-content";
+import { legal } from "@/components/ivs-content";
+import { getServiceGroups } from "@/lib/site-data";
 import { fieldValue } from "@/lib/site-copy-defaults";
 import { getSitePage } from "@/lib/site-copy";
 import { getSiteContacts } from "@/lib/site-contacts";
@@ -17,16 +18,13 @@ export const metadata: Metadata = {
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
-const competencies = nav.find((item) => item.kind === "mega");
-const services = competencies?.kind === "mega"
-  ? competencies.groups.flatMap((group) => [group.label, ...group.items.map((item) => item.label)])
-  : [];
 
 export default async function OrderPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const params = await searchParams;
   const service = Array.isArray(params.service) ? params.service[0] : params.service;
   const project = Array.isArray(params.project) ? params.project[0] : params.project;
-  const [page, phone] = await Promise.all([getSitePage("order"), getSiteContacts()]);
+  const [page, phone, groups] = await Promise.all([getSitePage("order"), getSiteContacts(), getServiceGroups()]);
+  const services = [...new Set(groups.flatMap(group => [group.label, ...group.items.map(item => item.label)]))];
   const head = page?.blocks.find((block) => block.id === "head");
   const form = page?.blocks.find((block) => block.id === "form");
 
@@ -36,7 +34,7 @@ export default async function OrderPage({ searchParams }: { searchParams: Promis
       <main className={s.page}>
         <nav className={s.breadcrumbs} aria-label="Хлебные крошки">
           <Link href="/">Главная</Link><span aria-hidden="true">/</span>
-          <Link href="/services/">{competencies?.label ?? "Компетенции"}</Link><span aria-hidden="true">/</span>
+          <Link href="/services/">Компетенции</Link><span aria-hidden="true">/</span>
           <span aria-current="page">{fieldValue(head, "title", "Задать вопрос")}</span>
         </nav>
         <header className={s.head}>

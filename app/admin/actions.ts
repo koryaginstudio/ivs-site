@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/admin/guard";
 import { findCollection } from "@/lib/admin/collections";
 import { decodeId, encodeId, loadList, loadSingle, normalize, readFields, slugify, writeList, writeSingle, type Item } from "@/lib/admin/data";
-import { readStore, writeStore } from "@/lib/admin/store";
+import { readStore, writeStore, withStoreRequest, withStoreTransaction } from "@/lib/admin/store";
 import type { ServicePageEntry } from "@/lib/site-data";
 
 const refreshSite = () => revalidatePath("/", "layout");
@@ -19,7 +19,7 @@ function writeErrorMessage(error: unknown) {
 
 async function tryWrite(write: () => Promise<void>): Promise<{ ok: true } | { ok: false; error: string }> {
   try {
-    await write();
+    await withStoreTransaction(write);
     return { ok: true };
   } catch (error) {
     console.error("[admin] запись не удалась:", error);
@@ -27,7 +27,7 @@ async function tryWrite(write: () => Promise<void>): Promise<{ ok: true } | { ok
   }
 }
 
-export async function saveItem(form: FormData) {
+async function saveItemImpl(form: FormData) {
   await requireAdmin();
   const col = findCollection(String(form.get("__section")));
   if (!col) redirect("/admin");
@@ -161,7 +161,7 @@ async function saveServicePage(form: FormData, values: Item, back: (query: strin
   redirect(`/admin/service-pages?saved=${encodeId(href!)}`);
 }
 
-export async function deleteItem(form: FormData) {
+async function deleteItemImpl(form: FormData) {
   await requireAdmin();
   const col = findCollection(String(form.get("__section")));
   if (!col || col.kind !== "list") redirect("/admin");
@@ -195,7 +195,7 @@ export async function deleteItem(form: FormData) {
   redirect(`/admin/${col.key}?deleted=1`);
 }
 
-export async function duplicateItem(form: FormData) {
+async function duplicateItemImpl(form: FormData) {
   await requireAdmin();
   const col = findCollection(String(form.get("__section")));
   if (!col || col.kind !== "list" || col.derived) redirect("/admin");
@@ -250,7 +250,7 @@ export async function duplicateItem(form: FormData) {
   redirect(`/admin/${col.key}/${encodeId(String(merged[col.idKey]))}?saved=1`);
 }
 
-export async function reorderItems(section: string, ids: string[]): Promise<{ ok: boolean; error?: string }> {
+async function reorderItemsImpl(section: string, ids: string[]): Promise<{ ok: boolean; error?: string }> {
   await requireAdmin();
   const col = findCollection(section);
   if (!col || col.kind !== "list" || col.derived) return { ok: false };
@@ -287,7 +287,7 @@ export async function reorderItems(section: string, ids: string[]): Promise<{ ok
   return { ok: true };
 }
 
-export async function deleteRegistration(form: FormData) {
+async function deleteRegistrationImpl(form: FormData) {
   await requireAdmin();
   const slug = String(form.get("slug") ?? "");
   const id = String(form.get("id") ?? "");
@@ -299,7 +299,7 @@ export async function deleteRegistration(form: FormData) {
   redirect(`${back}?saved=1`);
 }
 
-export async function saveSitePage(pageId: string, blocks: { id: string; kind: string; title: string; fields: { key: string; label: string; value: string; multiline?: boolean }[]; hidden?: boolean; buttons?: import("@/lib/site-copy-defaults").SiteButton[] }[]) {
+async function saveSitePageImpl(pageId: string, blocks: { id: string; kind: string; title: string; fields: { key: string; label: string; value: string; multiline?: boolean }[]; hidden?: boolean; buttons?: import("@/lib/site-copy-defaults").SiteButton[] }[]) {
   await requireAdmin();
   const { getSitePages } = await import("@/lib/site-copy");
   const { cleanButton, hasButtonEditor } = await import("@/lib/site-copy-defaults");
@@ -322,7 +322,7 @@ export async function saveSitePage(pageId: string, blocks: { id: string; kind: s
   return { ok: true as const };
 }
 
-export async function saveContacts(form: FormData) {
+async function saveContactsImpl(form: FormData) {
   await requireAdmin();
   const { defaultContacts, phoneHref } = await import("@/lib/site-contacts");
   const base = defaultContacts();
@@ -369,7 +369,7 @@ export async function saveContacts(form: FormData) {
   redirect("/admin/contacts?saved=1");
 }
 
-export async function deleteOrderRequest(form: FormData) {
+async function deleteOrderRequestImpl(form: FormData) {
   await requireAdmin();
   const id = String(form.get("id") ?? "");
   const back = "/admin/requests";
@@ -379,3 +379,12 @@ export async function deleteOrderRequest(form: FormData) {
   if (!written.ok) redirect(`${back}?error=${encodeURIComponent(written.error)}`);
   redirect(`${back}?saved=1`);
 }
+
+export async function saveItem(...args: Parameters<typeof saveItemImpl>) { return withStoreRequest(() => saveItemImpl(...args)); }
+export async function deleteItem(...args: Parameters<typeof deleteItemImpl>) { return withStoreRequest(() => deleteItemImpl(...args)); }
+export async function duplicateItem(...args: Parameters<typeof duplicateItemImpl>) { return withStoreRequest(() => duplicateItemImpl(...args)); }
+export async function reorderItems(...args: Parameters<typeof reorderItemsImpl>) { return withStoreRequest(() => reorderItemsImpl(...args)); }
+export async function deleteRegistration(...args: Parameters<typeof deleteRegistrationImpl>) { return withStoreRequest(() => deleteRegistrationImpl(...args)); }
+export async function saveSitePage(...args: Parameters<typeof saveSitePageImpl>) { return withStoreRequest(() => saveSitePageImpl(...args)); }
+export async function saveContacts(...args: Parameters<typeof saveContactsImpl>) { return withStoreRequest(() => saveContactsImpl(...args)); }
+export async function deleteOrderRequest(...args: Parameters<typeof deleteOrderRequestImpl>) { return withStoreRequest(() => deleteOrderRequestImpl(...args)); }

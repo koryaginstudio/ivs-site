@@ -1,7 +1,7 @@
 // Заявки с сайта и регистрации на мероприятия хранятся в той же таблице ivs_content в Supabase.
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { readStore, writeStore } from "./store";
+import { readStore, updateStore } from "./store";
 import { supabaseConfigured } from "./supabase";
 
 export type OrderRequest = {
@@ -51,8 +51,7 @@ export async function saveOrderRequest(input: Omit<OrderRequest, "id" | "created
     service: clip(input.service, 200),
     project: clip(input.project, 300),
   };
-  const items = await readStore<OrderRequest[]>(ORDER_KEY, []);
-  await writeStore(ORDER_KEY, [item, ...items]);
+  await updateStore<OrderRequest[]>(ORDER_KEY, [], items => [item, ...items]);
   return item;
 }
 
@@ -70,8 +69,7 @@ export async function saveEventRegistration(input: Omit<EventRegistration, "id" 
     position: clip(input.position, 160),
     comment: clip(input.comment, 2000),
   };
-  const items = await readStore<EventRegistration[]>(EVENT_KEY, []);
-  await writeStore(EVENT_KEY, [item, ...items]);
+  await updateStore<EventRegistration[]>(EVENT_KEY, [], items => [item, ...items]);
   return item;
 }
 
@@ -81,8 +79,7 @@ export async function listOrderRequests() {
 
 export async function deleteOrderRequest(id: string) {
   if (!supabaseConfigured()) throw new Error("Supabase не подключён");
-  const items = await readStore<OrderRequest[]>(ORDER_KEY, []);
-  await writeStore(ORDER_KEY, items.filter((item) => item.id !== id));
+  await updateStore<OrderRequest[]>(ORDER_KEY, [], items => items.filter(item => item.id !== id));
 }
 
 export async function listEventRegistrations(eventSlug: string) {
@@ -92,6 +89,5 @@ export async function listEventRegistrations(eventSlug: string) {
 
 export async function deleteEventRegistration(id: string, eventSlug: string) {
   if (!supabaseConfigured()) throw new Error("Supabase не подключён");
-  const items = await readStore<EventRegistration[]>(EVENT_KEY, []);
-  await writeStore(EVENT_KEY, items.filter((item) => !(item.id === id && item.eventSlug === eventSlug)));
+  await updateStore<EventRegistration[]>(EVENT_KEY, [], items => items.filter(item => !(item.id === id && item.eventSlug === eventSlug)));
 }

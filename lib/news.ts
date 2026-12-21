@@ -1,6 +1,7 @@
 import { newsSeed } from "./news-seed";
 import { newsContent } from "./news-content";
 import { readStore } from "./admin/store";
+import { isLegacyLink } from "./legacy-links";
 
 export type NewsKind = "news" | "event";
 
@@ -35,7 +36,7 @@ const sortByDate = (items: NewsPost[]) =>
 /** Исходный снимок только для одноразового переноса в пустую базу. Сайт его не читает. */
 export const baseNewsArticles: NewsArticle[] = newsSeed.map((post) => ({ ...post, contentHtml: newsContent[post.slug]?.contentHtml ?? "" }));
 
-const localArticles = async (): Promise<NewsArticle[]> => readStore("news", []);
+const localArticles = async (): Promise<NewsArticle[]> => (await readStore<NewsArticle[]>("news", [])).map(item=>({...item,sourceUrl:isLegacyLink(item.sourceUrl)?"":item.sourceUrl}));
 const localNews = async (): Promise<NewsPost[]> => (await localArticles()).map(({ contentHtml: _content, ...post }) => post);
 
 export async function getLatestNews(limit = 3): Promise<NewsPost[]> {
