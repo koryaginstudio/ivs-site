@@ -3,6 +3,7 @@ import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { manage } from "@/app/admin/access";
 import { AdminIcon } from "@/components/admin/AdminIcon";
+import { Hint } from "@/components/admin/Hint";
 import { finishAdminSave } from "@/components/admin/SaveOverlay";
 import a from "@/app/admin/admin.module.css";
 
@@ -20,7 +21,6 @@ function PasswordField({ name, label }: { name: string; label: string }) {
           name={name}
           type={visible ? "text" : "password"}
           autoComplete="new-password"
-          required
           minLength={15}
           maxLength={128}
         />
@@ -42,6 +42,7 @@ export function AdminUsers({ rows, owner, login }: { rows: Row[]; owner: boolean
   const [mode, setMode] = useState<Mode | null>(null);
   const [target, setTarget] = useState<Row>();
   const [open, setOpen] = useState(false);
+  const [fieldError, setFieldError] = useState("");
   const [state, submit, pending] = useActionState(manage, undefined);
   const router = useRouter();
 
@@ -99,7 +100,34 @@ export function AdminUsers({ rows, owner, login }: { rows: Row[]; owner: boolean
       <div className={`${a.panelReveal} ${open ? a.panelRevealOpen : ""}`}>
         <div className={a.panelRevealInner}>
           {mode && (
-            <form action={submit} key={mode + (target?.id ?? "new")} className={a.panel} style={{ marginBottom: 24 }} data-admin-save={mode === "remove" ? "delete" : "save"}>
+            <form
+              action={submit}
+              key={mode + (target?.id ?? "new")}
+              className={a.panel}
+              style={{ marginBottom: 24 }}
+              data-admin-save={mode === "remove" ? "delete" : "save"}
+              noValidate
+              onSubmit={(event) => {
+                if (mode === "remove") {
+                  setFieldError("");
+                  return;
+                }
+                const data = new FormData(event.currentTarget);
+                const loginValue = String(data.get("login") ?? "").trim();
+                const passwordValue = String(data.get("newPassword") ?? "");
+                if (mode === "add" && loginValue.length < 3) {
+                  event.preventDefault();
+                  setFieldError("Логин должен быть не короче 3 символов.");
+                  return;
+                }
+                if (passwordValue.length < 15) {
+                  event.preventDefault();
+                  setFieldError("Пароль должен быть не короче 15 символов.");
+                  return;
+                }
+                setFieldError("");
+              }}
+            >
               <input type="hidden" name="operation" value={mode} />
               <input type="hidden" name="id" value={target?.id ?? ""} />
               <strong className={a.fieldWide}>
@@ -109,15 +137,15 @@ export function AdminUsers({ rows, owner, login }: { rows: Row[]; owner: boolean
                     ? "Карточка " + target?.login
                     : "Новая учётная запись"}
               </strong>
-              {state?.error && (
+              {(fieldError || state?.error) && (
                 <div role="alert" className={a.fieldWide + " " + a.notice + " " + a.noticeErr}>
-                  {state.error}
+                  {fieldError || state?.error}
                 </div>
               )}
               {mode === "add" && (
                 <label className={a.field}>
                   <span>Логин</span>
-                  <input name="login" autoComplete="off" className={a.input} minLength={3} maxLength={40} required />
+                  <input name="login" autoComplete="off" className={a.input} minLength={3} maxLength={40} />
                 </label>
               )}
               {mode === "edit" && (
@@ -161,14 +189,15 @@ export function AdminUsers({ rows, owner, login }: { rows: Row[]; owner: boolean
                   <strong>{row.login}</strong>
                 </td>
                 <td>
-                  <button
-                    type="button"
-                    className={a.passwordMask}
-                    title="Открыть карточку и задать новый пароль"
-                    onClick={() => show("edit", row)}
-                  >
-                    ••••••••
-                  </button>
+                  <Hint text="Открыть карточку и задать новый пароль">
+                    <button
+                      type="button"
+                      className={a.passwordMask}
+                      onClick={() => show("edit", row)}
+                    >
+                      ••••••••
+                    </button>
+                  </Hint>
                 </td>
                 <td>{row.owner ? "Владелец" : "Администратор"}</td>
                 <td>{new Date(row.created).toLocaleDateString("ru-RU", { timeZone: "Europe/Moscow" })}</td>

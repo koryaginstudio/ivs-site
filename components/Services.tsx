@@ -244,7 +244,7 @@ export function Services({ label = "Компетенции", href = "/services/"
                       <ul className={styles.sublist}>
                         {group.items.map((item, itemIndex) => (
                           <li key={item.href}>
-                            <a href={item.href} tabIndex={isOpen ? 0 : -1}>
+                            <a href={item.href} tabIndex={isOpen ? 0 : -1} onMouseDown={(event) => { if (event.button === 0) event.preventDefault(); }}>
                               <span className={styles.subserviceIndex} aria-hidden="true">
                                 {String(itemIndex + 1).padStart(2, "0")}
                               </span>

@@ -2219,16 +2219,16 @@
   --container: 1440px;
   --gutter: clamp(16px, 4vw, 56px);
   margin-top: 0;
-  padding: 0 var(--gutter) 0;
-  background: transparent;
+  padding: 0;
+  background: #555454;
   color: var(--Dark_text_elements);
 }
 
 .footerInner {
-  max-width: calc(var(--container) - 2 * var(--gutter));
+  max-width: none;
   margin: 0 auto;
-  padding: 56px 40px 36px;
-  border-radius: var(--radius-28) var(--radius-28) 0 0;
+  padding: 56px max(var(--gutter), calc((100% - var(--container)) / 2 + var(--gutter))) 36px;
+  border-radius: 0;
   background: #555454;
   color: var(--white_text_elements);
 }
@@ -2461,11 +2461,11 @@
   }
   .footer {
     margin-top: 0;
-    padding: 0 var(--gutter) 0;
+    padding: 0;
   }
   .footerInner {
     padding: 40px 24px 28px;
-    border-radius: var(--radius-20) var(--radius-20) 0 0;
+    border-radius: 0;
   }
   .footerTop {
     grid-template-columns: 1fr;

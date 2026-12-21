@@ -4,6 +4,7 @@ import { findCollection } from "@/lib/admin/collections";
 import { decodeId, encodeId, loadList, type Item } from "@/lib/admin/data";
 import { AdminIcon } from "@/components/admin/AdminIcon";
 import { ConfirmSubmit } from "@/components/admin/ConfirmSubmit";
+import { Hint } from "@/components/admin/Hint";
 import { SortableTable, type TableRow } from "@/components/admin/SortableTable";
 import { DIRECTION_ICONS } from "@/components/direction-icons";
 import type { DirectionIcon } from "@/components/ivs-content";
@@ -69,7 +70,11 @@ export default async function SectionPage({ params, searchParams }: Props) {
         column.key === titleKey ? (
           <span key={column.key} className={a.titleCell}>
             <Link className={a.title} href={`/admin/${col.key}/${id}`}>{String(item[column.key] ?? "—")}</Link>
-            {emptyCompetencies ? <span className={a.warnIcon} title="компетенции не указаны" aria-label="компетенции не указаны">!</span> : null}
+            {emptyCompetencies ? (
+              <Hint text="Компетенции не указаны">
+                <span className={a.warnIcon} aria-label="Компетенции не указаны">!</span>
+              </Hint>
+            ) : null}
           </span>
         ) : (
           <Cell key={column.key} item={item} column={column} section={col.key} />

@@ -3,10 +3,17 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { orderHref, phone, type NavItem } from "@/components/ivs-content";
+import { ScrollReset } from "@/components/ScrollReset";
 import { DIRECTION_ICONS, SERVICE_GROUP_ICONS } from "@/components/direction-icons";
 import s from "../app/home.module.css";
 
 const CLOSE_DELAY = 140;
+
+// Клик мышью не фокусирует ссылку: иначе браузер прокручивает страницу к пункту меню,
+// и эта прокрутка иногда сохраняется на открывшейся странице компетенции.
+const keepPointerFromScrolling = (event: React.MouseEvent) => {
+  if (event.button === 0) event.preventDefault();
+};
 
 function Chevron() {
   return (
@@ -144,7 +151,7 @@ export function HeaderClient({ nav }: { nav: NavItem[] }) {
           <div id={panelId} className={s.mega} data-open={isOpen || undefined}>
             <div className={s.megaHead}>
               <span>{item.label}</span>
-              <a href={item.href} onClick={close} className={s.megaAll}>
+              <a href={item.href} onClick={close} onMouseDown={keepPointerFromScrolling} className={s.megaAll}>
                 Все компетенции <span aria-hidden="true">›</span>
               </a>
             </div>
@@ -156,6 +163,7 @@ export function HeaderClient({ nav }: { nav: NavItem[] }) {
                     <a
                       href={g.href}
                       onClick={close}
+                      onMouseDown={keepPointerFromScrolling}
                       className={s.megaGroupLink}
                       data-active={gi === group || undefined}
                       onPointerEnter={(e) => e.pointerType === "mouse" && setGroup(gi)}
@@ -176,13 +184,13 @@ export function HeaderClient({ nav }: { nav: NavItem[] }) {
               </ul>
 
               {item.groups[group] && <div className={s.megaDetail} key={group}>
-                <a href={item.groups[group].href} onClick={close} className={s.megaDetailTitle}>
+                <a href={item.groups[group].href} onClick={close} onMouseDown={keepPointerFromScrolling} className={s.megaDetailTitle}>
                   {item.groups[group].label} <span aria-hidden="true">›</span>
                 </a>
                 <ul className={s.megaItems}>
                   {item.groups[group].items.map((l, li) => (
                     <li key={l.label} style={{ "--j": li } as React.CSSProperties}>
-                      <a href={l.href} onClick={close}>
+                      <a href={l.href} onClick={close} onMouseDown={keepPointerFromScrolling}>
                         <span>{l.label}</span>
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                           <path d="M7 17 17 7M8 7h9v9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -208,6 +216,7 @@ export function HeaderClient({ nav }: { nav: NavItem[] }) {
 
   return (
     <header className={s.header} ref={root}>
+      <ScrollReset />
       <div className={s.bar}>
         <a href="/" className={s.logo} aria-label="ИВС-СЕТИ — на главную">
           {/* актуальный знак компании: градиентный квадрат с микросхемой (файл Антона, 23.11) */}
@@ -321,7 +330,7 @@ export function HeaderClient({ nav }: { nav: NavItem[] }) {
                               <span>{g.label}</span><Chevron />
                             </summary>
                             <ul>
-                              {g.items.map(l => <li key={l.href}><a href={l.href} tabIndex={sheet ? 0 : -1}>{l.label}</a></li>)}
+                              {g.items.map(l => <li key={l.href}><a href={l.href} tabIndex={sheet ? 0 : -1} onMouseDown={keepPointerFromScrolling}>{l.label}</a></li>)}
                               <li><a href={orderHref(g.label)} className={s.sheetOrder} tabIndex={sheet ? 0 : -1}>Задать вопрос ↗</a></li>
                             </ul>
                           </details>

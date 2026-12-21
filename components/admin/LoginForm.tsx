@@ -1,16 +1,47 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { login } from "@/app/admin/access";
 import a from "@/app/admin/admin.module.css";
 
 export function LoginForm() {
   const [state, action, pending] = useActionState(login, undefined);
+  const [fieldError, setFieldError] = useState("");
+
   return (
-    <form action={action} className={a.loginForm}>
-      {state?.error && (
+    <form
+      action={action}
+      className={a.loginForm}
+      noValidate
+      onSubmit={(event) => {
+        const form = event.currentTarget;
+        const loginValue = String(new FormData(form).get("login") ?? "").trim();
+        const passwordValue = String(new FormData(form).get("password") ?? "");
+        if (!loginValue || !passwordValue) {
+          event.preventDefault();
+          setFieldError(!loginValue ? "Введите логин." : "Введите пароль.");
+          return;
+        }
+        if (state?.setup) {
+          const next = String(new FormData(form).get("newPassword") ?? "");
+          const repeat = String(new FormData(form).get("repeat") ?? "");
+          if (next.length < 15) {
+            event.preventDefault();
+            setFieldError("Новый пароль должен быть не короче 15 символов.");
+            return;
+          }
+          if (next !== repeat) {
+            event.preventDefault();
+            setFieldError("Пароли не совпадают.");
+            return;
+          }
+        }
+        setFieldError("");
+      }}
+    >
+      {(state?.error || fieldError) && (
         <p className={`${a.notice} ${a.noticeErr}`} role="alert">
-          {state.error}
+          {fieldError || state?.error}
         </p>
       )}
       <label className={a.field}>
@@ -20,7 +51,6 @@ export function LoginForm() {
           name="login"
           autoComplete="username"
           autoFocus
-          required
           maxLength={40}
           defaultValue={state?.login ?? ""}
           key={state?.login ?? "login"}
@@ -33,7 +63,6 @@ export function LoginForm() {
           name="password"
           type="password"
           autoComplete="current-password"
-          required
           maxLength={128}
         />
       </label>
@@ -47,9 +76,7 @@ export function LoginForm() {
               name="newPassword"
               type="password"
               autoComplete="new-password"
-              minLength={15}
               maxLength={128}
-              required
             />
           </label>
           <label className={a.field}>
@@ -59,9 +86,7 @@ export function LoginForm() {
               name="repeat"
               type="password"
               autoComplete="new-password"
-              minLength={15}
               maxLength={128}
-              required
             />
           </label>
         </>

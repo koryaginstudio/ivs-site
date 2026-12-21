@@ -120,8 +120,13 @@
 .thumb { display: block; width: 56px; height: 40px; border-radius: 8px; background: #f1efef center / cover no-repeat; object-fit: cover; overflow: hidden; }
 .thumbCover { object-fit: cover; }
 .thumbContain { object-fit: contain; background-color: #fff; border: 1px solid #f0eeee; }
-.titleCell { display: inline-flex; align-items: center; gap: 8px; }
-.warnIcon { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #fff3e0; color: #8a5410; font: 700 12px/1 var(--font-sans); cursor: help; }
+.table td:has(.titleCell) { max-width: 420px; }
+.titleCell { display: flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%; }
+.titleCell .title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.warnIcon { flex: none; flex-shrink: 0; display: inline-grid; place-items: center; box-sizing: border-box; width: 18px; height: 18px; min-width: 18px; min-height: 18px; max-width: 18px; max-height: 18px; border-radius: 50%; background: var(--red_main); color: #fff; font: 700 12px/1 var(--font-sans); cursor: help; }
+.hint { position: relative; display: inline-flex; flex: 0 0 auto; }
+.hintBubbleFixed { position: fixed; z-index: 80; width: max-content; max-width: 240px; padding: 8px 10px; border-radius: 10px; background: #1f1e1e; color: #fff; font: 500 12px/1.35 var(--font-sans); box-shadow: 0 10px 24px rgba(31, 30, 30, .18); transform: translate(-50%, calc(-100% - 8px)); pointer-events: none; }
+.hintBubbleFixed::after { content: ""; position: absolute; left: 50%; top: 100%; border: 5px solid transparent; border-top-color: #1f1e1e; transform: translateX(-50%); }
 .kindFilter { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
 .kindFilterBtn { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border: 1px solid #dedbdb; border-radius: 999px; background: #fff; color: var(--Dark_text_elements); font: 600 13px/1 var(--font-sans); text-decoration: none; }
 .kindFilterBtn[data-on] { border-color: var(--red_main); background: #fdf0f0; color: var(--red_main); }
