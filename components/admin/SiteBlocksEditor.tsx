@@ -153,7 +153,7 @@ export function SiteBlocksEditor({ pageId, initial }: { pageId: string; initial:
                 <button type="button" className={`${a.btn} ${a.btnGhost} ${a.btnSmall}`} onClick={() => removeBlock(block.id)}>Удалить</button>
               ) : null}
             </div>
-            <div className={a.blockBody}>
+            <div className={a.blockBody} inert={!expanded || undefined}>
               <div className={a.blockBodyInner}>
                 <div className={a.blockFields}>
                   {block.fields.filter((field) => !(hasButtonEditor(pageId, block) && hiddenFields.has(field.key))).map((field) => (
