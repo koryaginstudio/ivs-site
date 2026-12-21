@@ -20,7 +20,7 @@ export function Reveal({ as: Tag = "div", className, id, ariaLabel, delay = 0, c
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (window.location.pathname.startsWith("/admin/preview") || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setShow(true);
       return;
     }
