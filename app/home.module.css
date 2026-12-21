@@ -6,6 +6,7 @@
 .hero,
 .cards,
 .section,
+.homeStats,
 .footerInner {
   --container: 1440px;
   --gutter: clamp(16px, 4vw, 56px);
@@ -614,8 +615,9 @@
 
 /* светло-серая скруглённая плашка внутри белой страницы */
 .panel {
-  max-width: calc(var(--container) - 2 * var(--gutter));
-  min-height: clamp(520px, calc(100dvh - 73px - 16px - 120px), 760px);
+  width: 100%;
+  max-width: none;
+  min-height: calc(100dvh - 72px - 16px - 24px);
   margin: 0 auto;
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
@@ -1459,7 +1461,7 @@
 .homeStats {
   max-width: var(--container);
   margin: 0 auto;
-  padding: 0 var(--gutter) 8px;
+  padding: 48px var(--gutter);
 }
 
 .aboutActions,
@@ -3146,14 +3148,16 @@
 }
 @media (min-width: 1760px) {
   .section,
-  .cards {
+  .cards,
+  .homeStats {
     padding-top: 64px;
     padding-bottom: 64px;
   }
 }
 @media (max-width: 760px) {
   .section,
-  .cards {
+  .cards,
+  .homeStats {
     padding-top: 36px;
     padding-bottom: 36px;
   }

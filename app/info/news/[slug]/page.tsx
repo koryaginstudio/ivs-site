@@ -85,12 +85,6 @@ export default async function NewsArticlePage({ params }: PageProps) {
                 </svg>
                 {fieldValue(copy, "back", "Все новости и мероприятия")}
               </Link>
-              {article.sourceUrl ? (
-                <a href={article.sourceUrl} target="_blank" rel="noopener noreferrer" className={s.sourceLink}>
-                  {fieldValue(copy, "source", "Оригинал на ivs-corp.ru")}
-                  <span aria-hidden="true">↗</span>
-                </a>
-              ) : null}
             </aside>
           </div>
         </article>

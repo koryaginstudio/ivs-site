@@ -48,7 +48,7 @@
 
 .proofValue {
   color: var(--red_main);
-  font: 600 clamp(48px, 4.6vw, 76px)/0.95 var(--font-sans);
+  font: 600 clamp(40px, 3.4vw, 64px)/0.95 var(--font-sans);
   letter-spacing: -0.055em;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;

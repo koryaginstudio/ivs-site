@@ -30,7 +30,7 @@ function BlockPreview({ pageId, block, stamp }: { pageId: string; block: SiteBlo
   useEffect(() => {
     const node = frame.current;
     if (!node) return;
-    const update = () => setScale(Math.max(node.clientWidth / 1280, 0.18));
+    const update = () => setScale(Math.max(node.clientWidth / 1440, 0.22));
     update();
     const observer = new ResizeObserver(update);
     observer.observe(node);
@@ -53,7 +53,7 @@ function BlockPreview({ pageId, block, stamp }: { pageId: string; block: SiteBlo
         title={`Вид блока ${block.title}`}
         src={`/admin/preview/home/${encodeURIComponent(block.id)}?v=${stamp}`}
         tabIndex={-1}
-        style={{ width: 1280, height: 860, transform: `scale(${scale})` }}
+        style={{ width: 1440, height: 1400, transform: `scale(${scale})` }}
       />
     </div>
   );
