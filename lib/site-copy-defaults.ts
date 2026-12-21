@@ -10,7 +10,7 @@ export type CopyField = {
   multiline?: boolean;
 };
 
-export type SiteButtonIcon = "arrow" | "chevron" | "phone" | "mail" | "none";
+export type SiteButtonIcon = "arrow" | "chevron" | "projects" | "phone" | "mail" | "none";
 export type SiteButtonTone = "primary" | "secondary" | "link";
 
 export type SiteButton = {
@@ -34,6 +34,7 @@ export type SiteBlock = {
 export const BUTTON_ICONS: { id: SiteButtonIcon; label: string }[] = [
   { id: "arrow", label: "Стрелка" },
   { id: "chevron", label: "Уголок" },
+  { id: "projects", label: "Проекты" },
   { id: "phone", label: "Телефон" },
   { id: "mail", label: "Почта" },
   { id: "none", label: "Без иконки" },
@@ -689,7 +690,7 @@ export function defaultButtons(pageId: string, block: Pick<SiteBlock, "id" | "ki
   if (pageId === "home" && block.kind === "hero") {
     return [
       makeButton("primary", "Все компетенции", "/services/", "primary"),
-      makeButton("secondary", "Реализованные проекты", "/projects/", "secondary"),
+      makeButton("secondary", "Реализованные проекты", "/projects/", "secondary", "projects"),
     ];
   }
   if (pageId === "home" && block.kind === "industries") return [makeButton("all", "Все проекты", "/projects/", "link")];
@@ -745,7 +746,13 @@ export function safeHref(href: string, fallback = "/") {
 
 export function buttonsOf(pageId: string, block: SiteBlock | undefined): SiteButton[] {
   if (!block) return [];
-  if (Array.isArray(block.buttons)) return block.buttons.map((item, index) => cleanButton(item, `button-${index + 1}`));
+  if (Array.isArray(block.buttons)) {
+    return block.buttons.map((item, index) => {
+      const button = cleanButton(item, `button-${index + 1}`);
+      if (pageId === "home" && block.kind === "hero" && button.id === "secondary" && button.icon === "arrow") return { ...button, icon: "projects" };
+      return button;
+    });
+  }
   const defaults = defaultButtons(pageId, block);
   return defaults.map((item) => {
     if (item.id === "primary") return { ...item, label: fieldValue(block, "primary", item.label) };

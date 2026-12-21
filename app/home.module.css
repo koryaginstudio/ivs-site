@@ -2840,6 +2840,44 @@
   .headTitle {
     font-size: clamp(40px, 3.4vw, 64px);
   }
+  .logo img {
+    width: 52px;
+    height: 52px;
+  }
+  .navLink {
+    font-size: 17px;
+  }
+  .phoneNum {
+    font-size: 18px;
+  }
+  .hero .lead {
+    max-width: 42ch;
+    font-size: 22px;
+    line-height: 34px;
+  }
+  .hero .btn {
+    height: 68px;
+    padding-right: 36px;
+    font-size: 17px;
+  }
+  .hero .btnChip {
+    width: 32px;
+    height: 32px;
+  }
+  .hero .btnChip svg {
+    width: 20px;
+    height: 20px;
+  }
+  .heroBrandMark {
+    width: 84px;
+    height: 84px;
+  }
+  .heroBrandSlogan {
+    font-size: 18px;
+  }
+  .glassScene {
+    width: min(156%, 1180px);
+  }
   .projGrid,
   .newsGrid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -2866,7 +2904,50 @@
   }
   .hero .title,
   .headTitle {
-    font-size: clamp(48px, 2.6vw, 72px);
+    font-size: clamp(56px, 2.8vw, 80px);
+  }
+  .panel {
+    padding: 80px;
+    column-gap: 64px;
+  }
+  .logo img {
+    width: 60px;
+    height: 60px;
+  }
+  .navLink {
+    font-size: 18px;
+  }
+  .phoneNum {
+    font-size: 20px;
+  }
+  .hero .lead {
+    font-size: 24px;
+    line-height: 36px;
+  }
+  .hero .btn {
+    height: 76px;
+    font-size: 18px;
+  }
+  .hero .btnChip {
+    width: 36px;
+    height: 36px;
+  }
+  .hero .btnChip svg {
+    width: 22px;
+    height: 22px;
+  }
+  .heroBrand {
+    padding: 10px 24px 10px 10px;
+  }
+  .heroBrandMark {
+    width: 96px;
+    height: 96px;
+  }
+  .heroBrandSlogan {
+    font-size: 20px;
+  }
+  .glassScene {
+    width: min(168%, 1360px);
   }
 }
 
@@ -2998,6 +3079,35 @@
 @keyframes heroBrandInStatic {
   from { opacity: 0; transform: translateY(-12px); }
   to { opacity: 1; transform: none; }
+}
+
+@media (min-width: 1920px) {
+  .heroBrandMark {
+    width: 84px;
+    height: 84px;
+  }
+  .heroBrandSlogan {
+    font-size: 18px;
+  }
+  .glassScene {
+    width: min(156%, 1180px);
+  }
+}
+
+@media (min-width: 2560px) {
+  .heroBrand {
+    padding: 10px 24px 10px 10px;
+  }
+  .heroBrandMark {
+    width: 96px;
+    height: 96px;
+  }
+  .heroBrandSlogan {
+    font-size: 20px;
+  }
+  .glassScene {
+    width: min(168%, 1360px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -3142,7 +3252,7 @@
 }
 
 /* сцена сдвинута на -48px с 1200px - плашка идёт за ней */
-@media (min-width: 1200px) { .heroBrand { right: calc(50% - min(123%, 870px) * 0.34 + 48px); } }
+@media (min-width: 1200px) { .heroBrand { right: 16%; } }
 
 /* === Единый ритм отступов между блоками (правка 09.12.2026) ===
    Было 64 + 64 = 128px пустоты между секциями. Теперь 48 + 48 = 96px,
@@ -3219,8 +3329,8 @@
 
 /* 3D-схема: камера отодвинута, холст больше — модель целиком в кадре при любом повороте.
    Плашка ИВС сдвинута правее, к правому краю схемы (правка 09.12.2026) */
-@media (min-width: 641px) { .heroBrand { right: calc(50% - min(148%, 1044px) * 0.44); } }
-@media (min-width: 1200px) { .heroBrand { right: calc(50% - min(148%, 1044px) * 0.44 + 48px); } }
+@media (min-width: 641px) { .heroBrand { right: 10%; } }
+@media (min-width: 1200px) { .heroBrand { right: 16%; } }
 @media (max-width: 640px) {
   .glassScene { width: min(134%, 528px); margin: -12% -17% -14%; transform: none; }
 }

@@ -354,7 +354,7 @@
 
 .articleHead {
   max-width: 1050px;
-  margin: 0 auto 48px;
+  margin: 0 0 48px;
 }
 
 .articleHead h1 {
@@ -377,6 +377,40 @@
   height: auto;
   max-height: 780px;
   object-fit: contain;
+}
+
+.articleSplit {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.86fr) minmax(0, 1.14fr);
+  gap: 48px 56px;
+  align-items: start;
+}
+
+.articlePhoto {
+  margin: 0;
+  position: sticky;
+  top: 96px;
+}
+
+.articlePhoto img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-20);
+}
+
+.articleSplit .articleHead {
+  max-width: none;
+  margin-bottom: 28px;
+}
+
+.articleSplit .articleLayout {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+}
+
+.articleSplit .articleAside {
+  padding-top: 8px;
 }
 
 .articleLayout {
@@ -600,6 +634,14 @@
     grid-template-columns: minmax(0, 1fr) 190px;
     gap: 40px;
   }
+  .articleSplit {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+  .articlePhoto {
+    position: static;
+    max-width: 520px;
+  }
 }
 
 @media (max-width: 800px) {
@@ -669,6 +711,13 @@
   }
   .articleHero {
     margin-bottom: 36px;
+  }
+  .articleSplit {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+  .articlePhoto {
+    position: static;
   }
   .articleLayout {
     display: flex;

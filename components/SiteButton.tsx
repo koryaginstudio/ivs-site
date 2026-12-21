@@ -11,6 +11,15 @@ function contrast(color: string) {
 
 export function ButtonIcon({ icon }: { icon: SiteButtonData["icon"] }) {
   if (icon === "none") return null;
+  if (icon === "projects") {
+    return (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M4 8.5h16V19H4z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+        <path d="M9 8.5V6.5h6v2" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+        <path d="M4 12.5h16" stroke="currentColor" strokeWidth="1.8" />
+      </svg>
+    );
+  }
   if (icon === "chevron") {
     return (
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">

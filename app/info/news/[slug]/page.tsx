@@ -1,9 +1,11 @@
+import { ArticleStory } from "@/components/ArticleStory";
 import { ResponsivePhoto } from "@/components/ResponsivePhoto";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
+import { isNarrowImage, readImageSize } from "@/lib/image-size";
 import { formatNewsDate, getLatestNews, getNewsBySlug, kindLabel, newsItemHref } from "@/lib/news";
 import { fieldValue } from "@/lib/site-copy-defaults";
 import { getSitePage } from "@/lib/site-copy";
@@ -32,6 +34,7 @@ export default async function NewsArticlePage({ params }: PageProps) {
   const { slug } = await params;
   const [article, items] = await Promise.all([getNewsBySlug(slug), getLatestNews(100)]);
   if (!article) notFound();
+  const narrowImage = isNarrowImage(await readImageSize(article.image));
 
   const index = items.findIndex((item) => item.slug === article.slug);
   const newer = index > 0 ? items[index - 1] : null;
@@ -51,42 +54,43 @@ export default async function NewsArticlePage({ params }: PageProps) {
         </nav>
 
         <article>
-          <header className={s.articleHead}>
-            <div className={s.meta}>
-              <span>{kindLabel[article.kind]}</span>
-              <time dateTime={article.publishedAt}>{formatNewsDate(article.publishedAt)}</time>
+          <ArticleStory
+            image={article.image}
+            alt={article.title}
+            narrowHint={narrowImage}
+            heading={(
+              <header className={s.articleHead}>
+                <div className={s.meta}>
+                  <span>{kindLabel[article.kind]}</span>
+                  <time dateTime={article.publishedAt}>{formatNewsDate(article.publishedAt)}</time>
+                </div>
+                <h1>{article.title}</h1>
+              </header>
+            )}
+          >
+            <div className={s.articleLayout}>
+              <div>
+                <div className={s.articleBody} dangerouslySetInnerHTML={{ __html: article.contentHtml }} />
+                {article.photos?.length ? (
+                  <ul className={s.articleGallery} aria-label="Фотографии материала">
+                    {article.photos.map((src) => (
+                      <li key={src}>
+                        <ResponsivePhoto src={src} alt="" size="card" />
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+              </div>
+              <aside className={s.articleAside}>
+                <Link href="/info/news/" className={s.backLink}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="m15 18-6-6 6-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  {fieldValue(copy, "back", "Все новости и мероприятия")}
+                </Link>
+              </aside>
             </div>
-            <h1>{article.title}</h1>
-          </header>
-
-          {article.image ? (
-            <figure className={s.articleHero}>
-              <ResponsivePhoto src={article.image} alt={article.title} size="full" loading="eager" />
-            </figure>
-          ) : null}
-
-          <div className={s.articleLayout}>
-            <div>
-              <div className={s.articleBody} dangerouslySetInnerHTML={{ __html: article.contentHtml }} />
-              {article.photos?.length ? (
-                <ul className={s.articleGallery} aria-label="Фотографии материала">
-                  {article.photos.map((src) => (
-                    <li key={src}>
-                      <ResponsivePhoto src={src} alt="" size="card" />
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-            </div>
-            <aside className={s.articleAside}>
-              <Link href="/info/news/" className={s.backLink}>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="m15 18-6-6 6-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-                {fieldValue(copy, "back", "Все новости и мероприятия")}
-              </Link>
-            </aside>
-          </div>
+          </ArticleStory>
         </article>
 
         {newer || older ? (
