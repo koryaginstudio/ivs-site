@@ -152,7 +152,7 @@ export function FieldInput({
       return (
         <div className={className}>
           {label}
-          <ImageUpload name={field.name} value={str(value)} accept={field.accept} />
+          <ImageUpload name={field.name} value={str(value)} accept={field.accept} folder={field.folder} />
           {hint}
         </div>
       );
@@ -160,7 +160,7 @@ export function FieldInput({
       return (
         <div className={className}>
           {label}
-          <Gallery name={field.name} value={arr<string>(value)} />
+          <Gallery name={field.name} value={arr<string>(value)} folder={field.folder} />
           {hint}
         </div>
       );

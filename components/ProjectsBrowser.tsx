@@ -6,7 +6,7 @@ import type { ProjectPost } from "@/lib/projects";
 import { type IndustryGroup } from "@/lib/project-filters";
 import s from "../app/home.module.css";
 
-const PAGE_SIZE = 8;
+import { CarouselControls } from "./CarouselControls";
 
 // Иконки отраслей в выпадающем списке — те же 3D-картинки, что в блоке «Отрасли»
 const iconFile: Record<string, string> = { government: "government-large-flag" };
@@ -42,7 +42,7 @@ const SHOWCASE_HIDE = new Set([
 export function ProjectsBrowser({ projects, industries = [] }: { projects: ProjectPost[]; industries?: IndustryGroup[] }) {
   const [group, setGroup] = useState<string | null>(null);
   const showcase = useMemo(() => projects.filter((p) => !SHOWCASE_HIDE.has(p.slug)), [projects]);
-  const [shown, setShown] = useState(() => projects.filter((p) => !SHOWCASE_HIDE.has(p.slug)).slice(0, PAGE_SIZE));
+  const [shown, setShown] = useState(() => projects.filter((p) => !SHOWCASE_HIDE.has(p.slug)));
   const [phase, setPhase] = useState<"idle" | "out" | "in">("idle");
   const [open, setOpen] = useState(false);
   const dropRef = useRef<HTMLDivElement>(null);
@@ -107,7 +107,7 @@ export function ProjectsBrowser({ projects, industries = [] }: { projects: Proje
       target === null
         ? showcase
         : projects.filter((p) => (ids.length ? ids.includes(p.industryId ?? -1) : p.industry === selected?.label))
-    ).slice(0, PAGE_SIZE);
+    );
     clearTimers();
 
     if (reducedMotion) {
@@ -129,6 +129,7 @@ export function ProjectsBrowser({ projects, industries = [] }: { projects: Proje
     timers.current.push(
       window.setTimeout(() => {
         setShown(list);
+        gridRef.current?.scrollTo({ left: 0, behavior: "instant" });
         setPhase("in");
         timers.current.push(
           window.setTimeout(() => {
@@ -185,7 +186,7 @@ export function ProjectsBrowser({ projects, industries = [] }: { projects: Proje
       </div>
 
       <div ref={stageRef} className={s.projStage} data-phase={phase}>
-        <ul ref={gridRef} className={s.projGrid}>
+        <ul ref={gridRef} className={`${s.projGrid} ${s.projectCarousel}`} tabIndex={0} aria-label="Проекты, прокручиваемая лента">
           {shown.map((p, i) => (
             <li key={p.slug} style={{ "--i": i } as React.CSSProperties}>
               <a href={"/projects/" + p.slug + "/"} className={s.projCard}>
@@ -207,6 +208,7 @@ export function ProjectsBrowser({ projects, industries = [] }: { projects: Proje
           ))}
         </ul>
       </div>
+      <CarouselControls trackRef={gridRef} resetKey={group} />
 
     </>
   );

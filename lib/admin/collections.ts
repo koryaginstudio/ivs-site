@@ -251,7 +251,7 @@ export const collections: Collection[] = [
       { name: "slug", label: "Адрес страницы", type: "slug", prefix: "/info/news/" },
     ],
     base: () => baseNewsArticles,
-    publicUrl: (item) => (item.kind === "event" ? (item.externalUrl ? String(item.externalUrl) : `/info/events/${item.slug}/`) : `/info/news/${item.slug}/`),
+    publicUrl: (item) => (item.kind === "event" ? `/info/events/${item.slug}/` : `/info/news/${item.slug}/`),
   },
   {
     key: "events",

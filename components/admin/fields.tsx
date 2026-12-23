@@ -5,6 +5,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Option, RowColumn } from "@/lib/admin/collections";
 import a from "@/app/admin/admin.module.css";
+import { uploadAdminFile } from "./upload-file";
+import { uploadAccept, type UploadKind } from "@/lib/admin/media-policy";
 
 /* ---------- общие мелочи ---------- */
 
@@ -193,37 +195,52 @@ export function DatePicker({ name, value: initial, required }: { name: string; v
 const isVideo = (src: string) => /\.(webm|mp4|mov)(\?|$)/i.test(src);
 const isPdf = (src: string) => /\.pdf(\?|$)/i.test(src);
 
-export function ImageUpload({ name, value: initial, accept = "image" }: { name: string; value?: string; accept?: "image" | "video" | "document" }) {
+export function ImageUpload({ name, value: initial, accept = "image", folder }: { name: string; value?: string; accept?: UploadKind; folder: string }) {
   const [value, setValue] = useState(initial ?? "");
-  const [preview, setPreview] = useState<{ src: string; video: boolean; pdf: boolean; name: string } | null>(null);
+  const [uploadedName, setUploadedName] = useState("");
   const [drag, setDrag] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
   const input = useRef<HTMLInputElement>(null);
-  const types = accept === "video" ? "video/webm,video/mp4,video/quicktime" : accept === "document" ? "image/*,application/pdf" : "image/*";
+  const busy = useRef(false);
+  const types = uploadAccept(accept);
 
-  const take = (files: FileList | null) => {
+  const take = async (files: FileList | null) => {
     const file = files?.[0];
-    if (!file || !input.current) return;
-    if (files !== input.current.files) {
-      const transfer = new DataTransfer();
-      transfer.items.add(file);
-      input.current.files = transfer.files;
+    if (!file || busy.current) return;
+    busy.current = true;
+    setPending(true);
+    setError("");
+    try {
+      const url = await uploadAdminFile(file, folder, accept);
+      setValue(url);
+      setUploadedName(file.name);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Не удалось загрузить файл");
+    } finally {
+      busy.current = false;
+      setPending(false);
+      if (input.current) input.current.value = "";
     }
-    setPreview({ src: URL.createObjectURL(file), video: file.type.startsWith("video/"), pdf: file.type === "application/pdf", name: file.name });
   };
   const clear = () => {
+    if (busy.current) return;
     setValue("");
-    setPreview(null);
+    setUploadedName("");
+    setError("");
     if (input.current) input.current.value = "";
   };
 
-  const src = preview?.src ?? value;
-  const video = preview ? preview.video : isVideo(value);
-  const pdf = preview ? preview.pdf : isPdf(value);
+  const src = value;
+  const video = isVideo(value);
+  const pdf = isPdf(value);
   const what = accept === "video" ? "видео" : accept === "document" ? "файл" : "фото";
 
   return (
     <div
       className={a.upload}
+      data-upload-pending={pending ? "1" : undefined}
+      data-upload-error={error ? "1" : undefined}
       data-drag={drag || undefined}
       data-filled={src ? "" : undefined}
       onDragOver={(event) => { event.preventDefault(); setDrag(true); }}
@@ -231,23 +248,25 @@ export function ImageUpload({ name, value: initial, accept = "image" }: { name: 
       onDrop={(event) => { event.preventDefault(); setDrag(false); take(event.dataTransfer.files); }}
     >
       <input type="hidden" name={name} value={value} />
-      <input ref={input} type="file" name={`${name}__file`} accept={types} hidden onChange={(event) => take(event.target.files)} />
+      <input ref={input} type="file" accept={types} hidden disabled={pending} onChange={(event) => take(event.target.files)} />
+      {pending && <p role="status">Загружаем файл…</p>}
+      {error && <p role="alert">{error} <button type="button" onClick={() => setError("")}>Оставить прежний файл</button></p>}
       {src ? (
         <div className={a.uploadPreview}>
           {video ? <video src={src} muted loop autoPlay playsInline /> : pdf ? <span className={a.uploadDoc}>PDF</span> : <img src={src} alt="" />}
         </div>
       ) : (
-        <button type="button" className={a.uploadEmpty} onClick={() => input.current?.click()}>
+        <button type="button" className={a.uploadEmpty} disabled={pending} onClick={() => input.current?.click()}>
           <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" /></svg>
           <strong>Загрузить {what}</strong>
-          <span>Нажмите или перетащите файл сюда</span>
+          <span>Нажмите или перетащите файл сюда (до 50 МБ)</span>
         </button>
       )}
       {src && (
         <div className={a.uploadBar}>
-          <span>{preview ? `Новый файл: ${preview.name} — сохранится вместе с формой` : "Текущий файл"}</span>
-          <button type="button" className={`${a.btn} ${a.btnGhost} ${a.btnSmall}`} onClick={() => input.current?.click()}>Заменить</button>
-          <button type="button" className={`${a.btn} ${a.btnDanger} ${a.btnSmall}`} onClick={clear}>Убрать</button>
+          <span>{uploadedName ? `Загружен: ${uploadedName} — сохраните карточку` : "Текущий файл"}</span>
+          <button type="button" className={`${a.btn} ${a.btnGhost} ${a.btnSmall}`} disabled={pending} onClick={() => input.current?.click()}>Заменить</button>
+          <button type="button" className={`${a.btn} ${a.btnDanger} ${a.btnSmall}`} disabled={pending} onClick={clear}>Убрать</button>
         </div>
       )}
     </div>
@@ -256,29 +275,38 @@ export function ImageUpload({ name, value: initial, accept = "image" }: { name: 
 
 /* ---------- фотоотчёт: несколько фото ---------- */
 
-export function Gallery({ name, value: initial }: { name: string; value?: string[] }) {
+export function Gallery({ name, value: initial, folder }: { name: string; value?: string[]; folder: string }) {
   const [kept, setKept] = useState<string[]>(initial ?? []);
-  const [added, setAdded] = useState<{ src: string; file: File }[]>([]);
+  const [pending, setPending] = useState(false);
+  const [progress, setProgress] = useState("");
+  const [error, setError] = useState("");
   const input = useRef<HTMLInputElement>(null);
+  const busy = useRef(false);
   const { handleProps, rowProps } = useDragOrder(kept, setKept);
-  const empty = kept.length === 0 && added.length === 0;
+  const empty = kept.length === 0;
 
-  useEffect(() => {
-    if (!input.current) return;
-    const transfer = new DataTransfer();
-    added.forEach((entry) => transfer.items.add(entry.file));
-    input.current.files = transfer.files;
-  }, [added]);
-
-  const add = (files: FileList | null) => {
-    if (!files?.length) return;
+  const add = async (files: FileList | null) => {
+    if (!files?.length || busy.current) return;
     const picked = Array.from(files);
-    setAdded((prev) => [
-      ...prev,
-      ...picked
-        .filter((file) => file.type.startsWith("image/"))
-        .map((file) => ({ src: URL.createObjectURL(file), file })),
-    ]);
+    busy.current = true;
+    setPending(true);
+    setError("");
+    const failures: string[] = [];
+    try {
+      for (let i = 0; i < picked.length; i++) {
+        const file = picked[i];
+        setProgress(`Загружаем ${i + 1} из ${picked.length}: ${file.name}`);
+        try {
+          const url = await uploadAdminFile(file, folder, "image");
+          setKept(prev => [...prev, url]);
+        } catch (err) { failures.push(err instanceof Error ? err.message : file.name); }
+      }
+      setError(failures.join("; "));
+    } finally {
+      busy.current = false;
+      setPending(false);
+      if (input.current) input.current.value = "";
+    }
   };
 
   const openPicker = () => input.current?.click();
@@ -286,6 +314,8 @@ export function Gallery({ name, value: initial }: { name: string; value?: string
   return (
     <div
       className={a.gallery}
+      data-upload-pending={pending ? "1" : undefined}
+      data-upload-error={error ? "1" : undefined}
       onDragOver={(event) => event.dataTransfer.types.includes("Files") && event.preventDefault()}
       onDrop={(event) => {
         if (!event.dataTransfer.files.length) return;
@@ -297,8 +327,8 @@ export function Gallery({ name, value: initial }: { name: string; value?: string
       <input
         ref={input}
         type="file"
-        name={`${name}__files`}
-        accept="image/*"
+        accept={uploadAccept("image")}
+        disabled={pending}
         multiple
         hidden
         onChange={(event) => {
@@ -306,27 +336,23 @@ export function Gallery({ name, value: initial }: { name: string; value?: string
           event.target.value = "";
         }}
       />
+      {pending && <p role="status">{progress}</p>}
+      {error && <p role="alert">{error} <button type="button" onClick={() => setError("")}>Продолжить без этих файлов</button></p>}
       {empty && (
-        <button type="button" className={a.galleryEmpty} onClick={openPicker}>
+        <button type="button" className={a.galleryEmpty} disabled={pending} onClick={openPicker}>
           <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" /></svg>
           <strong>Загрузить несколько фото</strong>
-          <span>Можно выбрать сразу пачку или перетащить сюда</span>
+          <span>Выберите несколько фото (до 50 МБ каждое)</span>
         </button>
       )}
       {kept.map((src, index) => (
         <figure key={src} className={a.galleryItem} {...rowProps(index)}>
           <img src={src} alt="" {...handleProps(index)} />
-          <button type="button" aria-label="Убрать фото" onClick={() => setKept(kept.filter((item) => item !== src))}><Cross /></button>
-        </figure>
-      ))}
-      {added.map((entry) => (
-        <figure key={entry.src} className={a.galleryItem} data-new="">
-          <img src={entry.src} alt="" />
-          <button type="button" aria-label="Убрать фото" onClick={() => setAdded(added.filter((item) => item !== entry))}><Cross /></button>
+          <button type="button" aria-label="Убрать фото" onClick={() => setKept(prev => prev.filter((item) => item !== src))}><Cross /></button>
         </figure>
       ))}
       {!empty && (
-        <button type="button" className={a.galleryAdd} onClick={openPicker}>
+        <button type="button" className={a.galleryAdd} disabled={pending} onClick={openPicker}>
           <Plus />
           Ещё фото
         </button>

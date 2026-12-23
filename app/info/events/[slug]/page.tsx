@@ -13,13 +13,10 @@ import { getSitePage } from "@/lib/site-copy";
 import p from "../../../projects/projects.module.css";
 import s from "../events.module.css";
 
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
+export const dynamicParams = true;
 
 type Props = { params: Promise<{ slug: string }> };
-
-export async function generateStaticParams() {
-  return (await getEvents()).filter((event) => !event.externalUrl).map((event) => ({ slug: event.slug }));
-}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const event = await findEvent((await params).slug);
@@ -31,7 +28,7 @@ export default async function EventPage({ params }: Props) {
   if (!event) notFound();
   const upcoming = isUpcoming(event);
   const nextEvent = (await getEvents()).filter((item) => item.slug !== event.slug && isUpcoming(item)).sort((a, b) => a.date.localeCompare(b.date))[0];
-  const full = Boolean(event.about?.length || event.program?.length);
+  const full = Boolean(event.about?.length || event.program?.length || event.photos?.length);
   const copy = (await getSitePage("news"))?.blocks.find((block) => block.id === "event");
   const formCopy = {
     name: fieldValue(copy, "name", "ФИО"),
@@ -76,10 +73,10 @@ export default async function EventPage({ params }: Props) {
               <dd>{event.venue}</dd>
             </div>
           )}
-          <div>
+          {event.format && <div>
             <dt>{fieldValue(copy, "format", "Формат")}</dt>
             <dd>{event.format}</dd>
-          </div>
+          </div>}
           <div>
             <dt>{fieldValue(copy, "access", "Участие")}</dt>
             <dd>{fieldValue(copy, "free", "Бесплатное")}</dd>
@@ -124,10 +121,10 @@ export default async function EventPage({ params }: Props) {
                 </ol>
               </section>
             ) : null}
-            {!full && (
+            {!full && (event.sourceUrl || event.externalUrl) && (
               <section className={s.about}>
                 <p>{fieldValue(copy, "external", "Программа и итоги мероприятия опубликованы на его странице.")}</p>
-                <a className={s.source} href={event.sourceUrl} target="_blank" rel="noopener noreferrer">{fieldValue(copy, "externalLink", "Страница мероприятия ↗")}</a>
+                <a className={s.source} href={event.sourceUrl || event.externalUrl} target="_blank" rel="noopener noreferrer">{fieldValue(copy, "externalLink", "Страница мероприятия ↗")}</a>
               </section>
             )}
           </div>

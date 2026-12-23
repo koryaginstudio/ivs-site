@@ -2242,15 +2242,16 @@
   --gutter: clamp(16px, 4vw, 56px);
   margin-top: 0;
   padding: 0;
-  background: #555454;
+  background: transparent;
+  padding: 0 var(--gutter) var(--gutter);
   color: var(--Dark_text_elements);
 }
 
 .footerInner {
-  max-width: none;
+  max-width: var(--container);
   margin: 0 auto;
-  padding: 56px max(var(--gutter), calc((100% - var(--container)) / 2 + var(--gutter))) 36px;
-  border-radius: 0;
+  padding: 56px var(--gutter) 36px;
+  border-radius: var(--radius-28);
   background: #555454;
   color: var(--white_text_elements);
 }
@@ -2483,11 +2484,11 @@
   }
   .footer {
     margin-top: 0;
-    padding: 0;
+    padding: 0 16px 16px;
   }
   .footerInner {
     padding: 40px 24px 28px;
-    border-radius: 0;
+    border-radius: var(--radius-20);
   }
   .footerTop {
     grid-template-columns: 1fr;
@@ -3347,4 +3348,33 @@
   .projDropButton { max-width: 100%; }
   .footerInner { padding-inline: 16px; }
   .footerPhone { font-size: 18px; }
+}
+
+
+/* Горизонтальные витрины: кнопки и нативный свайп, без обрезания списка. */
+.projGrid.projectCarousel,
+.newsGrid.newsCarousel {
+  --visible-cards: 3;
+  display: grid;
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - (var(--visible-cards) - 1) * var(--space-16)) / var(--visible-cards));
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding-bottom: 4px;
+}
+.projGrid.projectCarousel { grid-template-rows: repeat(2, auto); }
+.newsGrid.newsCarousel { --visible-cards: 4; grid-template-rows: auto; }
+.newsGrid.newsCarousel[data-count="1"] { --visible-cards: 1; grid-template-columns: none; }
+.newsGrid.newsCarousel[data-count="2"] { --visible-cards: 2; grid-template-columns: none; }
+.newsGrid.newsCarousel[data-count="3"] { --visible-cards: 3; grid-template-columns: none; }
+.projGrid.projectCarousel > li, .newsGrid.newsCarousel > li { display: block; min-width: 0; scroll-snap-align: start; animation-delay: 0ms; }
+.projectCarousel::-webkit-scrollbar, .newsCarousel::-webkit-scrollbar { display: none; }
+@media (min-width: 1920px) { .projGrid.projectCarousel { --visible-cards: 4; } }
+@media (max-width: 1200px) { .newsGrid.newsCarousel { --visible-cards: 2; } }
+@media (max-width: 940px) { .projGrid.projectCarousel { --visible-cards: 2; } }
+@media (max-width: 640px) {
+  .projGrid.projectCarousel, .newsGrid.newsCarousel, .newsGrid.newsCarousel[data-count] { --visible-cards: 1; grid-template-rows: auto; }
 }

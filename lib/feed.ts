@@ -14,7 +14,7 @@ export async function getCombinedFeed(limit = 100): Promise<NewsPost[]> {
     sourceUrl: event.sourceUrl,
     excerpt: event.about?.[0] ?? event.format ?? "",
   }));
-  const merged = [...news, ...fromEvents];
+  const merged = [...fromEvents, ...news.filter(item => item.kind !== "event")];
   // новости могут уже иметь kind=event — не дублируем по slug
   const unique = merged.filter((item, index) => merged.findIndex((other) => other.slug === item.slug) === index);
   return onlyRecentNews(unique).sort((a, b) => (a.publishedAt < b.publishedAt ? 1 : -1)).slice(0, limit);

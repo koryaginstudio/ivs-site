@@ -1,3 +1,4 @@
+import { eventFromRecord } from "./event-record";
 // Данные сайта из админки. Только для серверных компонентов.
 // Контент читается из Supabase. Без базы разделы пустые, снимков из кода нет.
 import { nav as baseNav, requisites as baseRequisites, partnerLogos as baseLogos, partnerPages as basePages, partnerHref, type NavGroup, type NavItem, type NavLink, type DirectionIcon } from "@/components/ivs-content";
@@ -144,8 +145,20 @@ export type RequisiteRow = { label: string; value: string };
 export const baseRequisiteRows: RequisiteRow[] = baseRequisites.rows;
 export const getRequisiteRows = async (): Promise<RequisiteRow[]> => (await readStore("requisites", { rows: [] as RequisiteRow[] })).rows;
 
-export const getEvents = async (): Promise<IvsEvent[]> => (await readStore<IvsEvent[]>("events", [])).map(item=>({...item,sourceUrl:isLegacyLink(item.sourceUrl)?"":item.sourceUrl,externalUrl:isLegacyLink(item.externalUrl)?undefined:item.externalUrl}));
-export const findEventBySlug = async (slug: string) => (await getEvents()).find((event) => event.slug === slug && !event.externalUrl);
+export const getEvents = async (): Promise<IvsEvent[]> => {
+  const [stored, feed] = await Promise.all([
+    readStore<Record<string, unknown>[]>("events", []),
+    readStore<Record<string, unknown>[]>("news", []),
+  ]);
+  const items = [...stored, ...feed.filter(item => item.kind === "event")];
+  const seen = new Set<string>();
+  return items.map(eventFromRecord).filter(item => {
+    if (!item.slug || seen.has(item.slug)) return false;
+    seen.add(item.slug);
+    return true;
+  }).map(item => ({ ...item, sourceUrl: isLegacyLink(item.sourceUrl) ? "" : item.sourceUrl, externalUrl: isLegacyLink(item.externalUrl) ? undefined : item.externalUrl }));
+};
+export const findEventBySlug = async (slug: string) => (await getEvents()).find((event) => event.slug === slug);
 
 export const getRegistrationEmails = async (event?: { registrationEmails?: string[] } | null): Promise<string[]> =>
   event?.registrationEmails?.length ? event.registrationEmails : (await readStore("registration-emails", { emails: [] as string[] })).emails;

@@ -73,10 +73,18 @@ async function saveFeedItem(form: FormData, values: Item, back: (query: string) 
   const col = findCollection("news")!;
   const kind = values.kind === "event" ? "event" : "news";
   const storeKey = kind === "event" ? "events" : "news";
+  const otherKey = kind === "event" ? "news" : "events";
   const items = [...(await readStore<Item[]>(storeKey, []))];
+  const otherItems = [...(await readStore<Item[]>(otherKey, []))];
   const originalId = form.get("__id") ? decodeId(String(form.get("__id"))) : null;
   const index = originalId === null ? -1 : items.findIndex((item) => String(item.slug) === originalId);
-  const merged = await normalize(col, { ...(index >= 0 ? items[index] : {}), ...values, kind }, items);
+  const otherIndex = originalId === null ? -1 : otherItems.findIndex(item => String(item.slug) === originalId);
+  const original = index >= 0 ? items[index] : otherIndex >= 0 ? otherItems[otherIndex] : {};
+  if (originalId && index < 0 && otherIndex < 0) redirect(back(`error=${encodeURIComponent("Запись не найдена. Обновите список.")}`));
+  const merged = await normalize(col, { ...original, ...values, kind }, items);
+  if (originalId && (original.kind === "event" || storeKey === "events" || otherKey === "events" && otherIndex >= 0) && String(merged.slug) !== originalId) {
+    redirect(back(`error=${encodeURIComponent("Адрес существующего мероприятия нельзя менять, чтобы не потерять связь с регистрациями.")}`));
+  }
   if (kind === "event") {
     merged.date = merged.publishedAt || merged.date;
     merged.cover = merged.image || merged.cover || "/ivs-mark-backing.svg";
@@ -86,14 +94,10 @@ async function saveFeedItem(form: FormData, values: Item, back: (query: string) 
     if (!merged.sourceUrl) merged.sourceUrl = "";
   }
   const id = String(merged.slug);
-  const otherKeyCheck = kind === "event" ? "news" : "events";
   const taken = items.some((item, i) => i !== index && String(item.slug) === id)
-    || (await readStore<Item[]>(otherKeyCheck, [])).some((item) => String(item.slug) === id);
-  if (taken) {
-    redirect(back(`error=${encodeURIComponent("Запись с таким адресом уже есть — поменяйте адрес (slug).")}`));
-  }
-  const otherKey = kind === "event" ? "news" : "events";
-  const other = (await readStore<Item[]>(otherKey, [])).filter((item) => String(item.slug) !== id);
+    || otherItems.some((item, i) => i !== otherIndex && String(item.slug) === id);
+  if (taken) redirect(back(`error=${encodeURIComponent("Запись с таким адресом уже есть — поменяйте адрес (slug).")}`));
+  const other = otherItems.filter((_, i) => i !== otherIndex);
   if (index >= 0) items[index] = merged;
   else items.unshift(merged);
   const written = await tryWrite(async () => {
@@ -102,6 +106,8 @@ async function saveFeedItem(form: FormData, values: Item, back: (query: string) 
   });
   if (!written.ok) redirect(back(`error=${encodeURIComponent(written.error)}`));
   refreshSite();
+  revalidatePath(`/info/events/${id}`);
+  revalidatePath(`/info/news/${id}`);
   redirect(`/admin/news?saved=${encodeId(id)}`);
 }
 

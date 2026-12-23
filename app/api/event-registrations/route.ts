@@ -1,5 +1,8 @@
 import { saveEventRegistration, submissionsReady } from "@/lib/admin/submissions";
 
+import { findEventBySlug } from "@/lib/site-data";
+import { notifyRegistration } from "@/lib/admin/registration-mail";
+
 const digits = (value: string) => value.replace(/\D/g, "");
 
 export async function POST(request: Request) {
@@ -19,7 +22,7 @@ export async function POST(request: Request) {
   const company = String(body.company ?? "").trim();
   const position = String(body.position ?? "").trim();
   const eventSlug = String(body.eventSlug ?? "").trim();
-  const eventTitle = String(body.eventTitle ?? "").trim();
+
   if (!name || digits(phone).length !== 11 || !email || !company || !position || !eventSlug) {
     return Response.json({ ok: false, error: "Заполните обязательные поля регистрации." }, { status: 400 });
   }
@@ -27,9 +30,11 @@ export async function POST(request: Request) {
     return Response.json({ ok: false, error: "Нужно согласие на обработку персональных данных." }, { status: 400 });
   }
   try {
-    await saveEventRegistration({
+    const event = await findEventBySlug(eventSlug);
+    if (!event) return Response.json({ ok: false, error: "Мероприятие не найдено." }, { status: 404 });
+    const registration = await saveEventRegistration({
       eventSlug,
-      eventTitle: eventTitle || eventSlug,
+      eventTitle: event.title,
       name,
       phone,
       email,
@@ -37,6 +42,8 @@ export async function POST(request: Request) {
       position,
       comment: String(body.comment ?? ""),
     });
+    try { await notifyRegistration(event, registration); }
+    catch (error) { console.error("[registrations] уведомление не отправлено:", error); }
   } catch (error) {
     console.error("[registrations] запись не сохранилась:", error);
     return Response.json({ ok: false, error: "Не получилось сохранить регистрацию. Попробуйте позже или позвоните нам." }, { status: 500 });

@@ -102,8 +102,8 @@ export async function readFields(fields: Field[], form: FormData): Promise<{ val
         const files = form.getAll(`${field.name}__files`).filter((file): file is File => file instanceof File && file.size > 0);
         try {
           for (const file of files) kept.push(await saveUploadFile(file, field.folder));
-        } catch {
-          return { values, error: `Поле «${field.label}»: ${UPLOAD_ERROR}.` };
+        } catch (error) {
+          return { values, error: `Поле «${field.label}»: ${error instanceof Error ? error.message : UPLOAD_ERROR}.` };
         }
         values[field.name] = kept;
         break;
@@ -113,8 +113,8 @@ export async function readFields(fields: Field[], form: FormData): Promise<{ val
         if (file instanceof File && file.size > 0) {
           try {
             values[field.name] = await saveUploadFile(file, field.folder);
-          } catch {
-            return { values, error: `Поле «${field.label}»: ${UPLOAD_ERROR}.` };
+          } catch (error) {
+            return { values, error: `Поле «${field.label}»: ${error instanceof Error ? error.message : UPLOAD_ERROR}.` };
           }
         } else values[field.name] = raw || null;
         break;
@@ -181,7 +181,7 @@ export async function normalize(col: Collection, item: Item, existing: Item[]): 
       out.date = out.publishedAt || out.date;
       out.cover = out.image || out.cover || "/ivs-mark-backing.svg";
       const aboutHtml = String(out.aboutHtml ?? "");
-      if (aboutHtml && !out.about) {
+      if (Object.prototype.hasOwnProperty.call(out, "aboutHtml")) {
         out.about = aboutHtml
           .replace(/<\/p>/gi, "\n")
           .replace(/<br\s*\/?>/gi, "\n")
@@ -190,6 +190,7 @@ export async function normalize(col: Collection, item: Item, existing: Item[]): 
           .map((line) => line.replace(/\s+/g, " ").trim())
           .filter(Boolean);
       }
+      if (!out.externalUrl) delete out.externalUrl;
       if (Array.isArray(out.registrationEmails) && !(out.registrationEmails as string[]).length) delete out.registrationEmails;
     } else {
       const html = String(out.contentHtml ?? "");

@@ -5,11 +5,8 @@ import { randomUUID } from "node:crypto";
 
 import { supabaseAdmin, supabaseConfigured, supabaseUrl } from "./supabase";
 
-export const mediaTypes = new Map([
-  [".jpg", "image/jpeg"], [".jpeg", "image/jpeg"], [".png", "image/png"], [".webp", "image/webp"],
-  [".gif", "image/gif"], [".avif", "image/avif"], [".svg", "image/svg+xml"], [".pdf", "application/pdf"],
-  [".mp4", "video/mp4"], [".webm", "video/webm"], [".mov", "video/quicktime"], [".bmp", "image/bmp"],
-]);
+import { mediaSpec, type UploadKind } from "./media-policy";
+export { mediaTypes } from "./media-policy";
 
 const TRANSLIT: Record<string, string> = {
   а: "a", б: "b", в: "v", г: "g", д: "d", е: "e", ё: "e", ж: "zh", з: "z", и: "i", й: "y", к: "k", л: "l", м: "m", н: "n",
@@ -34,20 +31,36 @@ export function canWriteUploads(): boolean {
   return supabaseConfigured();
 }
 
+function uploadSpec(name: string, size: number, folder: string, kind?: UploadKind) {
+  const safeFolder = folder.replace(/[^a-z0-9-_]/gi, "") || "misc";
+  const { ext, contentType } = mediaSpec(name, size, kind);
+  const base = fileSlug(path.basename(name, path.extname(name)));
+  const objectPath = `${safeFolder}/${randomUUID()}-${base}${ext}`;
+  return { objectPath, contentType, publicUrl: `${supabaseUrl()}/storage/v1/object/public/${BUCKET}/${objectPath}` };
+}
+
+export async function createUploadLink(name: string, size: number, folder: string, kind: UploadKind) {
+  if (!supabaseConfigured()) throw new Error("Supabase не подключён");
+  const spec = uploadSpec(name, size, folder, kind);
+  const { data, error } = await supabaseAdmin().storage.from(BUCKET).createSignedUploadUrl(spec.objectPath, { upsert: false });
+  if (error || !data?.signedUrl) {
+    console.error("[uploads] Не удалось создать ссылку", error?.message);
+    throw new Error("Хранилище недоступно. Проверьте подключение и лимиты.");
+  }
+  return { uploadUrl: data.signedUrl, publicUrl: spec.publicUrl, contentType: spec.contentType };
+}
+
 export async function saveUploadFile(file: File, folder: string): Promise<string> {
   if (!supabaseConfigured()) throw new Error("Supabase не подключён");
-  const safeFolder = folder.replace(/[^a-z0-9-_]/gi, "") || "misc";
-  const ext = (path.extname(file.name) || ".bin").toLowerCase().replace(/[^.a-z0-9]/g, "");
-  if (!mediaTypes.has(ext)) throw new Error("Недоступный формат файла");
-  const base = fileSlug(path.basename(file.name, path.extname(file.name)));
-  const name = `${randomUUID()}-${base}${ext}`;
-  const objectPath = `${safeFolder}/${name}`;
-  const db = supabaseAdmin();
+  const spec = uploadSpec(file.name, file.size, folder);
   const bytes = Buffer.from(await file.arrayBuffer());
-  const upload = await db.storage.from(BUCKET).upload(objectPath, bytes, {
-    contentType: mediaTypes.get(ext),
+  const upload = await supabaseAdmin().storage.from(BUCKET).upload(spec.objectPath, bytes, {
+    contentType: spec.contentType,
     upsert: false,
   });
-  if (upload.error) throw new Error("Не получилось сохранить файл в Supabase");
-  return `${supabaseUrl()}/storage/v1/object/public/${BUCKET}/${objectPath}`;
+  if (upload.error) {
+    console.error("[uploads]", upload.error.message);
+    throw new Error("Не получилось сохранить файл в хранилище. Проверьте размер и подключение.");
+  }
+  return spec.publicUrl;
 }

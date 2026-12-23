@@ -81,15 +81,16 @@ export default async function EditPage({ params, searchParams }: Props) {
           <button type="submit" className={`${a.btn} ${a.btnPrimary}`}>{isNew ? "Добавить на сайт" : "Сохранить"}</button>
           {!singleton && <Link href={`/admin/${col.key}`} className={`${a.btn} ${a.btnGhost}`}>Отмена</Link>}
           {url && <a href={url} target="_blank" rel="noopener noreferrer" className={`${a.btn} ${a.btnGhost}`}>Открыть на сайте</a>}
-          {eventSlug ? <a className={`${a.btn} ${a.btnGhost}`} href={`/api/admin/event-registrations?slug=${encodeURIComponent(eventSlug)}`}>Скачать Excel</a> : null}
-          <p>Сохранение сразу обновляет сайт. Выбранные фото и файлы загружаются вместе с формой. Поля со звёздочкой обязательны.</p>
+          {eventSlug ? <a className={`${a.btn} ${a.btnGhost}`} href="#registrations">Регистрации ({registrations.length})</a> : null}
+          <p>Сохранение сразу обновляет сайт. Дождитесь загрузки всех файлов, затем сохраните карточку. Поля со звёздочкой обязательны.</p>
         </aside>
       </form>
 
       {eventSlug ? (
-        <section className={a.registrations}>
+        <section id="registrations" className={a.registrations}>
           <div className={a.registrationsHead}>
             <h2>Регистрации</h2>
+            <a className={`${a.btn} ${a.btnGhost}`} href={`/api/admin/event-registrations?slug=${encodeURIComponent(eventSlug)}`}>Скачать Excel</a>
           </div>
           {registrations.length ? (
             <div className={a.tableWrap}>

@@ -54,6 +54,8 @@ function Section({ section }: { section: VacancySection }) {
 
 export function Vacancies({ vacancies }: { vacancies: Vacancy[] }) {
   const [opened, setOpened] = useState<string[]>([]);
+  const [application, setApplication] = useState<string | null>(null);
+  const [copied, setCopied] = useState<string | null>(null);
   const cities = [...new Set(vacancies.map((v) => v.city))];
   const toggle = (id: string) => setOpened((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
 
@@ -103,9 +105,16 @@ export function Vacancies({ vacancies }: { vacancies: Vacancy[] }) {
                           </dl>
                           {lists.length > 0 && <div className={styles.columns}>{lists.map((s) => <Section key={s.title} section={s} />)}</div>}
                           {extra.map((s) => <Section key={s.title} section={s} />)}
-                          <a className={styles.apply} href={`mailto:${job.email}?subject=${encodeURIComponent("Отклик на вакансию «" + job.title + "»")}`}>
+                          <button type="button" className={styles.apply} aria-expanded={application === job.id} onClick={() => setApplication(application === job.id ? null : job.id)}>
                             Отправить резюме ↗
-                          </a>
+                          </button>
+                          {application === job.id && (
+                            <div className={styles.applyDetails}>
+                              <p>Отправьте резюме на <strong>{job.email}</strong>, указав вакансию «{job.title}».</p>
+                              <button type="button" onClick={async () => { try { await navigator.clipboard.writeText(job.email); setCopied(job.id); } catch { setCopied(null); } }}>{copied === job.id ? "Адрес скопирован" : "Скопировать адрес"}</button>
+                              <a href={`mailto:${job.email}?subject=${encodeURIComponent("Отклик на вакансию «" + job.title + "»")}`}>Открыть почтовую программу</a>
+                            </div>
+                          )}
                         </div>
                       </div>
                     </div>

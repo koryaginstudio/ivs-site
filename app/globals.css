@@ -78,11 +78,7 @@ html {
   scroll-margin-top: 112px;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  html {
-    scroll-behavior: smooth;
-  }
-}
+/* Smooth scroll is opt-in (carousel and back-to-top), never route navigation. */
 
 body {
   font-family: var(--font-sans);

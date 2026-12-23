@@ -40,3 +40,9 @@
 .tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .tags li { padding: 8px 14px; border-radius: 999px; background: #222; color: #fff; font: 500 14px/1.2 var(--font-sans); }
 @media(max-width:760px) { .body { padding: 20px 18px 24px; } .columns { grid-template-columns: 1fr; } .chip { font-size: 12px; } }
+
+.apply { cursor: pointer; font-family: inherit; }
+.applyDetails { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px; }
+.applyDetails p { flex-basis: 100%; margin: 0; overflow-wrap: anywhere; }
+.applyDetails button { cursor: pointer; padding: 8px 12px; border: 1px solid currentColor; border-radius: 8px; background: transparent; color: inherit; }
+.applyDetails a { text-decoration: underline; }

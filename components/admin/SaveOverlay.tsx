@@ -113,6 +113,12 @@ function SaveOverlayInner() {
       const form = event.target;
       if (!(form instanceof HTMLFormElement) || shouldSkip(form)) return;
       if (!form.closest("[data-admin-shell='1']")) return;
+      if (form.querySelector('[data-upload-pending="1"], [data-upload-error="1"]')) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        finishAdminSave({ ok: false, message: "Дождитесь загрузки файлов или подтвердите пропуск файлов с ошибкой. Затем сохраните карточку." });
+        return;
+      }
       beginAdminSave(kindFromForm(form));
     };
     window.addEventListener(EVENT, onEvent);

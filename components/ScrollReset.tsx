@@ -9,11 +9,11 @@ export function ScrollReset() {
   const pathname = usePathname();
 
   useEffect(() => {
-    if (!pathname.startsWith("/services")) return;
+    if (pathname.startsWith("/admin")) return;
     if (location.hash) return;
     const previous = history.scrollRestoration;
     history.scrollRestoration = "manual";
-    const toTop = () => window.scrollTo(0, 0);
+    const toTop = () => window.scrollTo({ top: 0, behavior: "instant" });
     toTop();
     const frame = requestAnimationFrame(toTop);
     const timer = window.setTimeout(toTop, 80);

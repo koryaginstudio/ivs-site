@@ -279,11 +279,13 @@ export const eventHref = (event: IvsEvent) => event.externalUrl ?? `${eventsHref
 export const findEvent = (slug: string) => events.find((event) => event.slug === slug && !event.externalUrl);
 
 const todayIso = () => new Date().toISOString().slice(0, 10);
-export const isUpcoming = (event: IvsEvent, today = todayIso()) => event.date >= today;
+export const isUpcoming = (event: IvsEvent, today = todayIso()) => typeof event.date === "string" && event.date.slice(0, 10) >= today;
 
 export function formatEventDate(iso: string) {
+  const date = new Date(String(iso || "").slice(0, 10) + "T00:00:00Z");
+  if (Number.isNaN(date.getTime())) return "Дата уточняется";
   return new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
-    .format(new Date(iso + "T00:00:00Z"))
+    .format(date)
     .replace(" г.", "");
 }
 
