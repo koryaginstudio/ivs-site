@@ -27,13 +27,6 @@ function IndustryIcon({ icon }: { icon?: string }) {
 const FADE_OUT_MS = 180;
 const SETTLE_MS = 420;
 
-// Из витрины «Все отрасли» убраны две карточки: у первой неудачное фото (знак видеонаблюдения),
-// у второй нет изображения вовсе. В группах отраслей оба проекта по-прежнему показываются.
-const SHOWCASE_HIDE = new Set([
-  "tekhnicheskoe-perevooruzhenie-sistema-tekhnologicheskogo-videonablyudeniya-na-fabrike-i-proizvodstve",
-  "sozdanie-edinogo-pochtovogo-domena-dlya-gosudarstvennykh-i-munitsipalnykh-uchrezhdeniy",
-]);
-
 // Карточки проектов + переключатель групп отраслей со счётчиками под сеткой
 // (шкала лет убрана по просьбе заказчика 24.11.2026, год остаётся в данных).
 // Фильтрация мгновенная, на клиенте - данные уже загружены сервером из слоя БД.
@@ -41,8 +34,8 @@ const SHOWCASE_HIDE = new Set([
 // перетекает к новой, новые карточки каскадно поднимаются - без скачков вёрстки.
 export function ProjectsBrowser({ projects, industries = [] }: { projects: ProjectPost[]; industries?: IndustryGroup[] }) {
   const [group, setGroup] = useState<string | null>(null);
-  const showcase = useMemo(() => projects.filter((p) => !SHOWCASE_HIDE.has(p.slug)), [projects]);
-  const [shown, setShown] = useState(() => projects.filter((p) => !SHOWCASE_HIDE.has(p.slug)));
+  const showcase = projects;
+  const [shown, setShown] = useState(projects);
   const [phase, setPhase] = useState<"idle" | "out" | "in">("idle");
   const [open, setOpen] = useState(false);
   const dropRef = useRef<HTMLDivElement>(null);

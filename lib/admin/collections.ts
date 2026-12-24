@@ -190,7 +190,7 @@ export const collections: Collection[] = [
     fields: [
       { name: "title", label: "Название проекта", type: "text", required: true, wide: true },
       { name: "industry", label: "Отрасль", type: "select", options: industryOptions, placeholder: "Выберите отрасль" },
-      { name: "featured", label: "Избранный — показывать на главной", type: "checkbox", wide: true },
+      { name: "featured", label: "Избранный — показывать на главной первым", type: "checkbox", wide: true },
       { name: "year", label: "Год", type: "number", placeholder: "2026" },
       { name: "image", label: "Обложка проекта", type: "image", folder: "projects" },
       { name: "photos", label: "Дополнительные фото", type: "gallery", folder: "projects", wide: true, hint: "Несколько кадров в карточке проекта. Можно выбрать сразу несколько файлов." },

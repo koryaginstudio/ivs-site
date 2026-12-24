@@ -40,7 +40,7 @@ export default async function Dashboard() {
     { key: "service-pages", icon: "doc", title: "Страницы услуг", value: pages.length, note: `с фото — ${withPhoto}, без фото — ${pages.length - withPhoto}` },
     { key: "industries", icon: "layers", title: "Отрасли", value: industries.length, note: "группы на главной и в фильтре «Опыт»" },
     { key: "products", icon: "box", title: "Продукты в шапке", value: products.length, note: "пункты меню «Продукты»" },
-    { key: "projects", icon: "briefcase", title: "Опыт", value: projects.length, note: `избранных на главной — ${featured}` },
+    { key: "projects", icon: "briefcase", title: "Опыт", value: projects.length, note: `избранных первыми на главной — ${featured}` },
     { key: "news", icon: "news", title: "Новости и мероприятия", value: news.length, note: `за год — ${freshNews}, мероприятий — ${eventsCount}${upcoming ? `, скоро — ${upcoming}` : ""}` },
     { key: "partners", icon: "handshake", title: "Партнёры", value: partners.length, note: "по алфавиту автоматически" },
     { key: "reviews", icon: "quote", title: "Отзывы", value: reviews.length, note: "благодарственные письма" },
