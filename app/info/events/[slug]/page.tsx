@@ -31,7 +31,9 @@ export default async function EventPage({ params }: Props) {
   const full = Boolean(event.about?.length || event.program?.length || event.photos?.length);
   const copy = (await getSitePage("news"))?.blocks.find((block) => block.id === "event");
   const formCopy = {
-    name: fieldValue(copy, "name", "ФИО"),
+    lastName: fieldValue(copy, "lastName", "Фамилия"),
+    firstName: fieldValue(copy, "firstName", "Имя"),
+    middleName: fieldValue(copy, "middleName", "Отчество"),
     phone: fieldValue(copy, "phone", "Телефон"),
     email: fieldValue(copy, "email", "E-mail"),
     company: fieldValue(copy, "company", "Компания"),

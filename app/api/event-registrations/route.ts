@@ -16,14 +16,17 @@ export async function POST(request: Request) {
     return Response.json({ ok: false, error: "Некорректные данные формы." }, { status: 400 });
   }
   if (String(body.website ?? "").trim()) return Response.json({ ok: true });
-  const name = String(body.name ?? "").trim();
+  const lastName = String(body.lastName ?? "").trim();
+  const firstName = String(body.firstName ?? "").trim();
+  const middleName = String(body.middleName ?? "").trim();
+  const name = [lastName, firstName, middleName].filter(Boolean).join(" ");
   const phone = String(body.phone ?? "").trim();
   const email = String(body.email ?? "").trim();
   const company = String(body.company ?? "").trim();
   const position = String(body.position ?? "").trim();
   const eventSlug = String(body.eventSlug ?? "").trim();
 
-  if (!name || digits(phone).length !== 11 || !email || !company || !position || !eventSlug) {
+  if (!lastName || !firstName || digits(phone).length !== 11 || !email || !company || !position || !eventSlug) {
     return Response.json({ ok: false, error: "Заполните обязательные поля регистрации." }, { status: 400 });
   }
   if (!body.consent) {
@@ -36,6 +39,9 @@ export async function POST(request: Request) {
       eventSlug,
       eventTitle: event.title,
       name,
+      lastName,
+      firstName,
+      middleName,
       phone,
       email,
       company,

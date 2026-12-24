@@ -15,11 +15,13 @@ export async function GET(request: Request) {
   if (!slug) return new Response("Не указано мероприятие", { status: 400 });
   const rows = await listEventRegistrations(slug);
   const sheet = [
-    ["Дата и время", "Мероприятие", "Имя", "Телефон", "E-mail", "Компания", "Должность", "Комментарий"],
+    ["Дата и время", "Мероприятие", "Фамилия", "Имя", "Отчество", "Телефон", "E-mail", "Компания", "Должность", "Комментарий"],
     ...rows.map((item) => [
       formatWhen(item.createdAt),
       item.eventTitle,
-      item.name,
+      item.lastName || item.name,
+      item.firstName || "",
+      item.middleName || "",
       item.phone,
       item.email,
       item.company,

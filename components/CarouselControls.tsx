@@ -2,6 +2,20 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import s from "../app/home.module.css";
 
+function Arrow({ direction }: { direction: "left" | "right" }) {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d={direction === "right" ? "M5 12h14m-6-6 6 6-6 6" : "M19 12H5m6-6-6 6 6 6"}
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export function CarouselControls({ trackRef, resetKey }: { trackRef: RefObject<HTMLUListElement | null>; resetKey?: string | number | null }) {
   const [position, setPosition] = useState({ start: true, end: true });
   useEffect(() => {
@@ -28,8 +42,8 @@ export function CarouselControls({ trackRef, resetKey }: { trackRef: RefObject<H
   if (position.start && position.end) return null;
   return <div className={s.partnerControls} style={{ justifyContent: "flex-end" }}>
     <div className={s.partnerArrows}>
-      <button type="button" className={s.partnerArrow} disabled={position.start} aria-label="Предыдущие карточки" onClick={() => move(-1)}>←</button>
-      <button type="button" className={s.partnerArrow} disabled={position.end} aria-label="Следующие карточки" onClick={() => move(1)}>→</button>
+      <button type="button" className={s.partnerArrow} disabled={position.start} aria-label="Предыдущие карточки" onClick={() => move(-1)}><Arrow direction="left" /></button>
+      <button type="button" className={s.partnerArrow} disabled={position.end} aria-label="Следующие карточки" onClick={() => move(1)}><Arrow direction="right" /></button>
     </div>
   </div>;
 }

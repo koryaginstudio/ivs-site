@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { findCollection, resolveFields } from "@/lib/admin/collections";
 import { decodeId, loadList, loadSingle, type Item } from "@/lib/admin/data";
-import { listEventRegistrations } from "@/lib/admin/submissions";
+import { listEventRegistrations, registrationName } from "@/lib/admin/submissions";
 import { FormFields } from "@/components/admin/FormFields";
 import { ConfirmSubmit } from "@/components/admin/ConfirmSubmit";
 import { deleteRegistration, saveItem } from "../../../actions";
@@ -98,7 +98,9 @@ export default async function EditPage({ params, searchParams }: Props) {
                 <thead>
                   <tr>
                     <th>Дата</th>
+                    <th>Фамилия</th>
                     <th>Имя</th>
+                    <th>Отчество</th>
                     <th>Телефон</th>
                     <th>E-mail</th>
                     <th>Компания</th>
@@ -111,7 +113,9 @@ export default async function EditPage({ params, searchParams }: Props) {
                   {registrations.map((row) => (
                     <tr key={row.id}>
                       <td className={a.muted}>{formatWhen(row.createdAt)}</td>
-                      <td>{row.name}</td>
+                      <td>{row.lastName || row.name}</td>
+                      <td>{row.firstName || "—"}</td>
+                      <td>{row.middleName || "—"}</td>
                       <td>{row.phone}</td>
                       <td>{row.email}</td>
                       <td>{row.company}</td>
@@ -122,7 +126,7 @@ export default async function EditPage({ params, searchParams }: Props) {
                           <input type="hidden" name="slug" value={eventSlug} />
                           <input type="hidden" name="id" value={row.id} />
                           <input type="hidden" name="back" value={back} />
-                          <ConfirmSubmit className={`${a.btn} ${a.btnDanger} ${a.btnSmall}`} title="Удалить" message={`Удалить регистрацию «${row.name}»?`}>
+                          <ConfirmSubmit className={`${a.btn} ${a.btnDanger} ${a.btnSmall}`} title="Удалить" message={`Удалить регистрацию «${registrationName(row)}»?`}>
                             Удалить
                           </ConfirmSubmit>
                         </form>

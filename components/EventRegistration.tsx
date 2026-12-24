@@ -9,7 +9,9 @@ type Props = {
   policyHref: string;
   agreementHref: string;
   copy?: {
-    name?: string;
+    lastName?: string;
+    firstName?: string;
+    middleName?: string;
     phone?: string;
     email?: string;
     company?: string;
@@ -39,7 +41,9 @@ function formatPhone(raw: string) {
 
 export function EventRegistration({ eventSlug, eventTitle, policyHref, agreementHref, copy }: Props) {
   const text = {
-    name: copy?.name ?? "ФИО",
+    lastName: copy?.lastName ?? "Фамилия",
+    firstName: copy?.firstName ?? "Имя",
+    middleName: copy?.middleName ?? "Отчество",
     phone: copy?.phone ?? "Телефон",
     email: copy?.email ?? "E-mail",
     company: copy?.company ?? "Компания",
@@ -75,7 +79,9 @@ export function EventRegistration({ eventSlug, eventTitle, policyHref, agreement
         body: JSON.stringify({
           eventSlug,
           eventTitle,
-          name: field("name"),
+          lastName: field("lastName"),
+          firstName: field("firstName"),
+          middleName: field("middleName"),
           phone,
           email: field("email"),
           company: field("company"),
@@ -102,9 +108,17 @@ export function EventRegistration({ eventSlug, eventTitle, policyHref, agreement
 
   return (
     <form className={s.form} onSubmit={onSubmit}>
+      <label className={s.field}>
+        <span>{text.lastName} <b aria-hidden="true">*</b></span>
+        <input name="lastName" required autoComplete="family-name" maxLength={80} />
+      </label>
+      <label className={s.field}>
+        <span>{text.firstName} <b aria-hidden="true">*</b></span>
+        <input name="firstName" required autoComplete="given-name" maxLength={80} />
+      </label>
       <label className={`${s.field} ${s.wide}`}>
-        <span>{text.name} <b aria-hidden="true">*</b></span>
-        <input name="name" required autoComplete="name" maxLength={160} />
+        <span>{text.middleName}</span>
+        <input name="middleName" autoComplete="additional-name" maxLength={80} />
       </label>
       <label className={s.field}>
         <span>{text.phone} <b aria-hidden="true">*</b></span>

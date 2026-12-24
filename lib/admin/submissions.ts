@@ -22,12 +22,20 @@ export type EventRegistration = {
   eventSlug: string;
   eventTitle: string;
   name: string;
+  lastName?: string;
+  firstName?: string;
+  middleName?: string;
   phone: string;
   email: string;
   company: string;
   position: string;
   comment: string;
 };
+
+export function registrationName(item: Pick<EventRegistration, "name" | "lastName" | "firstName" | "middleName">) {
+  const parts = [item.lastName, item.firstName, item.middleName].map((part) => String(part ?? "").trim()).filter(Boolean);
+  return parts.length ? parts.join(" ") : item.name;
+}
 
 const ORDER_KEY = "order-requests";
 const EVENT_KEY = "event-registrations";
@@ -63,6 +71,9 @@ export async function saveEventRegistration(input: Omit<EventRegistration, "id" 
     eventSlug: clip(input.eventSlug, 120),
     eventTitle: clip(input.eventTitle, 300),
     name: clip(input.name, 160),
+    lastName: clip(input.lastName, 80),
+    firstName: clip(input.firstName, 80),
+    middleName: clip(input.middleName, 80),
     phone: clip(input.phone, 32),
     email: clip(input.email, 160),
     company: clip(input.company, 200),
