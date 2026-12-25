@@ -280,7 +280,7 @@ export default async function CompanyPage({ params }: Props) {
                     : <img className={c.licenseDocument} src={license.image} alt={license.title} />}
                   <a className={c.licensePdf} href={license.image} target="_blank" rel="noopener noreferrer">Открыть документ ↗</a>
                 </>
-              ) : <p className={c.licenseBlank}>{fieldValue(gallery, "missing", "Скан будет добавлен")}</p>}
+              ) : null}
               <Link className={c.partnerBack} href="/company/licenses/">← Все лицензии</Link>
             </div>
           </article>
@@ -337,11 +337,13 @@ export default async function CompanyPage({ params }: Props) {
 }
 
 // Лицензии и СОУТ: каждая карточка ведёт на собственную страницу, даже если скан ещё не загружен.
-function LicenseCard({ item, openLabel, missingLabel }: { item: License; openLabel: string; missingLabel: string }) {
+function LicenseCard({ item, openLabel }: { item: License; openLabel: string }) {
   const preview = item.thumb || (item.image && !/\.pdf(\?|$)/i.test(item.image) ? item.image : null);
   const sheet = preview
     ? <img src={preview} alt="" loading="lazy" />
-    : <span className={c.licenseBlank} aria-hidden="true">{item.image ? openLabel : missingLabel}</span>;
+    : item.image
+      ? <span className={c.licenseBlank} aria-hidden="true">{openLabel}</span>
+      : <span className={c.licenseBlank} aria-hidden="true" />;
   const body = <><span className={c.licenseSheet}>{sheet}</span><span className={c.licenseTitle}>{item.title}</span></>;
   return <Link className={c.licenseCard} href={`/company/licenses/${encodeURIComponent(item.id)}/`}>{body}</Link>;
 }
@@ -350,12 +352,11 @@ function LicensesGallery({ items, pdf, copy }: { items: License[]; pdf: string |
   const main = items.filter((item) => item.group === "licenses");
   const sout = items.filter((item) => item.group === "sout");
   const openLabel = fieldValue(copy, "open", "Открыть PDF");
-  const missingLabel = fieldValue(copy, "missing", "Скан будет добавлен");
   return (
     <section className={c.licenses}>
-      <div className={c.licenseGrid}>{main.map((item) => <LicenseCard key={item.id} item={item} openLabel={openLabel} missingLabel={missingLabel} />)}</div>
+      <div className={c.licenseGrid}>{main.map((item) => <LicenseCard key={item.id} item={item} openLabel={openLabel} />)}</div>
       {sout.length > 0 && <h2 className={c.licenseGroup}>{fieldValue(copy, "sout", "Специальная оценка условий труда")}</h2>}
-      {sout.length > 0 && <div className={c.licenseGrid}>{sout.map((item) => <LicenseCard key={item.id} item={item} openLabel={openLabel} missingLabel={missingLabel} />)}</div>}
+      {sout.length > 0 && <div className={c.licenseGrid}>{sout.map((item) => <LicenseCard key={item.id} item={item} openLabel={openLabel} />)}</div>}
       {pdf && <a className={c.licensePdf} href={pdf} target="_blank" rel="noopener noreferrer">{fieldValue(copy, "pdf", "Сводная ведомость СОУТ, PDF ↗")}</a>}
     </section>
   );

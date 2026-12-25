@@ -23,10 +23,12 @@ function mergeBlock(pageId: string, base: SiteBlock, saved?: SiteBlock): SiteBlo
     ...base,
     title: saved.title || base.title,
     hidden: pageId === "home" ? Boolean(saved.hidden) : undefined,
-    fields: base.fields.map((item) => ({
-      ...item,
-      value: savedFields.has(item.key) ? String(savedFields.get(item.key) ?? "") : item.value,
-    })),
+    fields: base.fields.map((item) => {
+      const savedValue = savedFields.has(item.key) ? String(savedFields.get(item.key) ?? "") : item.value;
+      const oldHero = "Проектируем, строим и сопровождаем сети, ЦОД и информационные системы — от первого чертежа до сервиса. Индивидуальная сборка шкафов.";
+      const value = pageId === "home" && base.kind === "hero" && item.key === "text" && savedValue === oldHero ? item.value : savedValue;
+      return { ...item, value };
+    }),
   };
   if (hasButtonEditor(pageId, base)) merged.buttons = buttonsOf(pageId, { ...merged, buttons: saved.buttons });
   return merged;

@@ -6,30 +6,23 @@ import c from "../app/company/company.module.css";
 
 // Сетка партнёров с поиском и сортировкой (правка 09.12.2026).
 type Item = { name: string; logo: string; href?: string };
-type SortMode = "ru-first" | "lat-first" | "za";
+type SortMode = "az" | "za";
 
 const collator = new Intl.Collator("ru", { sensitivity: "base", numeric: true });
-const isCyrillic = (name: string) => /[А-Яа-яЁё]/.test(name.replace(/^[^A-Za-zА-Яа-яЁё]+/, "")[0] ?? "");
 
 const SORTS: { value: SortMode; label: string }[] = [
-  { value: "ru-first", label: "А–Я, затем A–Z" },
-  { value: "lat-first", label: "A–Z, затем А–Я" },
-  { value: "za", label: "В обратном порядке" },
+  { value: "az", label: "А–Z" },
+  { value: "za", label: "Z–А" },
 ];
 
 export function PartnersGrid({ partners }: { partners: Item[] }) {
-  const [sort, setSort] = useState<SortMode>("ru-first");
+  const [sort, setSort] = useState<SortMode>("az");
   const [query, setQuery] = useState("");
 
   const list = useMemo(() => {
     const q = query.trim().toLowerCase();
     const filtered = q ? partners.filter((p) => p.name.toLowerCase().includes(q)) : partners;
-    const sorted = [...filtered].sort((a, b) => {
-      const ka = isCyrillic(a.name) ? 0 : 1;
-      const kb = isCyrillic(b.name) ? 0 : 1;
-      if (sort === "lat-first") return kb - ka || collator.compare(a.name, b.name);
-      return ka - kb || collator.compare(a.name, b.name);
-    });
+    const sorted = [...filtered].sort((a, b) => collator.compare(a.name, b.name));
     return sort === "za" ? sorted.reverse() : sorted;
   }, [partners, query, sort]);
 
