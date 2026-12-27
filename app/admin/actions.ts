@@ -386,6 +386,48 @@ async function deleteOrderRequestImpl(form: FormData) {
   redirect(`${back}?saved=1`);
 }
 
+async function deleteResumeImpl(form: FormData) {
+  await requireAdmin();
+  const id = String(form.get("id") ?? "");
+  const back = "/admin/resumes";
+  if (!id) redirect(back);
+  const { deleteResumeApplication, findResumeApplication } = await import("@/lib/admin/submissions");
+  const { deleteResumeFile } = await import("@/lib/admin/resume-files");
+  const written = await tryWrite(async () => {
+    const item = await findResumeApplication(id);
+    if (item) await deleteResumeFile(item.filePath);
+    await deleteResumeApplication(id);
+  });
+  if (!written.ok) redirect(`${back}?error=${encodeURIComponent(written.error)}`);
+  redirect(`${back}?saved=1`);
+}
+
+async function saveMailSettingsImpl(form: FormData) {
+  await requireAdmin();
+  const { parseEmails } = await import("@/lib/admin/notify");
+  const written = await tryWrite(async () => {
+    await writeStore("request-emails", { emails: parseEmails(String(form.get("requestEmails") ?? "")) });
+    await writeStore("resume-emails", { emails: parseEmails(String(form.get("resumeEmails") ?? "")) });
+    await writeStore("registration-emails", { emails: parseEmails(String(form.get("registrationEmails") ?? "")) });
+  });
+  if (!written.ok) redirect("/admin/mail?error=" + encodeURIComponent(written.error));
+  redirect("/admin/mail?saved=1");
+}
+
+async function sendMailCheckImpl(_form: FormData) {
+  await requireAdmin();
+  const { mailStatus } = await import("@/lib/admin/mail");
+  const { sendTestMail } = await import("@/lib/admin/notify");
+  if (!mailStatus().ready) redirect("/admin/mail?error=" + encodeURIComponent("Сначала пропишите почту на сервере и перезапустите сайт."));
+  try {
+    await sendTestMail();
+  } catch (error) {
+    console.error("[mail] проверочное письмо не отправлено:", error);
+    redirect("/admin/mail?error=" + encodeURIComponent("Письмо не ушло. Проверьте настройки почты на сервере."));
+  }
+  redirect("/admin/mail?checked=1");
+}
+
 export async function saveItem(...args: Parameters<typeof saveItemImpl>) { return withStoreRequest(() => saveItemImpl(...args)); }
 export async function deleteItem(...args: Parameters<typeof deleteItemImpl>) { return withStoreRequest(() => deleteItemImpl(...args)); }
 export async function duplicateItem(...args: Parameters<typeof duplicateItemImpl>) { return withStoreRequest(() => duplicateItemImpl(...args)); }
@@ -394,3 +436,6 @@ export async function deleteRegistration(...args: Parameters<typeof deleteRegist
 export async function saveSitePage(...args: Parameters<typeof saveSitePageImpl>) { return withStoreRequest(() => saveSitePageImpl(...args)); }
 export async function saveContacts(...args: Parameters<typeof saveContactsImpl>) { return withStoreRequest(() => saveContactsImpl(...args)); }
 export async function deleteOrderRequest(...args: Parameters<typeof deleteOrderRequestImpl>) { return withStoreRequest(() => deleteOrderRequestImpl(...args)); }
+export async function deleteResume(...args: Parameters<typeof deleteResumeImpl>) { return withStoreRequest(() => deleteResumeImpl(...args)); }
+export async function saveMailSettings(...args: Parameters<typeof saveMailSettingsImpl>) { return withStoreRequest(() => saveMailSettingsImpl(...args)); }
+export async function sendMailCheck(...args: Parameters<typeof sendMailCheckImpl>) { return withStoreRequest(() => sendMailCheckImpl(...args)); }

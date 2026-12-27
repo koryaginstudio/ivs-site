@@ -1,5 +1,5 @@
 "use client";
-import { useState, type ReactNode } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import type { Vacancy, VacancyFact, VacancySection } from "@/lib/company-content";
 import styles from "./Vacancies.module.css";
 
@@ -52,10 +52,115 @@ function Section({ section }: { section: VacancySection }) {
   );
 }
 
+const PHONE_DIGITS = 11;
+
+function formatPhone(raw: string) {
+  let digits = raw.replace(/\D/g, "");
+  if (digits.startsWith("8")) digits = "7" + digits.slice(1);
+  if (digits && !digits.startsWith("7")) digits = "7" + digits;
+  digits = digits.slice(0, PHONE_DIGITS);
+  if (!digits) return "";
+  const part = (from: number, to: number) => digits.slice(from, to);
+  let out = "+7";
+  if (digits.length > 1) out += " (" + part(1, 4);
+  if (digits.length >= 4) out += ")";
+  if (digits.length > 4) out += " " + part(4, 7);
+  if (digits.length > 7) out += "-" + part(7, 9);
+  if (digits.length > 9) out += "-" + part(9, 11);
+  return out;
+}
+
+function ApplyForm({ job, onClose }: { job: Vacancy; onClose: () => void }) {
+  const [phone, setPhone] = useState("");
+  const [pending, setPending] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState("");
+
+  const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    if (!form.reportValidity()) return;
+    if (phone.replace(/\D/g, "").length !== PHONE_DIGITS) {
+      setError("Укажите телефон полностью: +7 (XXX) XXX-XX-XX.");
+      return;
+    }
+    setError("");
+    setPending(true);
+    const data = new FormData(form);
+    data.set("phone", phone);
+    data.set("vacancyId", job.id);
+    try {
+      const response = await fetch("/api/resumes", { method: "POST", body: data });
+      const result = await response.json().catch(() => ({ ok: false }));
+      if (!response.ok || !result.ok) {
+        setError(result.error || "Не получилось отправить резюме. Попробуйте ещё раз.");
+        return;
+      }
+      setSent(true);
+      form.reset();
+      setPhone("");
+    } catch {
+      setError("Не получилось отправить резюме. Попробуйте ещё раз.");
+    } finally {
+      setPending(false);
+    }
+  };
+
+  if (sent) {
+    return (
+      <div className={styles.applyDetails}>
+        <p>Резюме отправлено. Мы свяжемся с вами.</p>
+        <button type="button" onClick={onClose}>Закрыть</button>
+      </div>
+    );
+  }
+
+  return (
+    <form className={styles.applyForm} onSubmit={onSubmit}>
+      <p>Заполните форму и прикрепите резюме. Можно также написать на <a href={`mailto:${job.email}`}>{job.email}</a>.</p>
+      <label>
+        <span>Имя *</span>
+        <input name="name" required autoComplete="name" maxLength={120} />
+      </label>
+      <label>
+        <span>Телефон *</span>
+        <input name="phone" type="tel" required autoComplete="tel" inputMode="tel" placeholder="+7 (___) ___-__-__" value={phone} onChange={(event) => setPhone(formatPhone(event.target.value))} />
+      </label>
+      <label>
+        <span>E-mail *</span>
+        <input name="email" type="email" required autoComplete="email" maxLength={160} />
+      </label>
+      <label className={styles.applyWide}>
+        <span>Комментарий</span>
+        <textarea name="comment" rows={3} maxLength={2000} />
+      </label>
+      <label className={styles.applyWide}>
+        <span>Файл резюме * (PDF, DOC, DOCX, до 10 МБ)</span>
+        <input name="file" type="file" required accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
+      </label>
+      <label className={styles.applyHp} aria-hidden="true">
+        <span>Сайт</span>
+        <input name="website" tabIndex={-1} autoComplete="off" />
+      </label>
+      <label className={`${styles.applyConsent} ${styles.applyWide}`}>
+        <input type="checkbox" name="consent" required />
+        <span>
+          Я даю <a href="/agreement/" target="_blank" rel="noopener noreferrer">согласие на обработку персональных данных</a> и
+          ознакомлен с <a href="/policy/" target="_blank" rel="noopener noreferrer">политикой обработки персональных данных</a>.
+        </span>
+      </label>
+      {error ? <p className={`${styles.applyError} ${styles.applyWide}`} role="alert">{error}</p> : null}
+      <div className={`${styles.applyActions} ${styles.applyWide}`}>
+        <button type="submit" className={styles.apply} disabled={pending}>{pending ? "Отправляем…" : "Отправить резюме"}</button>
+        <button type="button" onClick={onClose}>Отмена</button>
+      </div>
+    </form>
+  );
+}
+
 export function Vacancies({ vacancies }: { vacancies: Vacancy[] }) {
   const [opened, setOpened] = useState<string[]>([]);
   const [application, setApplication] = useState<string | null>(null);
-  const [copied, setCopied] = useState<string | null>(null);
   const cities = [...new Set(vacancies.map((v) => v.city))];
   const toggle = (id: string) => setOpened((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
 
@@ -105,15 +210,12 @@ export function Vacancies({ vacancies }: { vacancies: Vacancy[] }) {
                           </dl>
                           {lists.length > 0 && <div className={styles.columns}>{lists.map((s) => <Section key={s.title} section={s} />)}</div>}
                           {extra.map((s) => <Section key={s.title} section={s} />)}
-                          <button type="button" className={styles.apply} aria-expanded={application === job.id} onClick={() => setApplication(application === job.id ? null : job.id)}>
-                            Отправить резюме ↗
-                          </button>
-                          {application === job.id && (
-                            <div className={styles.applyDetails}>
-                              <p>Отправьте резюме на <strong>{job.email}</strong>, указав вакансию «{job.title}».</p>
-                              <button type="button" onClick={async () => { try { await navigator.clipboard.writeText(job.email); setCopied(job.id); } catch { setCopied(null); } }}>{copied === job.id ? "Адрес скопирован" : "Скопировать адрес"}</button>
-                              <a href={`mailto:${job.email}?subject=${encodeURIComponent("Отклик на вакансию «" + job.title + "»")}`}>Открыть почтовую программу</a>
-                            </div>
+                          {application === job.id ? (
+                            <ApplyForm job={job} onClose={() => setApplication(null)} />
+                          ) : (
+                            <button type="button" className={styles.apply} aria-expanded={false} onClick={() => setApplication(job.id)}>
+                              Отправить резюме ↗
+                            </button>
                           )}
                         </div>
                       </div>

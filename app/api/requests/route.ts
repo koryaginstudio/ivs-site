@@ -1,4 +1,5 @@
 import { saveOrderRequest, submissionsReady } from "@/lib/admin/submissions";
+import { notifyOrderRequest } from "@/lib/admin/notify";
 
 const digits = (value: string) => value.replace(/\D/g, "");
 
@@ -22,7 +23,7 @@ export async function POST(request: Request) {
     return Response.json({ ok: false, error: "Нужно согласие на обработку персональных данных." }, { status: 400 });
   }
   try {
-    await saveOrderRequest({
+    const saved = await saveOrderRequest({
       name,
       phone,
       email: String(body.email ?? ""),
@@ -31,6 +32,8 @@ export async function POST(request: Request) {
       service: String(body.service ?? ""),
       project: String(body.project ?? ""),
     });
+    try { await notifyOrderRequest(saved); }
+    catch (error) { console.error("[requests] уведомление не отправлено:", error); }
   } catch (error) {
     console.error("[requests] заявка не сохранилась:", error);
     return Response.json({ ok: false, error: "Не получилось сохранить заявку. Попробуйте позже или позвоните нам." }, { status: 500 });

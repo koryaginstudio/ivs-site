@@ -34,6 +34,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
               <SideLink key={col.key} href={`/admin/${col.key}`} icon={col.icon} label={col.title} />
             ))}
             {group === "Контент" ? <SideLink href="/admin/requests" icon="mail" label="Заявки с сайта" /> : null}
+            {group === "Компания" ? <SideLink href="/admin/resumes" icon="user" label="Резюме" /> : null}
             {group === "Компания" ? <SideLink href="/admin/contacts" icon="mail" label="Контакты" /> : null}
           </nav>
         ))}
@@ -43,6 +44,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
         <nav className={a.navGroup} aria-label="Настройки">
           <p>Настройки</p>
           <SideLink href="/admin/users" icon="user" label="Администраторы" />
+          <SideLink href="/admin/mail" icon="mail" label="Почта" />
         </nav>
         <div className={a.sideFoot}>
           <a href="/" target="_blank" rel="noopener noreferrer" className={a.navLink}>

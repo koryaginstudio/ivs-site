@@ -16,6 +16,21 @@ export type OrderRequest = {
   project: string;
 };
 
+export type ResumeApplication = {
+  id: string;
+  createdAt: string;
+  vacancyId: string;
+  vacancyTitle: string;
+  vacancyEmail: string;
+  name: string;
+  phone: string;
+  email: string;
+  comment: string;
+  fileName: string;
+  filePath: string;
+  contentType: string;
+};
+
 export type EventRegistration = {
   id: string;
   createdAt: string;
@@ -39,6 +54,7 @@ export function registrationName(item: Pick<EventRegistration, "name" | "lastNam
 
 const ORDER_KEY = "order-requests";
 const EVENT_KEY = "event-registrations";
+const RESUME_KEY = "resume-applications";
 
 const clip = (value: unknown, max: number) => String(value ?? "").trim().slice(0, max);
 
@@ -60,6 +76,26 @@ export async function saveOrderRequest(input: Omit<OrderRequest, "id" | "created
     project: clip(input.project, 300),
   };
   await updateStore<OrderRequest[]>(ORDER_KEY, [], items => [item, ...items]);
+  return item;
+}
+
+export async function saveResumeApplication(input: Omit<ResumeApplication, "id" | "createdAt">) {
+  if (!supabaseConfigured()) throw new Error("Supabase не подключён");
+  const item: ResumeApplication = {
+    id: randomUUID(),
+    createdAt: new Date().toISOString(),
+    vacancyId: clip(input.vacancyId, 80),
+    vacancyTitle: clip(input.vacancyTitle, 200),
+    vacancyEmail: clip(input.vacancyEmail, 160),
+    name: clip(input.name, 120),
+    phone: clip(input.phone, 32),
+    email: clip(input.email, 160),
+    comment: clip(input.comment, 2000),
+    fileName: clip(input.fileName, 160),
+    filePath: clip(input.filePath, 80),
+    contentType: clip(input.contentType, 120),
+  };
+  await updateStore<ResumeApplication[]>(RESUME_KEY, [], items => [item, ...items]);
   return item;
 }
 
@@ -91,6 +127,19 @@ export async function listOrderRequests() {
 export async function deleteOrderRequest(id: string) {
   if (!supabaseConfigured()) throw new Error("Supabase не подключён");
   await updateStore<OrderRequest[]>(ORDER_KEY, [], items => items.filter(item => item.id !== id));
+}
+
+export async function listResumeApplications() {
+  return readStore<ResumeApplication[]>(RESUME_KEY, []);
+}
+
+export async function findResumeApplication(id: string) {
+  return (await listResumeApplications()).find((item) => item.id === id) ?? null;
+}
+
+export async function deleteResumeApplication(id: string) {
+  if (!supabaseConfigured()) throw new Error("Supabase не подключён");
+  await updateStore<ResumeApplication[]>(RESUME_KEY, [], items => items.filter(item => item.id !== id));
 }
 
 export async function listEventRegistrations(eventSlug: string) {
