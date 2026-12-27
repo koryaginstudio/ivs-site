@@ -3,6 +3,7 @@ import { industryFilters } from "@/lib/project-filters";
 import { filterIdFor, getIndustryGroups, getServicePageEntries } from "@/lib/site-data";
 import { getLicenses, getSoutPdf } from "@/lib/company-content";
 import { saveUploadFile } from "./uploads";
+import { stripPresentation } from "@/lib/rich-text";
 import type { Collection, Field } from "./collections";
 
 export type Item = Record<string, unknown>;
@@ -123,6 +124,10 @@ export async function readFields(fields: Field[], form: FormData): Promise<{ val
         if (field.required && !raw) return { values, error: `Заполните поле «${field.label}».` };
         if (raw && !/^[a-z0-9-]+$/.test(raw)) return { values, error: `«${field.label}»: только латинские буквы, цифры и дефис.` };
         values[field.name] = raw;
+        break;
+      case "html":
+        if ("required" in field && field.required && !raw) return { values, error: `Заполните поле «${field.label}».` };
+        values[field.name] = stripPresentation(raw);
         break;
       default:
         if ("required" in field && field.required && !raw) return { values, error: `Заполните поле «${field.label}».` };

@@ -7,6 +7,7 @@ import { DIRECTION_ICONS } from "@/components/direction-icons";
 import { getNav, getServiceGroups, getServicePage } from "@/lib/site-data";
 import { fieldValue } from "@/lib/site-copy-defaults";
 import { getSitePage } from "@/lib/site-copy";
+import { stripPresentation } from "@/lib/rich-text";
 import { applyMenuLabels } from "@/lib/site-menu";
 import { PendingBlock } from "@/components/PendingBlock";
 import { Header } from "@/components/Header";
@@ -128,7 +129,7 @@ export default async function ServicePage({ params }: Props) {
             <div className={styles.content}>
               {!item && (descriptionHtml || description) && (
                 <div style={{ marginBottom: 40 }}>
-                  {descriptionHtml ? <div className={styles.description} dangerouslySetInnerHTML={{ __html: descriptionHtml }} /> : description && <Description blocks={description} />}
+                  {descriptionHtml ? <div className={styles.description} dangerouslySetInnerHTML={{ __html: stripPresentation(descriptionHtml) }} /> : description && <Description blocks={description} />}
                 </div>
               )}
               {!item && (
@@ -145,7 +146,7 @@ export default async function ServicePage({ params }: Props) {
               {item && (
                 <>
                   {descriptionHtml ? (
-                    <div className={styles.description} dangerouslySetInnerHTML={{ __html: descriptionHtml }} />
+                    <div className={styles.description} dangerouslySetInnerHTML={{ __html: stripPresentation(descriptionHtml) }} />
                   ) : description ? (
                     <Description blocks={description} />
                   ) : (

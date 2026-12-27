@@ -7,6 +7,7 @@ import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { isNarrowImage, readImageSize } from "@/lib/image-size";
 import { formatNewsDate, getLatestNews, getNewsBySlug, kindLabel, newsItemHref } from "@/lib/news";
+import { stripPresentation } from "@/lib/rich-text";
 import { fieldValue } from "@/lib/site-copy-defaults";
 import { getSitePage } from "@/lib/site-copy";
 import s from "../news.module.css";
@@ -70,7 +71,7 @@ export default async function NewsArticlePage({ params }: PageProps) {
           >
             <div className={s.articleLayout}>
               <div>
-                <div className={s.articleBody} dangerouslySetInnerHTML={{ __html: article.contentHtml }} />
+                <div className={s.articleBody} dangerouslySetInnerHTML={{ __html: stripPresentation(article.contentHtml) }} />
                 {article.photos?.length ? (
                   <ul className={s.articleGallery} aria-label="Фотографии материала">
                     {article.photos.map((src) => (

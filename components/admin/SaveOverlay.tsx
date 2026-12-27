@@ -124,7 +124,11 @@ function SaveOverlayInner() {
     window.addEventListener(EVENT, onEvent);
     document.addEventListener("submit", onSubmit, true);
     const stored = readStored();
-    if (stored) show(stored);
+    const params = new URLSearchParams(window.location.search);
+    if (stored && stored.phase !== "ok" && params.get("deleted")) finishAdminSave({ ok: true, kind: "delete" });
+    else if (stored && stored.phase !== "ok" && (params.get("saved") || params.get("settings"))) {
+      finishAdminSave({ ok: true, kind: stored.kind === "copy" || stored.kind === "delete" ? stored.kind : "save" });
+    } else if (stored) show(stored);
     return () => {
       window.clearTimeout(closeTimer.current);
       window.removeEventListener(EVENT, onEvent);
@@ -134,18 +138,19 @@ function SaveOverlayInner() {
 
   useEffect(() => {
     const stored = readStored();
-    if (!stored || stored.phase !== "loading") return;
     const error = searchParams.get("error");
     if (error) {
-      finishAdminSave({ ok: false, kind: stored.kind, message: error });
+      if (stored) finishAdminSave({ ok: false, kind: stored.kind, message: error });
       return;
     }
+    // Успешный ответ сервера важнее ложного таймаута: на хосте ИВС запись в Supabase может занять больше 45 секунд.
     if (searchParams.get("deleted")) {
-      finishAdminSave({ ok: true, kind: "delete" });
+      if (stored && (stored.phase !== "ok" || stored.kind !== "delete")) finishAdminSave({ ok: true, kind: "delete" });
       return;
     }
     if (searchParams.get("saved") || searchParams.get("settings")) {
-      finishAdminSave({ ok: true, kind: stored.kind === "copy" ? "copy" : "save" });
+      const kind = stored?.kind === "copy" || stored?.kind === "delete" ? stored.kind : "save";
+      if (stored && stored.phase !== "ok") finishAdminSave({ ok: true, kind });
     }
   }, [pathname, searchParams]);
 
@@ -153,12 +158,16 @@ function SaveOverlayInner() {
     if (view?.phase !== "loading") return;
     const timer = window.setTimeout(() => {
       if (readStored()?.phase === "loading") {
+        const kind = readStored()?.kind ?? "save";
         finishAdminSave({
           ok: false,
-          message: "Сохранение заняло слишком много времени. Проверьте соединение и попробуйте ещё раз.",
+          kind,
+          message: kind === "delete"
+            ? "Удаление заняло слишком много времени. Проверьте соединение и обновите список: запись могла уже удалиться."
+            : "Сохранение заняло слишком много времени. Проверьте соединение и попробуйте ещё раз.",
         });
       }
-    }, 45000);
+    }, 90000);
     return () => window.clearTimeout(timer);
   }, [view]);
 

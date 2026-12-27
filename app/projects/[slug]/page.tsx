@@ -11,6 +11,7 @@ import { getProjects } from "@/lib/projects";
 import { getIndustryGroups } from "@/lib/site-data";
 import { fieldValue } from "@/lib/site-copy-defaults";
 import { getSitePage } from "@/lib/site-copy";
+import { stripPresentation } from "@/lib/rich-text";
 import s from "../projects.module.css";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -70,7 +71,7 @@ export default async function ProjectPage({ params }: Props) {
                   <section key={section.title} className={s.caseSection}>
                     <h2>{section.title}</h2>
                     {/<\w+/.test(section.text) ? (
-                      <div className={s.caseHtml} dangerouslySetInnerHTML={{ __html: section.text }} />
+                      <div className={s.caseHtml} dangerouslySetInnerHTML={{ __html: stripPresentation(section.text) }} />
                     ) : (
                       section.text.split(/\n\s*\n/).map((text) => (
                         <p key={text}>{text}</p>

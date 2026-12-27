@@ -3,6 +3,7 @@
 // Редактор наборного текста: жирный / курсив / подчёркивание / зачёркивание / списки / размер / цвет.
 // При активной кнопке дальше печатается уже в выбранном стиле (document.execCommand).
 import { useEffect, useId, useRef, useState } from "react";
+import { cleanEditorHtml, plainTextToHtml } from "@/lib/rich-text";
 import a from "@/app/admin/admin.module.css";
 
 const SIZES = [
@@ -40,8 +41,9 @@ export function RichTextEditor({ name, value = "", placeholder }: Props) {
   useEffect(() => {
     const el = editorRef.current;
     if (!el) return;
-    const next = emptyHtml(value);
+    const next = cleanEditorHtml(emptyHtml(value)) || "<p><br></p>";
     if (el.innerHTML !== next) el.innerHTML = next;
+    setHtml(next === "<p><br></p>" ? "" : next);
   }, [value]);
 
   const sync = () => {
@@ -127,6 +129,15 @@ export function RichTextEditor({ name, value = "", placeholder }: Props) {
         onBlur={sync}
         onKeyUp={refreshActive}
         onMouseUp={refreshActive}
+        onPaste={(event) => {
+          event.preventDefault();
+          const html = event.clipboardData.getData("text/html");
+          const text = event.clipboardData.getData("text/plain");
+          const clean = html ? cleanEditorHtml(html) : plainTextToHtml(text);
+          editorRef.current?.focus();
+          document.execCommand("insertHTML", false, clean || "<p><br></p>");
+          sync();
+        }}
       />
       <input type="hidden" name={name} value={html} />
     </div>
