@@ -1,9 +1,18 @@
 import { cache } from "react";
 import reviewSeed from "./reviews-seed.json";
+import reviewScans from "./review-scans.json";
 import vacancySeed from "./vacancies-seed.json";
 import type { License } from "@/components/licenses-data";
 import { readStore } from "./admin/store";
 import { isLegacyLink } from "./legacy-links";
+
+const copiedScans = reviewScans as Record<string, string>;
+
+function publicReviewScan(url: string | null) {
+  if (!url) return null;
+  if (copiedScans[url]) return copiedScans[url];
+  return isLegacyLink(url) ? null : url;
+}
 
 export type Review = { id: string; organization: string; mark: string; author: string; role: string; text: string; logo: string | null; documentUrl: string | null; sortOrder: number };
 export type VacancyFact = { label: string; value: string };
@@ -15,7 +24,7 @@ export const baseVacancies = vacancySeed as Vacancy[];
 
 export const getReviews = cache(async () => {
   const items = await readStore<Review[]>("reviews", []);
-  return items.map(item => ({...item, documentUrl: isLegacyLink(item.documentUrl) ? null : item.documentUrl})).sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+  return items.map(item => ({...item, documentUrl: publicReviewScan(item.documentUrl)})).sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
 });
 export const getVacancies = cache(async () => readStore<Vacancy[]>("vacancies", []));
 

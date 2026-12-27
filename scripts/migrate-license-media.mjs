@@ -27,7 +27,7 @@ async function migrate(path) {
   else {
     const u=new URL(path);
     if(u.protocol!=="https:"||!u.pathname.startsWith("/upload/")||u.username||u.password||u.port)throw new Error("Недопустимый адрес старого документа");
-    const result=await fetch(u,{redirect:"error",signal:AbortSignal.timeout(20000)});
+    const result=await fetch(u,{redirect:"error",signal:AbortSignal.timeout(20000),headers:{"user-agent":"Mozilla/5.0"}});
     if(!result.ok)throw new Error("Не скачался старый документ: "+name+" ("+result.status+")");
     if(Number(result.headers.get("content-length"))>20*1024*1024)throw new Error("Документ превышает 20 МБ: "+name);
     const reader=result.body.getReader();

@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import type { Review } from "@/lib/company-content";
 import styles from "./ReviewsWall.module.css";
 
-// Страница «Отзывы»: несколько карточек в ряд вместо одного отзыва на весь экран (правка 09.12.2026).
+// Страница «Отзывы»: карточки идут слева направо, затем сверху вниз.
 // Длинный текст свёрнут, раскрывается по кнопке; поиск по организации и автору.
 const LONG = 420;
 

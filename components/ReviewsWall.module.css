@@ -1,4 +1,4 @@
-/* Страница «Отзывы»: колонки карточек (правка 09.12.2026) */
+/* Страница «Отзывы»: карточки слева направо, затем сверху вниз */
 .wall { max-width: 1440px; margin: 0 auto 24px; padding: 0 clamp(16px, 4vw, 56px); box-sizing: border-box; }
 .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-bottom: 24px; }
 .search {
@@ -8,10 +8,15 @@
 }
 .search:focus-visible { outline: none; border-color: #c9c5c5; box-shadow: 0 0 0 3px rgba(0, 0, 0, .06); }
 .count { margin-left: auto; color: var(--text-muted); font: 500 14px/1 var(--font-sans); }
-.grid { columns: 3 340px; column-gap: 20px; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 20px;
+  align-items: start;
+}
 .card {
   display: flex; flex-direction: column; gap: 16px;
-  break-inside: avoid; margin: 0 0 20px;
+  margin: 0;
   padding: clamp(22px, 2vw, 28px);
   border: 1px solid var(--line); border-radius: 22px; background: #fff;
   transition: border-color .3s, box-shadow .3s;
