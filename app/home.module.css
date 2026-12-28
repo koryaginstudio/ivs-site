@@ -3292,9 +3292,11 @@
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--red_main) 10%, transparent);
 }
 
-/* Опыт: фильтр отрасли под заголовком (правка 09.12.2026) */
-.projFilter { position: relative; z-index: 5; display: flex; align-items: center; gap: 12px; margin: -8px 0 24px; }
+/* Опыт: фильтры отрасли и компетенции под заголовком */
+.projFilter { position: relative; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin: -8px 0 24px; }
+.projFilterGroup { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .projFilterLabel { color: var(--text-muted); font: 500 14px/1 var(--font-sans); }
+.projEmpty { margin: 8px 0 0; color: var(--text-muted); font: 400 16px/1.45 var(--font-sans); }
 .projDrop { position: relative; }
 .projDropButton {
   display: inline-flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px 0 18px;
@@ -3326,7 +3328,7 @@
 .projDropIcon img { width: 28px; height: 28px; object-fit: contain; }
 .projDropName { display: inline-flex; align-items: center; gap: 10px; }
 .projDropList button { padding: 7px 12px 7px 7px; }
-.projDropList { min-width: 260px; }
+.projDropList { min-width: 260px; max-height: min(360px, 60vh); overflow: auto; }
 
 /* 3D-схема: камера отодвинута, холст больше — модель целиком в кадре при любом повороте.
    Плашка ИВС сдвинута правее, к правому краю схемы (правка 09.12.2026) */
@@ -3342,7 +3344,8 @@
   .aboutPanel, .contactPanel { grid-template-columns: minmax(0, 1fr); }
   .aboutMain, .contactMain, .aboutMedia { min-width: 0; overflow-wrap: anywhere; }
   .aboutBtn, .contactBtn { max-width: 100%; padding-inline: 12px; white-space: normal; font-size: 13px; }
-  .projFilter { flex-direction: column; align-items: flex-start; }
+  .projFilter { flex-direction: column; align-items: stretch; }
+  .projFilterGroup { width: 100%; }
   .projDrop { width: 100%; }
   .projDropList { width: 100%; min-width: 0; }
   .projDropButton { max-width: 100%; }
@@ -3377,4 +3380,9 @@
 @media (max-width: 940px) { .projGrid.projectCarousel { --visible-cards: 2; } }
 @media (max-width: 640px) {
   .projGrid.projectCarousel, .newsGrid.newsCarousel, .newsGrid.newsCarousel[data-count] { --visible-cards: 1; grid-template-rows: auto; }
+  .projFilter { flex-direction: column; align-items: stretch; }
+  .projFilterGroup { width: 100%; }
+  .projDrop { width: 100%; }
+  .projDropList { width: 100%; min-width: 0; }
+  .projDropButton { max-width: 100%; }
 }

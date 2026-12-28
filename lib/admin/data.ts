@@ -191,9 +191,9 @@ export async function normalize(col: Collection, item: Item, existing: Item[]): 
           .replace(/<\/p>/gi, "\n")
           .replace(/<br\s*\/?>/gi, "\n")
           .replace(/<[^>]+>/g, " ")
-          .split(/\n+/)
+          .split(/\n/)
           .map((line) => line.replace(/\s+/g, " ").trim())
-          .filter(Boolean);
+          .filter((line, index, lines) => line || (index > 0 && index < lines.length - 1 && lines[index - 1]));
       }
       if (!out.externalUrl) delete out.externalUrl;
       if (Array.isArray(out.registrationEmails) && !(out.registrationEmails as string[]).length) delete out.registrationEmails;

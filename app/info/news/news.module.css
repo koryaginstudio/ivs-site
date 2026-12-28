@@ -429,7 +429,11 @@
 }
 
 .articleBody p {
-  margin: 0 0 24px;
+  margin: 0;
+}
+.articleBody p:has(> br:only-child),
+.articleBody p:empty {
+  min-height: 1.75em;
 }
 
 .articleBody h2,
@@ -470,7 +474,7 @@
 
 .articleBody ul,
 .articleBody ol {
-  margin: 0 0 24px;
+  margin: 0.8em 0;
   padding-left: 26px;
 }
 

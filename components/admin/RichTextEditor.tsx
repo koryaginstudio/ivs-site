@@ -2,7 +2,7 @@
 
 // Редактор наборного текста: жирный / курсив / подчёркивание / зачёркивание / списки / размер / цвет.
 // При активной кнопке дальше печатается уже в выбранном стиле (document.execCommand).
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { cleanEditorHtml, plainTextToHtml } from "@/lib/rich-text";
 import a from "@/app/admin/admin.module.css";
 
@@ -73,6 +73,17 @@ export function RichTextEditor({ name, value = "", placeholder }: Props) {
     sync();
   };
 
+  // Enter — новая строка без абзацного отступа. Пустая строка отделяет абзац.
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== "Enter" || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey || event.nativeEvent.isComposing) return;
+    const node = window.getSelection()?.anchorNode ?? null;
+    const element = node instanceof Element ? node : node?.parentElement;
+    if (element?.closest("li, ul, ol, table")) return;
+    event.preventDefault();
+    document.execCommand("insertLineBreak");
+    sync();
+  };
+
   return (
     <div className={a.rich}>
       <div className={a.richToolbar} role="toolbar" aria-label="Форматирование текста">
@@ -127,6 +138,7 @@ export function RichTextEditor({ name, value = "", placeholder }: Props) {
         data-placeholder={placeholder || "Текст"}
         onInput={sync}
         onBlur={sync}
+        onKeyDown={onKeyDown}
         onKeyUp={refreshActive}
         onMouseUp={refreshActive}
         onPaste={(event) => {

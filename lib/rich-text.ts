@@ -194,3 +194,30 @@ export function stripPresentation(html: string) {
     .replace(/\s(?:style|class|lang|face|align|valign|border|cellpadding|cellspacing)=("[^"]*"|'[^']*'|[^\s>]+)/gi, "")
     .replace(/<\/?(?:span|o:p)(?:\s[^>]*)?>/gi, "");
 }
+
+const TEXT_ENTITIES: Record<string, string> = {
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  apos: "'",
+  nbsp: " ",
+};
+
+/** Карточки и поиск показывают описание обычным текстом, без HTML-тегов редактора. */
+export function htmlToPlainText(html: string) {
+  if (!html) return "";
+  return html
+    .replace(/<\s*br\s*\/?>/gi, " ")
+    .replace(/<\/(?:p|div|li|h[1-6]|tr|blockquote)>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (_, entity: string) => {
+      if (entity[0] === "#") {
+        const code = entity[1] === "x" || entity[1] === "X" ? Number.parseInt(entity.slice(2), 16) : Number.parseInt(entity.slice(1), 10);
+        return Number.isFinite(code) ? String.fromCodePoint(code) : "";
+      }
+      return TEXT_ENTITIES[entity.toLowerCase()] ?? " ";
+    })
+    .replace(/\s+/g, " ")
+    .trim();
+}

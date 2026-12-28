@@ -36,7 +36,7 @@ export async function HomeBlocks({ blocks, preview = false }: { blocks: SiteBloc
         if (block.kind === "services" && mega?.kind === "mega" && mega.groups.length > 0) {
           return <Services key={block.id} label={fieldValue(block, "title", mega.label)} href={mega.href} groups={mega.groups} allLabel={fieldValue(block, "button", "Все компетенции")} askLabel={askLabel} buttons={buttonsOf("home", block)} />;
         }
-        if (block.kind === "projects") return <Projects key={block.id} title={fieldValue(block, "title", "Опыт")} allLabel={fieldValue(block, "button", "Все проекты")} buttons={buttonsOf("home", block)} />;
+        if (block.kind === "projects") return <Projects key={block.id} title={fieldValue(block, "title", "Опыт")} allLabel={fieldValue(block, "button", "Все проекты")} buttons={buttonsOf("home", block)} labels={{ industry: fieldValue(block, "industry", "Отрасль"), allIndustries: fieldValue(block, "allIndustries", "Все отрасли"), competency: fieldValue(block, "competency", "Компетенция"), allCompetencies: fieldValue(block, "allCompetencies", "Все компетенции") }} />;
         if (block.kind === "partners" && partnerLogos.length > 0) {
           return <Partners key={block.id} partners={partnerLogos} title={fieldValue(block, "title", "Наши партнёры")} allLabel={fieldValue(block, "button", "Все партнёры")} buttons={buttonsOf("home", block)} />;
         }

@@ -3,6 +3,7 @@ import type { ProjectPost } from "./projects";
 import type { NewsPost } from "./news";
 import { newsItemHref } from "./news-format";
 import { eventHref } from "@/components/events-data";
+import { htmlToPlainText } from "./rich-text";
 
 // ================= Поиск по сайту =================
 // Индекс собирается из того же контента, что виден на сайте: меню и страницы,
@@ -56,7 +57,7 @@ export function projectEntries(projects: ProjectPost[]): SearchEntry[] {
     title: p.title,
     category: "Проекты",
     href: "/projects/" + p.slug + "/",
-    text: [p.industry, p.description, p.year > 0 ? String(p.year) : null].filter(Boolean).join(" "),
+    text: [p.industry, p.description ? htmlToPlainText(p.description) : null, p.year > 0 ? String(p.year) : null].filter(Boolean).join(" "),
   }));
 }
 

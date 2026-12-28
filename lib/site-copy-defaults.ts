@@ -124,6 +124,10 @@ export const defaultSitePages: SitePage[] = [
         fields: [
           field("title", "Заголовок блока", "Опыт"),
           field("button", "Кнопка", "Все проекты"),
+          field("industry", "Фильтр отрасли", "Отрасль"),
+          field("allIndustries", "Все отрасли", "Все отрасли"),
+          field("competency", "Фильтр компетенции", "Компетенция"),
+          field("allCompetencies", "Все компетенции", "Все компетенции"),
         ],
       },
       {

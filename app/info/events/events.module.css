@@ -43,7 +43,8 @@
 
 .body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 360px); gap: clamp(32px, 5vw, 80px); padding-top: clamp(40px, 5vw, 64px); }
 .body h2 { margin: 0 0 20px; font: 600 clamp(24px, 2.2vw, 32px)/1.2 var(--font-sans); letter-spacing: -0.02em; }
-.about p { margin: 0 0 14px; font: 400 17px/1.7 var(--font-sans); text-wrap: pretty; }
+.about p { margin: 0; font: 400 17px/1.7 var(--font-sans); text-wrap: pretty; }
+.about p:empty { min-height: 1.7em; }
 .program { margin: clamp(32px, 4vw, 48px) 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
 .program li { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 20px; padding: 18px 0; border-bottom: 1px solid var(--line); }
 .program time { color: var(--red_main); font: 600 15px/1.5 var(--font-sans); white-space: nowrap; }

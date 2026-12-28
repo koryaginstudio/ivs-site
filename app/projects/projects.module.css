@@ -437,9 +437,9 @@
 .caseSection p { margin: 0 0 12px; font: 400 17px/1.7 var(--font-sans); color: var(--Dark_text_elements); text-wrap: pretty; }
 .caseSection p:last-child { margin-bottom: 0; }
 .caseHtml { font: 400 17px/1.7 var(--font-sans); color: var(--Dark_text_elements); }
-.caseHtml p { margin: 0 0 12px; }
-.caseHtml p:last-child { margin-bottom: 0; }
-.caseHtml ul, .caseHtml ol { margin: 0 0 12px; padding-left: 1.3em; }
+.caseHtml p { margin: 0; }
+.caseHtml p:has(> br:only-child), .caseHtml p:empty { min-height: 1.7em; }
+.caseHtml ul, .caseHtml ol { margin: 0.6em 0; padding-left: 1.3em; }
 .caseFacts { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0; margin: 28px 0; border: 1px solid var(--hairline); border-radius: 18px; overflow: hidden; }
 .caseFacts > div { padding: 16px 20px; border-left: 1px solid var(--hairline); }
 .caseFacts > div:first-child { border-left: 0; }

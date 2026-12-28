@@ -90,7 +90,7 @@ export default async function EventPage({ params }: Props) {
             {event.about?.length ? (
               <section className={s.about}>
                 <h2>{upcoming ? fieldValue(copy, "about", "О мероприятии") : fieldValue(copy, "past", "Как это было")}</h2>
-                {event.about.map((text) => <p key={text}>{text}</p>)}
+                {event.about.map((text, index) => <p key={`${index}-${text}`}>{text || "\u00a0"}</p>)}
               </section>
             ) : null}
             {event.photos?.length ? (

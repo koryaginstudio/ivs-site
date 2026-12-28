@@ -4,9 +4,14 @@ import type { IvsEvent } from "../components/events-data";
 export function eventFromRecord(item: Record<string, unknown>): IvsEvent {
   const string = (value: unknown) => typeof value === "string" ? value : "";
   const paragraphs = (value: unknown) => Array.isArray(value) ? value.filter((line): line is string => typeof line === "string" && Boolean(line.trim())) : [];
-  const about = paragraphs(item.about);
+  const about = Array.isArray(item.about) ? item.about.filter((line): line is string => typeof line === "string") : [];
   const html = string(item.aboutHtml || item.contentHtml);
-  const description = about.length ? about : html.replace(/<\/p>|<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, " ").split("\n").map(line => line.trim()).filter(Boolean);
+  const lines = about.length ? about : html.replace(/<\/p>|<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, " ").split("\n").map(line => line.trim());
+  let start = 0;
+  let end = lines.length;
+  while (start < end && !lines[start]) start += 1;
+  while (end > start && !lines[end - 1]) end -= 1;
+  const description = lines.slice(start, end);
   return {
     ...item,
     slug: string(item.slug),
