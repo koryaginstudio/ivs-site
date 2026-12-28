@@ -1,5 +1,9 @@
 import "server-only";
+import fs from "node:fs";
+import path from "node:path";
 import { randomUUID } from "node:crypto";
+import { contentConfigured, filesOnDisk } from "./backend";
+import { storagePath } from "./storage-path";
 import { supabaseAdmin, supabaseConfigured } from "./supabase";
 
 const BUCKET = "ivs-resumes";
@@ -25,6 +29,11 @@ function looksLike(ext: string, bytes: Buffer) {
   return false;
 }
 
+function localResumePath(objectPath: string) {
+  if (!/^[a-z0-9-]+\.(?:pdf|doc|docx)$/i.test(objectPath)) throw new Error("Файл не найден");
+  return path.join(storagePath("resumes"), objectPath);
+}
+
 async function ensureBucket() {
   const storage = supabaseAdmin().storage;
   const existing = await storage.getBucket(BUCKET);
@@ -36,15 +45,20 @@ async function ensureBucket() {
 }
 
 export async function saveResumeFile(file: File) {
-  if (!supabaseConfigured()) throw new Error("Supabase не подключён");
+  if (!contentConfigured()) throw new Error("База не подключена");
   const ext = extension(file.name);
   const contentType = TYPES.get(ext);
   if (!contentType) throw new Error("Прикрепите резюме в формате PDF, DOC или DOCX.");
   if (!Number.isSafeInteger(file.size) || file.size <= 0 || file.size > MAX_BYTES) throw new Error("Файл резюме должен быть до 10 МБ.");
   const bytes = Buffer.from(await file.arrayBuffer());
   if (!looksLike(ext, bytes)) throw new Error("Файл не похож на резюме. Прикрепите PDF, DOC или DOCX.");
-  await ensureBucket();
   const objectPath = randomUUID() + ext;
+  if (filesOnDisk()) {
+    fs.writeFileSync(localResumePath(objectPath), bytes);
+    return { objectPath, contentType, fileName: file.name.slice(0, 160), bytes };
+  }
+  if (!supabaseConfigured()) throw new Error("Не получилось сохранить файл резюме.");
+  await ensureBucket();
   const uploaded = await supabaseAdmin().storage.from(BUCKET).upload(objectPath, bytes, { contentType, upsert: false });
   if (uploaded.error) throw new Error("Не получилось сохранить файл резюме.");
   return { objectPath, contentType, fileName: file.name.slice(0, 160), bytes };
@@ -52,6 +66,11 @@ export async function saveResumeFile(file: File) {
 
 export async function readResumeFile(objectPath: string) {
   if (!/^[a-z0-9-]+\.(?:pdf|doc|docx)$/i.test(objectPath)) throw new Error("Файл не найден");
+  if (filesOnDisk()) {
+    const file = localResumePath(objectPath);
+    if (!fs.existsSync(file)) throw new Error("Файл не найден");
+    return fs.readFileSync(file);
+  }
   const downloaded = await supabaseAdmin().storage.from(BUCKET).download(objectPath);
   if (downloaded.error || !downloaded.data) throw new Error("Файл не найден");
   return Buffer.from(await downloaded.data.arrayBuffer());
@@ -59,5 +78,9 @@ export async function readResumeFile(objectPath: string) {
 
 export async function deleteResumeFile(objectPath: string) {
   if (!/^[a-z0-9-]+\.(?:pdf|doc|docx)$/i.test(objectPath)) return;
+  if (filesOnDisk()) {
+    fs.rmSync(localResumePath(objectPath), { force: true });
+    return;
+  }
   await supabaseAdmin().storage.from(BUCKET).remove([objectPath]);
 }

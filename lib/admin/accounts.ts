@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { randomBytes, randomUUID, scrypt, timingSafeEqual, createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { postgresConfigured, readDirectoryRow, writeDirectoryRow } from "./postgres";
 
 export type Account = { id: string; login: string; hash: string; owner: boolean; created: string };
 type Session = { id: string; digest: string; until: number };
@@ -18,7 +19,7 @@ export const SESSION_TTL = 12 * 3600;
 const file = () => path.resolve(".data", "private", "accounts.json");
 const url = () => process.env.IVS_SUPABASE_URL?.trim();
 const key = () => process.env.IVS_SUPABASE_SECRET_KEY?.trim();
-export const localSetup = () => !process.env.VERCEL && !url() && !key() && process.env.IVS_LOCAL_SETUP === "1";
+export const localSetup = () => !process.env.VERCEL && !postgresConfigured() && !url() && !key() && process.env.IVS_LOCAL_SETUP === "1";
 // Временный вход admin/admin закрыт 21.12.2026. Дальше действует только пароль из карточки администратора.
 export const tempAdminAccess = () => false;
 export const tempAdminMatch = (login: string, password: string) =>
@@ -53,6 +54,11 @@ function localRead(): Snapshot {
 
 export async function directory(): Promise<Snapshot> {
   if (localSetup()) return localRead();
+  if (postgresConfigured()) {
+    const row = await readDirectoryRow();
+    if (!row) throw new Error("Admin storage unavailable");
+    return { version: Number(row.version ?? 0), data: row.data as Directory };
+  }
   const { data, error } = await db().from("ivs_admin_directory").select("version,data").eq("id", 1).single();
   if (error || !data) throw new Error("Admin storage unavailable");
   return data as Snapshot;
@@ -80,6 +86,7 @@ async function commit({ version, data }: Snapshot) {
       fs.rmdirSync(lock);
     }
   }
+  if (postgresConfigured()) return writeDirectoryRow(version, next.data, next.version);
   const result = await db()
     .from("ivs_admin_directory")
     .update(next)

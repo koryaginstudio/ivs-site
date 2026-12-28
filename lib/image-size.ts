@@ -2,6 +2,7 @@ import "server-only";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { storagePath } from "@/lib/admin/storage-path";
+import { filesOnDisk } from "@/lib/admin/backend";
 import { supabaseAdmin, supabaseConfigured } from "@/lib/admin/supabase";
 
 export type ImageSize = { width: number; height: number };
@@ -52,7 +53,7 @@ async function readUpload(src: string): Promise<Buffer | null> {
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
   }
-  if (!supabaseConfigured()) return null;
+  if (filesOnDisk() || !supabaseConfigured()) return null;
   const downloaded = await supabaseAdmin().storage.from("ivs-media").download(`${folder}/${filename}`);
   if (downloaded.error || !downloaded.data) return null;
   return Buffer.from(await downloaded.data.arrayBuffer());

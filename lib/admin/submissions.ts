@@ -1,8 +1,8 @@
-// Заявки с сайта и регистрации на мероприятия хранятся в той же таблице ivs_content в Supabase.
+// Заявки с сайта и регистрации на мероприятия хранятся в той же таблице ivs_content.
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { readStore, updateStore } from "./store";
-import { supabaseConfigured } from "./supabase";
+import { contentConfigured } from "./backend";
 
 export type OrderRequest = {
   id: string;
@@ -59,11 +59,11 @@ const RESUME_KEY = "resume-applications";
 const clip = (value: unknown, max: number) => String(value ?? "").trim().slice(0, max);
 
 export function submissionsReady() {
-  return supabaseConfigured();
+  return contentConfigured();
 }
 
 export async function saveOrderRequest(input: Omit<OrderRequest, "id" | "createdAt">) {
-  if (!supabaseConfigured()) throw new Error("Supabase не подключён");
+  if (!contentConfigured()) throw new Error("База не подключена");
   const item: OrderRequest = {
     id: randomUUID(),
     createdAt: new Date().toISOString(),
@@ -80,7 +80,7 @@ export async function saveOrderRequest(input: Omit<OrderRequest, "id" | "created
 }
 
 export async function saveResumeApplication(input: Omit<ResumeApplication, "id" | "createdAt">) {
-  if (!supabaseConfigured()) throw new Error("Supabase не подключён");
+  if (!contentConfigured()) throw new Error("База не подключена");
   const item: ResumeApplication = {
     id: randomUUID(),
     createdAt: new Date().toISOString(),
@@ -100,7 +100,7 @@ export async function saveResumeApplication(input: Omit<ResumeApplication, "id" 
 }
 
 export async function saveEventRegistration(input: Omit<EventRegistration, "id" | "createdAt">) {
-  if (!supabaseConfigured()) throw new Error("Supabase не подключён");
+  if (!contentConfigured()) throw new Error("База не подключена");
   const item: EventRegistration = {
     id: randomUUID(),
     createdAt: new Date().toISOString(),
@@ -125,7 +125,7 @@ export async function listOrderRequests() {
 }
 
 export async function deleteOrderRequest(id: string) {
-  if (!supabaseConfigured()) throw new Error("Supabase не подключён");
+  if (!contentConfigured()) throw new Error("База не подключена");
   await updateStore<OrderRequest[]>(ORDER_KEY, [], items => items.filter(item => item.id !== id));
 }
 
@@ -138,7 +138,7 @@ export async function findResumeApplication(id: string) {
 }
 
 export async function deleteResumeApplication(id: string) {
-  if (!supabaseConfigured()) throw new Error("Supabase не подключён");
+  if (!contentConfigured()) throw new Error("База не подключена");
   await updateStore<ResumeApplication[]>(RESUME_KEY, [], items => items.filter(item => item.id !== id));
 }
 
@@ -148,6 +148,6 @@ export async function listEventRegistrations(eventSlug: string) {
 }
 
 export async function deleteEventRegistration(id: string, eventSlug: string) {
-  if (!supabaseConfigured()) throw new Error("Supabase не подключён");
+  if (!contentConfigured()) throw new Error("База не подключена");
   await updateStore<EventRegistration[]>(EVENT_KEY, [], items => items.filter(item => !(item.id === id && item.eventSlug === eventSlug)));
 }

@@ -1,11 +1,13 @@
-// Загрузки админки. Файлы хранятся в бакете ivs-media в Supabase и отдаются по публичной ссылке.
+// Загрузки админки. При PostgreSQL файлы пишутся на диск, иначе в бакет ivs-media.
 import "server-only";
+import fs from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 
+import { contentConfigured, filesOnDisk } from "./backend";
+import { mediaSpec, mediaTypes, type UploadKind } from "./media-policy";
+import { storagePath } from "./storage-path";
 import { supabaseAdmin, supabaseConfigured, supabaseUrl } from "./supabase";
-
-import { mediaSpec, type UploadKind } from "./media-policy";
 export { mediaTypes } from "./media-policy";
 
 const TRANSLIT: Record<string, string> = {
@@ -26,9 +28,10 @@ function fileSlug(text: string) {
 }
 
 const BUCKET = "ivs-media";
+const LOCAL_PATH = /^[a-z0-9_-]+\/[a-z0-9._-]+\.[a-z0-9]+$/i;
 
 export function canWriteUploads(): boolean {
-  return supabaseConfigured();
+  return contentConfigured();
 }
 
 function uploadSpec(name: string, size: number, folder: string, kind?: UploadKind) {
@@ -36,12 +39,48 @@ function uploadSpec(name: string, size: number, folder: string, kind?: UploadKin
   const { ext, contentType } = mediaSpec(name, size, kind);
   const base = fileSlug(path.basename(name, path.extname(name)));
   const objectPath = `${safeFolder}/${randomUUID()}-${base}${ext}`;
-  return { objectPath, contentType, publicUrl: `${supabaseUrl()}/storage/v1/object/public/${BUCKET}/${objectPath}` };
+  const publicUrl = filesOnDisk()
+    ? `/uploads/${objectPath}`
+    : `${supabaseUrl()}/storage/v1/object/public/${BUCKET}/${objectPath}`;
+  return { objectPath, contentType, publicUrl };
+}
+
+function localFilePath(objectPath: string) {
+  if (!LOCAL_PATH.test(objectPath)) throw new Error("Некорректный путь файла");
+  const [folder, filename] = objectPath.split("/");
+  return path.join(storagePath("uploads"), folder, filename);
+}
+
+export async function saveLocalUpload(objectPath: string, bytes: Buffer, contentType: string) {
+  if (!filesOnDisk()) throw new Error("Локальное хранилище выключено");
+  if (!bytes.length) throw new Error("Пустой файл");
+  const ext = path.extname(objectPath).toLowerCase();
+  if (!mediaTypes.has(ext)) throw new Error("Недопустимый формат файла");
+  if (contentType && mediaTypes.get(ext) && contentType !== mediaTypes.get(ext) && contentType !== "application/octet-stream") {
+    // Браузер иногда шлёт общий тип, сам файл проверяем по расширению.
+  }
+  const target = localFilePath(objectPath);
+  fs.mkdirSync(path.dirname(target), { recursive: true });
+  fs.writeFileSync(target, bytes);
+}
+
+export function readLocalUpload(folder: string, filename: string) {
+  const file = path.join(storagePath("uploads"), folder, filename);
+  if (!fs.existsSync(file)) return null;
+  return fs.readFileSync(file);
 }
 
 export async function createUploadLink(name: string, size: number, folder: string, kind: UploadKind) {
-  if (!supabaseConfigured()) throw new Error("Supabase не подключён");
+  if (!contentConfigured()) throw new Error("База не подключена");
   const spec = uploadSpec(name, size, folder, kind);
+  if (filesOnDisk()) {
+    return {
+      uploadUrl: `/api/admin/uploads/file?path=${encodeURIComponent(spec.objectPath)}`,
+      publicUrl: spec.publicUrl,
+      contentType: spec.contentType,
+    };
+  }
+  if (!supabaseConfigured()) throw new Error("Хранилище недоступно. Проверьте подключение и лимиты.");
   const { data, error } = await supabaseAdmin().storage.from(BUCKET).createSignedUploadUrl(spec.objectPath, { upsert: false });
   if (error || !data?.signedUrl) {
     console.error("[uploads] Не удалось создать ссылку", error?.message);
@@ -51,9 +90,13 @@ export async function createUploadLink(name: string, size: number, folder: strin
 }
 
 export async function saveUploadFile(file: File, folder: string): Promise<string> {
-  if (!supabaseConfigured()) throw new Error("Supabase не подключён");
+  if (!contentConfigured()) throw new Error("База не подключена");
   const spec = uploadSpec(file.name, file.size, folder);
   const bytes = Buffer.from(await file.arrayBuffer());
+  if (filesOnDisk()) {
+    await saveLocalUpload(spec.objectPath, bytes, spec.contentType);
+    return spec.publicUrl;
+  }
   const upload = await supabaseAdmin().storage.from(BUCKET).upload(spec.objectPath, bytes, {
     contentType: spec.contentType,
     upsert: false,

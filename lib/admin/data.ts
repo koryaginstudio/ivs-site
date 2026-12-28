@@ -70,7 +70,7 @@ const parseJson = <T,>(raw: string, fallback: T): T => {
   }
 };
 
-const UPLOAD_ERROR = "файл не загрузился — проверьте формат файла и подключение Supabase";
+const UPLOAD_ERROR = "файл не загрузился — проверьте формат файла и хранилище";
 
 export async function readFields(fields: Field[], form: FormData): Promise<{ values: Item; error?: string }> {
   const values: Item = {};

@@ -8,7 +8,9 @@
     "prepare": "node scripts/install-git-hooks.mjs",
     "build": "next build",
     "start": "next start",
-    "seed-content": "node --experimental-strip-types scripts/seed-content.ts",
+    "seed-content": "node --experimental-strip-types --import ./scripts/register-ts.mjs scripts/seed-content.ts",
+    "export:supabase": "node --env-file-if-exists=.env.local scripts/export-from-supabase.mjs",
+    "import:postgres": "node --env-file-if-exists=.env.local scripts/import-postgres.mjs",
     "migrate:licenses": "node --env-file-if-exists=.env.local scripts/migrate-license-media.mjs",
     "migrate:content": "node --env-file-if-exists=.env.local scripts/migrate-license-media.mjs",
     "test:concurrency": "node --test --experimental-strip-types scripts/store-conflicts.test.mjs",
@@ -20,12 +22,14 @@
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",
     "next": "^16.4.0",
+    "pg": "^8.23.1",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "three": "0.183.2"
   },
   "devDependencies": {
     "@types/node": "^26.6.4",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "typescript": "^5.9.3"

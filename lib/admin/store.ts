@@ -2,6 +2,8 @@
 import "server-only";
 import { cache } from "react";
 import { AsyncLocalStorage } from "node:async_hooks";
+import { contentConfigured } from "./backend";
+import { postgresConfigured, readContentRow, writeContentRow } from "./postgres";
 import { supabaseAdmin, supabaseConfigured } from "./supabase";
 import { rebaseChanges, type Content, type Change } from "./store-conflicts";
 
@@ -14,16 +16,28 @@ const state = () => requestContext.getStore() ?? renderState();
 export function withStoreRequest<T>(fn: () => Promise<T>): Promise<T> {
   return requestContext.getStore() ? fn() : requestContext.run({ current: null }, fn);
 }
+function asContent(payload: unknown): Content {
+  return payload && typeof payload === "object" && !Array.isArray(payload) ? payload as Content : {};
+}
 async function fetchSnapshot(): Promise<Snapshot> {
-  if (!supabaseConfigured()) return empty(true);
-  const { data, error } = await supabaseAdmin().from("ivs_content").select("version,data").eq("id",1).maybeSingle();
-  if (error) {
-    console.error("[content] Supabase недоступен:", error.message);
+  if (!contentConfigured()) return empty(true);
+  try {
+    if (postgresConfigured()) {
+      const row = await readContentRow();
+      if (!row) return empty();
+      return { version: Number(row.version ?? 0), data: asContent(row.data), exists: true };
+    }
+    const { data, error } = await supabaseAdmin().from("ivs_content").select("version,data").eq("id",1).maybeSingle();
+    if (error) {
+      console.error("[content] база недоступна:", error.message);
+      return empty(true);
+    }
+    if (!data) return empty();
+    return { version: Number(data.version ?? 0), data: asContent(data.data), exists: true };
+  } catch (error) {
+    console.error("[content] база недоступна:", error instanceof Error ? error.message : error);
     return empty(true);
   }
-  if (!data) return empty();
-  const payload = data.data;
-  return { version: Number(data.version ?? 0), data: payload && typeof payload === "object" && !Array.isArray(payload) ? payload as Content : {}, exists: true };
 }
 async function loadSnapshot(): Promise<Snapshot> {
   const ctx=state();
@@ -31,12 +45,18 @@ async function loadSnapshot(): Promise<Snapshot> {
   return ctx.current;
 }
 function assertWritable(snapshot: Snapshot) {
-  if (!snapshot.exists || snapshot.failed) throw new Error("Контент недоступен. Проверьте подключение и инициализацию Supabase.");
+  if (!snapshot.exists || snapshot.failed) throw new Error("Контент недоступен. Проверьте подключение и инициализацию базы.");
 }
 async function saveSnapshot(snapshot: Snapshot, data: Content): Promise<boolean> {
   assertWritable(snapshot);
+  if (postgresConfigured()) {
+    if (!await writeContentRow(snapshot.version, data, snapshot.version + 1)) return false;
+    state().current={version:snapshot.version+1,data,exists:true};
+    return true;
+  }
+  if (!supabaseConfigured()) throw new Error("Не получилось сохранить контент в базе");
   const result = await supabaseAdmin().from("ivs_content").update({version:snapshot.version+1,data}).eq("id",1).eq("version",snapshot.version).select("version");
-  if (result.error) throw new Error("Не получилось сохранить контент в Supabase");
+  if (result.error) throw new Error("Не получилось сохранить контент в базе");
   if (!result.data?.length) return false;
   state().current={version:snapshot.version+1,data,exists:true};
   return true;

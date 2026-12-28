@@ -14,7 +14,7 @@ function writeErrorMessage(error: unknown) {
   const detail = error instanceof Error ? error.message : String(error ?? "");
   return detail
     ? `Не получилось сохранить запись (${detail}).`
-    : "Не получилось сохранить запись. Проверьте подключение Supabase.";
+    : "Не получилось сохранить запись. Проверьте подключение базы.";
 }
 
 async function tryWrite(write: () => Promise<void>): Promise<{ ok: true } | { ok: false; error: string }> {

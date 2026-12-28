@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { mediaTypes } from "@/lib/admin/uploads";
 import { storagePath } from "@/lib/admin/storage-path";
+import { filesOnDisk } from "@/lib/admin/backend";
 import { supabaseAdmin, supabaseConfigured } from "@/lib/admin/supabase";
 
 export async function GET(_: Request, { params }: RouteContext<"/uploads/[folder]/[filename]">) {
@@ -19,7 +20,7 @@ export async function GET(_: Request, { params }: RouteContext<"/uploads/[folder
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
   }
-  if (!supabaseConfigured()) return new Response(null, { status: 404 });
+  if (filesOnDisk() || !supabaseConfigured()) return new Response(null, { status: 404 });
   const downloaded = await supabaseAdmin().storage.from("ivs-media").download(`${folder}/${filename}`);
   if (downloaded.error || !downloaded.data) return new Response(null, { status: 404 });
   return new Response(downloaded.data, { headers: {

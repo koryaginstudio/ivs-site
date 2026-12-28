@@ -28,7 +28,7 @@ export default async function RequestsPage({ searchParams }: Props) {
       </header>
 
       {query.error && <p className={`${a.notice} ${a.noticeErr}`} role="alert">{query.error}</p>}
-      {query.saved && <p className={`${a.notice} ${a.noticeOk}`}>Сохранено. Запись удалена из Supabase.</p>}
+      {query.saved && <p className={`${a.notice} ${a.noticeOk}`}>Сохранено. Запись удалена.</p>}
 
       {items.length ? (
         <div className={a.tableWrap}>
