@@ -47,6 +47,9 @@ export default async function EditPage({ params, searchParams }: Props) {
   const url = !isNew ? col.publicUrl?.(item) : null;
   const eventSlug = col.key === "news" && item.kind === "event" && !isNew ? String(item.slug ?? "") : "";
   const registrations = eventSlug ? await listEventRegistrations(eventSlug) : [];
+  const takenSlugs = isNew && col.idKey === "slug"
+    ? (await loadList(col)).map((entry) => String(entry.slug ?? "")).filter(Boolean)
+    : [];
   const back = `/admin/${col.key}/${id}`;
 
   return (
@@ -75,6 +78,7 @@ export default async function EditPage({ params, searchParams }: Props) {
             )}
             item={item}
             isNew={isNew}
+            takenSlugs={takenSlugs}
           />
         </div>
         <aside className={a.aside}>

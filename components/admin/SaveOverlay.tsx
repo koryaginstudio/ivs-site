@@ -119,6 +119,13 @@ function SaveOverlayInner() {
         finishAdminSave({ ok: false, message: "Дождитесь загрузки файлов или подтвердите пропуск файлов с ошибкой. Затем сохраните карточку." });
         return;
       }
+      if (form.dataset.adminSaving === "1") {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        finishAdminSave({ ok: false, kind: kindFromForm(form), message: "Сохранение уже идёт. Повторно нажимать не нужно: дождитесь окончания." });
+        return;
+      }
+      form.dataset.adminSaving = "1";
       beginAdminSave(kindFromForm(form));
     };
     window.addEventListener(EVENT, onEvent);

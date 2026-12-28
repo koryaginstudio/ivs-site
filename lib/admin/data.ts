@@ -5,6 +5,9 @@ import { getLicenses, getSoutPdf } from "@/lib/company-content";
 import { saveUploadFile } from "./uploads";
 import { stripPresentation } from "@/lib/rich-text";
 import type { Collection, Field } from "./collections";
+import { slugify } from "./slug";
+
+export { slugify, uniqueSlug } from "./slug";
 
 export type Item = Record<string, unknown>;
 
@@ -43,22 +46,6 @@ export const loadSingle = async (col: Collection): Promise<Item> => {
 
 export const encodeId = (id: string) => Buffer.from(id, "utf8").toString("base64url");
 export const decodeId = (value: string) => Buffer.from(value, "base64url").toString("utf8");
-
-const TRANSLIT: Record<string, string> = {
-  а: "a", б: "b", в: "v", г: "g", д: "d", е: "e", ё: "e", ж: "zh", з: "z", и: "i", й: "y", к: "k", л: "l", м: "m", н: "n",
-  о: "o", п: "p", р: "r", с: "s", т: "t", у: "u", ф: "f", х: "kh", ц: "ts", ч: "ch", ш: "sh", щ: "shch", ъ: "", ы: "y", ь: "",
-  э: "e", ю: "yu", я: "ya",
-};
-export function slugify(text: string) {
-  return text
-    .toLowerCase()
-    .split("")
-    .map((ch) => TRANSLIT[ch] ?? ch)
-    .join("")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 90) || `item-${Date.now()}`;
-}
 
 const text = (form: FormData, name: string) => String(form.get(name) ?? "").trim();
 

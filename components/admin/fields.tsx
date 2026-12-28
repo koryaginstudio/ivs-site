@@ -465,13 +465,20 @@ export function RowsInput({ name, value, columns, addLabel = "Добавить" 
 
 /* ---------- адрес страницы ---------- */
 
-export function SlugInput({ name, value, prefix, required }: { name: string; value?: string; prefix: string; required?: boolean }) {
+export function SlugInput({ name, value, prefix, required, onChange }: { name: string; value?: string; prefix: string; required?: boolean; onChange?: (value: string) => void }) {
   const [text, setText] = useState(value ?? "");
+  useEffect(() => {
+    setText(value ?? "");
+  }, [value]);
   const bad = text !== "" && !/^[a-z0-9-]+$/.test(text);
   return (
     <div className={a.slug} data-bad={bad || undefined}>
       <span>{prefix}</span>
-      <input name={name} value={text} required={required} placeholder={required ? "adres-stranicy" : "соберётся автоматически"} onChange={(event) => setText(event.target.value.toLowerCase().replace(/\s+/g, "-"))} pattern="[a-z0-9-]+" title="Латиница, цифры и дефис" />
+      <input name={name} value={text} required={required} placeholder={required ? "adres-stranicy" : "соберётся автоматически"} onChange={(event) => {
+        const next = event.target.value.toLowerCase().replace(/\s+/g, "-");
+        setText(next);
+        onChange?.(next);
+      }} pattern="[a-z0-9-]+" title="Латиница, цифры и дефис" />
       <span>/</span>
     </div>
   );

@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/admin/guard";
 import { findCollection } from "@/lib/admin/collections";
-import { decodeId, encodeId, loadList, loadSingle, normalize, readFields, slugify, writeList, writeSingle, type Item } from "@/lib/admin/data";
+import { decodeId, encodeId, loadList, loadSingle, normalize, readFields, slugify, uniqueSlug, writeList, writeSingle, type Item } from "@/lib/admin/data";
 import { readStore, writeStore, withStoreRequest, withStoreTransaction } from "@/lib/admin/store";
 import type { ServicePageEntry } from "@/lib/site-data";
 
@@ -53,6 +53,9 @@ async function saveItemImpl(form: FormData) {
   const originalId = form.get("__id") ? decodeId(String(form.get("__id"))) : null;
   const index = originalId === null ? -1 : items.findIndex((item) => String(item[col.idKey]) === originalId);
   const merged = await normalize(col, { ...(index >= 0 ? items[index] : {}), ...values }, items);
+  if (originalId === null && col.idKey === "slug") {
+    merged.slug = uniqueSlug(String(merged.slug ?? ""), items.map((item) => String(item.slug)));
+  }
   const id = String(merged[col.idKey]);
   if (items.some((item, i) => i !== index && String(item[col.idKey]) === id)) {
     redirect(back(`error=${encodeURIComponent("Запись с таким адресом уже есть — поменяйте адрес (slug).")}`));
@@ -92,6 +95,13 @@ async function saveFeedItem(form: FormData, values: Item, back: (query: string) 
     if (!merged.format) merged.format = "";
     if (!merged.partners) merged.partners = "";
     if (!merged.sourceUrl) merged.sourceUrl = "";
+  }
+  if (originalId === null) {
+    const takenOnCreate = [
+      ...items.map((item) => String(item.slug)),
+      ...otherItems.map((item) => String(item.slug)),
+    ];
+    merged.slug = uniqueSlug(String(merged.slug ?? ""), takenOnCreate);
   }
   const id = String(merged.slug);
   const taken = items.some((item, i) => i !== index && String(item.slug) === id)

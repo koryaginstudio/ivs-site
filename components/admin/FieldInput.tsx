@@ -26,12 +26,14 @@ export function FieldInput({
   isNew,
   slugPrefix,
   onValueChange,
+  onSlugChange,
 }: {
   field: Field;
   item: Item;
   isNew: boolean;
   slugPrefix?: string;
   onValueChange?: (value: string) => void;
+  onSlugChange?: (value: string) => void;
 }) {
   const value = item[field.name];
   const wide =
@@ -85,7 +87,7 @@ export function FieldInput({
       return (
         <div className={className}>
           {label}
-          <SlugInput name={field.name} value={str(value)} prefix={slugPrefix ?? field.prefix} required={field.required} />
+          <SlugInput name={field.name} value={str(value)} prefix={slugPrefix ?? field.prefix} required={field.required} onChange={onSlugChange} />
           {hint}
         </div>
       );
@@ -208,6 +210,7 @@ export function FieldInput({
             defaultValue={field.type === "number" && !value ? "" : str(value)}
             placeholder={"placeholder" in field ? field.placeholder : undefined}
             required={required}
+            onChange={onValueChange ? (event) => onValueChange(event.target.value) : undefined}
           />
           {hint}
         </label>
