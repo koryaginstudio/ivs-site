@@ -5,6 +5,7 @@ import vacancySeed from "./vacancies-seed.json";
 import type { License } from "@/components/licenses-data";
 import { readStore } from "./admin/store";
 import { isLegacyLink } from "./legacy-links";
+import { htmlToPlainLines } from "./rich-text";
 
 const copiedScans = reviewScans as Record<string, string>;
 
@@ -24,7 +25,7 @@ export const baseVacancies = vacancySeed as Vacancy[];
 
 export const getReviews = cache(async () => {
   const items = await readStore<Review[]>("reviews", []);
-  return items.map(item => ({...item, documentUrl: publicReviewScan(item.documentUrl)})).sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+  return items.map(item => ({...item, text: htmlToPlainLines(item.text), documentUrl: publicReviewScan(item.documentUrl)})).sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
 });
 export const getVacancies = cache(async () => readStore<Vacancy[]>("vacancies", []));
 

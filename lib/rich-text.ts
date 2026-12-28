@@ -221,3 +221,19 @@ export function htmlToPlainText(html: string) {
     .replace(/\s+/g, " ")
     .trim();
 }
+
+/** Отзывы показывают текст с переносами. HTML редактора превращаем в обычные абзацы. */
+export function htmlToPlainLines(html: string) {
+  if (!html || !/<\w+/.test(html)) return html;
+  return html
+    .replace(/<\s*br\s*\/?>/gi, "\n")
+    .replace(/<\/p>/gi, "\n\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&quot;/gi, '"')
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
