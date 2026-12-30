@@ -7,6 +7,12 @@ const emailAddress = /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9.-]+\.[a-z]{2,}$/i;
 
 export type MailAttachment = { filename: string; contentType: string; bytes: Buffer };
 export type MailMessage = { to: string[]; subject: string; text: string; attachments?: MailAttachment[] };
+export type MailStatus = {
+  ready: boolean;
+  mode: "smtp" | "sendmail" | "none";
+  detail: string;
+  reason: string;
+};
 
 const trim = (value: string | undefined) => value?.trim() || "";
 
@@ -14,13 +20,25 @@ export function mailFrom() {
   return trim(process.env.IVS_MAIL_FROM) || trim(process.env.IVS_REGISTRATION_FROM);
 }
 
-export function mailStatus() {
+export function mailStatus(): MailStatus {
   const from = mailFrom();
   const smtpHost = trim(process.env.IVS_SMTP_HOST);
   const sendmail = trim(process.env.IVS_SENDMAIL_PATH);
-  if (smtpHost && from && emailAddress.test(from)) return { ready: true, mode: "smtp" as const, detail: smtpHost };
-  if (sendmail.startsWith("/") && from && emailAddress.test(from)) return { ready: true, mode: "sendmail" as const, detail: sendmail };
-  return { ready: false, mode: "none" as const, detail: "" };
+  const user = trim(process.env.IVS_SMTP_USER);
+  const pass = trim(process.env.IVS_SMTP_PASS);
+  if (smtpHost) {
+    if (!from || !emailAddress.test(from)) {
+      return { ready: false, mode: "smtp", detail: smtpHost, reason: "Не задан корректный адрес отправителя IVS_MAIL_FROM." };
+    }
+    if (user && !pass) {
+      return { ready: false, mode: "smtp", detail: smtpHost, reason: "Задан логин SMTP, но нет пароля IVS_SMTP_PASS. После правки перезапустите сайт." };
+    }
+    return { ready: true, mode: "smtp", detail: smtpHost, reason: "" };
+  }
+  if (sendmail.startsWith("/") && from && emailAddress.test(from)) {
+    return { ready: true, mode: "sendmail", detail: sendmail, reason: "" };
+  }
+  return { ready: false, mode: "none", detail: "", reason: "Почта на сервере ещё не настроена. Заявки сохраняются, письма не уходят." };
 }
 
 export function publicOrigin() {
@@ -40,6 +58,33 @@ function safeName(value: string) {
   return value.replace(/["\r\n]/g, "").slice(0, 120) || "file";
 }
 
+function smtpReply(text: string) {
+  return text.replace(/\s+/g, " ").trim().slice(0, 180);
+}
+
+function failSmtp(step: string, reply?: { code: number; text: string }): never {
+  const detail = reply ? smtpReply(reply.text) : "";
+  throw new Error(detail ? step + ": " + detail : step);
+}
+
+export function mailErrorMessage(error: unknown) {
+  const raw = error instanceof Error ? error.message : String(error ?? "");
+  const text = raw.replace(/\s+/g, " ").trim();
+  const lower = text.toLowerCase();
+  if (!text) return "Письмо не ушло. Почтовый сервер не вернул причину.";
+  if (/enotfound|getaddrinfo|не найден адрес/i.test(text)) return "Письмо не ушло. Не найден адрес почтового сервера. Проверьте IVS_SMTP_HOST.";
+  if (/econnrefused|отказал в соединении/i.test(text)) return "Письмо не ушло. Почтовый сервер отказал в соединении. Проверьте хост, порт и доступ с сервера сайта.";
+  if (/etimedout|не ответил|timeout/i.test(text)) return "Письмо не ушло. Почтовый сервер не ответил. Проверьте хост, порт и доступ с сервера сайта.";
+  if (/econnreset|оборвал/i.test(text)) return "Письмо не ушло. Соединение с почтовым сервером оборвалось. Проверьте порт 465 или 587 и доступ с сервера сайта.";
+  if (/certificate|cert_|unable to verify|altname|self[- ]signed|сертификат/i.test(lower)) {
+    return "Письмо не ушло. Сертификат почтового сервера не подошёл: " + text.slice(0, 180);
+  }
+  if (/^535\b|authentication|логин|парол/i.test(text) || /вход на почтовый сервер/i.test(text)) {
+    return "Письмо не ушло. Почтовый сервер не принял логин или пароль. " + text.slice(0, 180);
+  }
+  return "Письмо не ушло. " + text.slice(0, 240);
+}
+
 function buildMessage(from: string, message: MailMessage) {
   const recipients = [...new Set(message.to.map((item) => item.trim()).filter((item) => emailAddress.test(item)))];
   if (!recipients.length) throw new Error("Не указаны адресаты письма");
@@ -48,6 +93,7 @@ function buildMessage(from: string, message: MailMessage) {
     "From: " + from,
     "To: " + recipients.join(", "),
     "Subject: " + encodeHeader(message.subject),
+    "Date: " + new Date().toUTCString(),
     "MIME-Version: 1.0",
   ];
   if (!message.attachments?.length) {
@@ -121,68 +167,102 @@ function smtpReader(socket: net.Socket) {
   return next;
 }
 
-async function smtpCommand(socket: net.Socket, next: () => Promise<{ code: number; text: string }>, command: string | null, ok: number[]) {
+async function smtpCommand(socket: net.Socket, next: () => Promise<{ code: number; text: string }>, command: string | null, ok: number[], step: string) {
   if (command !== null) socket.write(command + "\r\n");
   const response = await next();
-  if (!ok.includes(response.code)) throw new Error("Почтовый сервер отклонил сообщение");
+  if (!ok.includes(response.code)) failSmtp(step, response);
   return response;
 }
 
+function connectError(error: unknown, host: string, port: number) {
+  const err = error instanceof Error ? error : new Error(String(error ?? ""));
+  const code = "code" in err && typeof err.code === "string" ? err.code + " " : "";
+  const text = (err.message || String(error ?? "")).trim();
+  return new Error("Не удалось подключиться к " + host + ":" + port + ". " + (code + text).trim());
+}
+
+function tlsOptions(host: string, port?: number) {
+  return net.isIP(host) ? { host, port } : { host, port, servername: host };
+}
+
 async function openSocket(host: string, port: number, secure: boolean) {
-  const socket = secure ? tls.connect({ host, port, servername: host }) : net.connect({ host, port });
+  const socket = secure ? tls.connect(tlsOptions(host, port)) : net.connect({ host, port });
   socket.setTimeout(15000, () => socket.destroy(new Error("Почтовый сервер не ответил")));
-  await new Promise<void>((resolve, reject) => {
-    socket.once(secure ? "secureConnect" : "connect", () => resolve());
-    socket.once("error", reject);
-  });
+  try {
+    await new Promise<void>((resolve, reject) => {
+      socket.once(secure ? "secureConnect" : "connect", () => resolve());
+      socket.once("error", reject);
+    });
+  } catch (error) {
+    socket.destroy();
+    throw connectError(error, host, port);
+  }
   return socket;
 }
 
 async function upgradeTls(socket: net.Socket, host: string) {
-  const secure = tls.connect({ socket, servername: host });
+  const secure = tls.connect({ socket, ...tlsOptions(host) });
   secure.setTimeout(15000, () => secure.destroy(new Error("Почтовый сервер не ответил")));
-  await new Promise<void>((resolve, reject) => {
-    secure.once("secureConnect", () => resolve());
-    secure.once("error", reject);
-  });
+  try {
+    await new Promise<void>((resolve, reject) => {
+      secure.once("secureConnect", () => resolve());
+      secure.once("error", reject);
+    });
+  } catch (error) {
+    secure.destroy();
+    throw connectError(error, host, 0);
+  }
   return secure;
+}
+
+function smtpHeloName() {
+  const domain = mailFrom().split("@")[1];
+  return domain || "ivs-site.local";
+}
+
+async function smtpAuth(socket: net.Socket, next: () => Promise<{ code: number; text: string }>, user: string, pass: string, ehlo: string) {
+  const caps = ehlo.toUpperCase();
+  const plainOnly = /\bAUTH\b[^\n]*\bPLAIN\b/.test(caps) && !/\bLOGIN\b/.test(caps);
+  if (!plainOnly) {
+    socket.write("AUTH LOGIN\r\n");
+    const challenge = await next();
+    if (challenge.code === 334) {
+      await smtpCommand(socket, next, Buffer.from(user).toString("base64"), [334], "Почтовый сервер не принял логин");
+      await smtpCommand(socket, next, Buffer.from(pass).toString("base64"), [235], "Вход на почтовый сервер не удался");
+      return;
+    }
+    if (challenge.code === 235) return;
+    if (![500, 502, 504].includes(challenge.code)) failSmtp("Вход на почтовый сервер не удался", challenge);
+  }
+  const token = Buffer.from("\u0000" + user + "\u0000" + pass).toString("base64");
+  await smtpCommand(socket, next, "AUTH PLAIN " + token, [235], "Вход на почтовый сервер не удался");
 }
 
 async function sendSmtp(from: string, recipients: string[], raw: string) {
   const host = trim(process.env.IVS_SMTP_HOST);
   const port = Number(trim(process.env.IVS_SMTP_PORT) || "587");
   const user = trim(process.env.IVS_SMTP_USER);
-  const pass = process.env.IVS_SMTP_PASS ?? "";
+  const pass = trim(process.env.IVS_SMTP_PASS);
   const secure = port === 465 || trim(process.env.IVS_SMTP_SECURE) === "1";
   if (!host || !Number.isInteger(port) || port < 1 || port > 65535) throw new Error("Некорректная настройка SMTP");
 
   let socket = await openSocket(host, port, secure);
   let next = smtpReader(socket);
   try {
-    await smtpCommand(socket, next, null, [220]);
-    await smtpCommand(socket, next, "EHLO ivs-site", [250]);
+    await smtpCommand(socket, next, null, [220], "Почтовый сервер не поздоровался");
+    let ehlo = await smtpCommand(socket, next, "EHLO " + smtpHeloName(), [250], "Почтовый сервер отклонил EHLO");
     if (!secure) {
-      await smtpCommand(socket, next, "STARTTLS", [220]);
+      await smtpCommand(socket, next, "STARTTLS", [220], "Почтовый сервер не включил шифрование");
       socket = await upgradeTls(socket, host);
       next = smtpReader(socket);
-      await smtpCommand(socket, next, "EHLO ivs-site", [250]);
+      ehlo = await smtpCommand(socket, next, "EHLO " + smtpHeloName(), [250], "Почтовый сервер отклонил EHLO");
     }
-    if (user) {
-      socket.write("AUTH LOGIN\r\n");
-      const challenge = await next();
-      if (challenge.code === 334) {
-        await smtpCommand(socket, next, Buffer.from(user).toString("base64"), [334]);
-        await smtpCommand(socket, next, Buffer.from(pass).toString("base64"), [235]);
-      } else {
-        const token = Buffer.from("\u0000" + user + "\u0000" + pass).toString("base64");
-        await smtpCommand(socket, next, "AUTH PLAIN " + token, [235]);
-      }
-    }
-    await smtpCommand(socket, next, "MAIL FROM:<" + from + ">", [250]);
-    for (const recipient of recipients) await smtpCommand(socket, next, "RCPT TO:<" + recipient + ">", [250, 251]);
-    await smtpCommand(socket, next, "DATA", [354]);
+    if (user) await smtpAuth(socket, next, user, pass, ehlo.text);
+    await smtpCommand(socket, next, "MAIL FROM:<" + from + ">", [250], "Почтовый сервер не принял отправителя");
+    for (const recipient of recipients) await smtpCommand(socket, next, "RCPT TO:<" + recipient + ">", [250, 251], "Почтовый сервер не принял получателя " + recipient);
+    await smtpCommand(socket, next, "DATA", [354], "Почтовый сервер не принял письмо");
     socket.write(raw.replace(/^\./gm, "..") + "\r\n.\r\n");
-    await smtpCommand(socket, next, null, [250]);
+    await smtpCommand(socket, next, null, [250], "Почтовый сервер не сохранил письмо");
     socket.write("QUIT\r\n");
   } finally {
     socket.end();
@@ -205,7 +285,7 @@ async function sendSendmail(raw: string) {
 export async function sendMail(message: MailMessage) {
   const status = mailStatus();
   const from = mailFrom();
-  if (!status.ready || !from) throw new Error("Почта на сервере ещё не настроена");
+  if (!status.ready || !from) throw new Error(status.reason || "Почта на сервере ещё не настроена");
   const built = buildMessage(from, message);
   if (status.mode === "smtp") await sendSmtp(from, built.recipients, built.raw);
   else await sendSendmail(built.raw);

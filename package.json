@@ -14,6 +14,7 @@
     "migrate:licenses": "node --env-file-if-exists=.env.local scripts/migrate-license-media.mjs",
     "migrate:content": "node --env-file-if-exists=.env.local scripts/migrate-license-media.mjs",
     "test:concurrency": "node --test --experimental-strip-types scripts/store-conflicts.test.mjs",
+    "test:mail": "node --experimental-strip-types --import ./scripts/register-ts.mjs --test scripts/mail-smtp.test.mjs",
     "setup:env": "node scripts/setup-env.mjs",
     "predev": "npm run setup:env",
     "prebuild": "npm run setup:env",

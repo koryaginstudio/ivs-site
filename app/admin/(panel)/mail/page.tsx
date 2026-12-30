@@ -39,8 +39,8 @@ export default async function MailPage({ searchParams }: Props) {
 
       <p className={`${a.notice} ${status.ready ? a.noticeOk : a.noticeErr}`}>
         {status.ready
-          ? `Почта на сервере настроена: ${status.mode === "smtp" ? "SMTP " + status.detail : "sendmail"}. Отправитель: ${mailFrom()}.`
-          : "Почта на сервере ещё не настроена. Заявки сохраняются, письма не уходят. Что прописать — в инструкции docs/pochta.md."}
+          ? `Настройки почты прочитаны: ${status.mode === "smtp" ? "SMTP " + status.detail : "sendmail"}. Отправитель: ${mailFrom()}. Это ещё не проверка входа на почтовый сервер.`
+          : (status.reason || "Почта на сервере ещё не настроена. Заявки сохраняются, письма не уходят.") + " Что прописать — в инструкции docs/pochta.md."}
       </p>
 
       <form action={saveMailSettings} className={a.contactsForm}>

@@ -433,7 +433,8 @@ async function sendMailCheckImpl(_form: FormData) {
     await sendTestMail();
   } catch (error) {
     console.error("[mail] проверочное письмо не отправлено:", error);
-    redirect("/admin/mail?error=" + encodeURIComponent("Письмо не ушло. Проверьте настройки почты на сервере."));
+    const { mailErrorMessage } = await import("@/lib/admin/mail");
+    redirect("/admin/mail?error=" + encodeURIComponent(mailErrorMessage(error)));
   }
   redirect("/admin/mail?checked=1");
 }
