@@ -1,5 +1,6 @@
 import { ArticleStory } from "@/components/ArticleStory";
-import { PhotoStrip, PhotoViewer } from "@/components/PhotoGallery";
+import { NewsPhoto } from "@/components/NewsPhoto";
+import { PhotoOpen, PhotoViewer } from "@/components/PhotoGallery";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -72,7 +73,7 @@ export default async function NewsArticlePage({ params }: PageProps) {
                 </header>
               )}
             >
-              <div className={s.articleLayout}>
+              <div className={s.articleLayout} data-photos={article.photos?.length ? "true" : undefined}>
                 <div>
                   <div className={s.articleBody} dangerouslySetInnerHTML={{ __html: stripPresentation(article.contentHtml) }} />
                 </div>
@@ -83,11 +84,24 @@ export default async function NewsArticlePage({ params }: PageProps) {
                     </svg>
                     {fieldValue(copy, "back", "Все новости и мероприятия")}
                   </Link>
+                  {article.photos?.length ? (
+                    <ul className={s.articleGallery} aria-label="Фотографии материала">
+                      {article.photos.map((src) => {
+                        const index = slides.indexOf(src);
+                        return (
+                          <li key={src}>
+                            <PhotoOpen index={index} className={s.articleGalleryOpen} label={`Фотографии материала: открыть фото ${index + 1} из ${slides.length}`}>
+                              <NewsPhoto src={src} alt="" size="card" className={s.articleGalleryMedia} />
+                            </PhotoOpen>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  ) : null}
                 </aside>
               </div>
             </ArticleStory>
           </article>
-          {slides.length > 1 || (!article.image && slides.length) ? <PhotoStrip /> : null}
         </PhotoViewer>
 
         {newer || older ? (

@@ -146,7 +146,7 @@ function SaveOverlayInner() {
       if (form.querySelector('[data-upload-pending="1"], [data-upload-error="1"]')) {
         event.preventDefault();
         event.stopImmediatePropagation();
-        finishAdminSave({ ok: false, message: "Дождитесь загрузки файлов или подтвердите пропуск файлов с ошибкой. Затем сохраните карточку." });
+        finishAdminSave({ ok: false, message: "Дождитесь загрузки файлов или закройте сообщение об ошибке. Затем сохраните карточку." });
         return;
       }
       if (form.dataset.adminSaving === "1") {
@@ -192,7 +192,7 @@ function SaveOverlayInner() {
   }, [pathname, searchParams]);
 
   useEffect(() => {
-    if (view?.phase !== "loading" || view.kind === "upload") return;
+    if (view?.phase !== "loading") return;
     const timer = window.setTimeout(() => {
       if (readStored()?.phase === "loading") {
         const kind = readStored()?.kind ?? "save";
@@ -201,10 +201,12 @@ function SaveOverlayInner() {
           kind,
           message: kind === "delete"
             ? "Удаление заняло слишком много времени. Проверьте соединение и обновите список: запись могла уже удалиться."
-            : "Сохранение заняло слишком много времени. Проверьте соединение и попробуйте ещё раз.",
+            : kind === "upload"
+              ? "Загрузка заняла слишком много времени. Проверьте соединение и попробуйте ещё раз."
+              : "Сохранение заняло слишком много времени. Проверьте соединение и попробуйте ещё раз.",
         });
       }
-    }, 90000);
+    }, view.kind === "upload" ? 180000 : 90000);
     return () => window.clearTimeout(timer);
   }, [view]);
 

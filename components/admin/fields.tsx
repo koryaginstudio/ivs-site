@@ -314,6 +314,7 @@ export function Gallery({ name, value: initial, folder }: { name: string; value?
     setPending(true);
     setError("");
     const failures: string[] = [];
+    let started = false;
     try {
       for (let i = 0; i < picked.length; i++) {
         const file = picked[i];
@@ -322,6 +323,7 @@ export function Gallery({ name, value: initial, folder }: { name: string; value?
         try {
           const prepared = canCropFile(file) ? await crop.ask(file, `Обрезать фото ${i + 1} из ${picked.length}`) : file;
           if (!prepared) continue;
+          started = true;
           beginAdminSave("upload", status);
           const url = await uploadAdminFile(prepared, folder, "image");
           setKept(prev => [...prev, url]);
@@ -335,7 +337,7 @@ export function Gallery({ name, value: initial, folder }: { name: string; value?
           : `Не удалось загрузить ${failures.length} файлов. Проверьте соединение и попробуйте ещё раз.`;
         setError(message);
         finishAdminUpload({ ok: false, message });
-      } else finishAdminUpload({ ok: true });
+      } else if (started) finishAdminUpload({ ok: true });
     } finally {
       busy.current = false;
       setPending(false);

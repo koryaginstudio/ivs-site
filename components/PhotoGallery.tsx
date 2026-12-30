@@ -194,7 +194,7 @@ export function PhotoStrip({ className }: { className?: string }) {
   };
 
   const onPointerDown = (event: React.PointerEvent<HTMLUListElement>) => {
-    if (event.button !== 0) return;
+    if (event.button !== 0 || event.pointerType === "touch") return;
     const node = track.current;
     if (!node) return;
     drag.current = { x: event.clientX, scroll: node.scrollLeft, moved: false };
@@ -248,12 +248,12 @@ export function PhotoStrip({ className }: { className?: string }) {
         <div className={s.stripNav} data-scrollable={scrollable || undefined}>
           <button type="button" className={s.stripArrow} disabled={!scrollable || edges.start} aria-label="Предыдущие фото" onClick={() => move(-1)}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="m15 18-6-6 6-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M19 12H5m6-6-6 6 6 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </button>
           <button type="button" className={s.stripArrow} disabled={!scrollable || edges.end} aria-label="Следующие фото" onClick={() => move(1)}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="m9 6 6 6-6 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </button>
         </div>
