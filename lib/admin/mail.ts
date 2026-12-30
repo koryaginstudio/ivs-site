@@ -14,7 +14,26 @@ export type MailStatus = {
   reason: string;
 };
 
-const trim = (value: string | undefined) => value?.trim() || "";
+export function mailEnv(value: string | undefined) {
+  let text = (value ?? "").replace(/^\uFEFF/, "").trim();
+  if (text.length >= 2) {
+    const first = text[0];
+    const last = text[text.length - 1];
+    if ((first === "'" && last === "'") || (first === '"' && last === '"')) {
+      text = text.slice(1, -1).trim();
+    }
+  }
+  return text;
+}
+
+const trim = mailEnv;
+
+export function smtpUsesTls(port: number, secureFlag = "") {
+  if (port === 465) return true;
+  if (port === 587) return false;
+  const flag = mailEnv(secureFlag).toLowerCase();
+  return flag === "1" || flag === "true" || flag === "yes";
+}
 
 export function mailFrom() {
   return trim(process.env.IVS_MAIL_FROM) || trim(process.env.IVS_REGISTRATION_FROM);
@@ -67,22 +86,38 @@ function failSmtp(step: string, reply?: { code: number; text: string }): never {
   throw new Error(detail ? step + ": " + detail : step);
 }
 
+function withRawReason(summary: string, raw: string) {
+  const detail = raw.replace(/\s+/g, " ").trim().slice(0, 400);
+  if (!detail) return summary;
+  if (summary.includes(detail)) return summary;
+  return summary.replace(/\.$/, "") + ". " + detail;
+}
+
 export function mailErrorMessage(error: unknown) {
   const raw = error instanceof Error ? error.message : String(error ?? "");
   const text = raw.replace(/\s+/g, " ").trim();
   const lower = text.toLowerCase();
   if (!text) return "Письмо не ушло. Почтовый сервер не вернул причину.";
-  if (/enotfound|getaddrinfo|не найден адрес/i.test(text)) return "Письмо не ушло. Не найден адрес почтового сервера. Проверьте IVS_SMTP_HOST.";
-  if (/econnrefused|отказал в соединении/i.test(text)) return "Письмо не ушло. Почтовый сервер отказал в соединении. Проверьте хост, порт и доступ с сервера сайта.";
-  if (/etimedout|не ответил|timeout/i.test(text)) return "Письмо не ушло. Почтовый сервер не ответил. Проверьте хост, порт и доступ с сервера сайта.";
-  if (/econnreset|оборвал/i.test(text)) return "Письмо не ушло. Соединение с почтовым сервером оборвалось. Проверьте порт 465 или 587 и доступ с сервера сайта.";
+  if (text.startsWith("Письмо не ушло.")) return text.slice(0, 420);
+  if (/enotfound|getaddrinfo|не найден адрес/i.test(text)) {
+    return withRawReason("Письмо не ушло. Не найден адрес почтового сервера. Проверьте IVS_SMTP_HOST.", text);
+  }
+  if (/econnrefused|отказал в соединении/i.test(text)) {
+    return withRawReason("Письмо не ушло. Почтовый сервер отказал в соединении. Проверьте хост, порт и доступ с сервера сайта.", text);
+  }
+  if (/etimedout|не ответил|timeout/i.test(text)) {
+    return withRawReason("Письмо не ушло. Почтовый сервер не ответил. Проверьте хост, порт и доступ с сервера сайта.", text);
+  }
+  if (/econnreset|оборвал/i.test(text)) {
+    return withRawReason("Письмо не ушло. Соединение с почтовым сервером оборвалось. Проверьте порт 465 или 587 и доступ с сервера сайта.", text);
+  }
   if (/certificate|cert_|unable to verify|altname|self[- ]signed|сертификат/i.test(lower)) {
-    return "Письмо не ушло. Сертификат почтового сервера не подошёл: " + text.slice(0, 180);
+    return withRawReason("Письмо не ушло. Сертификат почтового сервера не подошёл.", text);
   }
   if (/^535\b|authentication|логин|парол/i.test(text) || /вход на почтовый сервер/i.test(text)) {
-    return "Письмо не ушло. Почтовый сервер не принял логин или пароль. " + text.slice(0, 180);
+    return withRawReason("Письмо не ушло. Почтовый сервер не принял логин или пароль.", text);
   }
-  return "Письмо не ушло. " + text.slice(0, 240);
+  return withRawReason("Письмо не ушло.", text);
 }
 
 function buildMessage(from: string, message: MailMessage) {
@@ -243,7 +278,7 @@ async function sendSmtp(from: string, recipients: string[], raw: string) {
   const port = Number(trim(process.env.IVS_SMTP_PORT) || "587");
   const user = trim(process.env.IVS_SMTP_USER);
   const pass = trim(process.env.IVS_SMTP_PASS);
-  const secure = port === 465 || trim(process.env.IVS_SMTP_SECURE) === "1";
+  const secure = smtpUsesTls(port, process.env.IVS_SMTP_SECURE);
   if (!host || !Number.isInteger(port) || port < 1 || port > 65535) throw new Error("Некорректная настройка SMTP");
 
   let socket = await openSocket(host, port, secure);

@@ -163,8 +163,12 @@ function SaveOverlayInner() {
     const stored = readStored();
     const params = new URLSearchParams(window.location.search);
     if (stored && stored.phase !== "ok" && params.get("deleted")) finishAdminSave({ ok: true, kind: "delete" });
-    else if (stored && stored.phase !== "ok" && (params.get("saved") || params.get("settings"))) {
-      finishAdminSave({ ok: true, kind: stored.kind === "copy" || stored.kind === "delete" ? stored.kind : "save" });
+    else if (stored && stored.phase !== "ok" && (params.get("saved") || params.get("settings") || params.get("checked"))) {
+      finishAdminSave({
+        ok: true,
+        kind: stored.kind === "copy" || stored.kind === "delete" ? stored.kind : "save",
+        message: params.get("checked") ? "Проверочное письмо отправлено." : undefined,
+      });
     } else if (stored) show(stored);
     return () => {
       window.clearTimeout(closeTimer.current);
@@ -185,9 +189,15 @@ function SaveOverlayInner() {
       if (stored && (stored.phase !== "ok" || stored.kind !== "delete")) finishAdminSave({ ok: true, kind: "delete" });
       return;
     }
-    if (searchParams.get("saved") || searchParams.get("settings")) {
+    if (searchParams.get("saved") || searchParams.get("settings") || searchParams.get("checked")) {
       const kind = stored?.kind === "copy" || stored?.kind === "delete" ? stored.kind : "save";
-      if (stored && stored.phase !== "ok") finishAdminSave({ ok: true, kind });
+      if (stored && stored.phase !== "ok") {
+        finishAdminSave({
+          ok: true,
+          kind,
+          message: searchParams.get("checked") ? "Проверочное письмо отправлено." : undefined,
+        });
+      }
     }
   }, [pathname, searchParams]);
 
