@@ -1,6 +1,6 @@
 "use client";
 
-import { ResponsivePhoto } from "@/components/ResponsivePhoto";
+import { NewsPhoto } from "@/components/NewsPhoto";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { NewsPost } from "@/lib/news";
@@ -80,11 +80,7 @@ export function NewsArchive({ items }: { items: NewsPost[] }) {
                         {kindLabel[item.kind]} · {formatNewsDate(item.publishedAt)}
                       </span>
                     </span>
-                    {item.image ? (
-                      <span className={s.rowMedia} aria-hidden="true">
-                        <ResponsivePhoto src={item.image} alt="" size="thumbnail" />
-                      </span>
-                    ) : null}
+                    {item.image ? <NewsPhoto src={item.image} alt="" size="thumbnail" className={s.rowMedia} hidden /> : null}
                     <span className={s.rowMeta}>
                       <span>{kindLabel[item.kind]}</span>
                       <time dateTime={item.publishedAt}>{formatNewsDate(item.publishedAt)}</time>
@@ -101,9 +97,7 @@ export function NewsArchive({ items }: { items: NewsPost[] }) {
           {preview ? (
             <aside className={s.previewPane} aria-label="Превью выбранной публикации" data-switching={!previewVisible || undefined}>
               <Link href={feedItemHref(preview)} className={s.previewLink} tabIndex={-1} aria-hidden="true" title="Открыть материал">
-                <span className={s.previewMedia} key={preview.slug}>
-                  {preview.image ? <ResponsivePhoto src={preview.image} alt="" size="half" loading="eager" /> : null}
-                </span>
+                {preview.image ? <NewsPhoto key={preview.slug} src={preview.image} alt="" size="half" loading="eager" className={s.previewMedia} /> : <span className={s.previewMedia} key={preview.slug} />}
                 <span className={s.previewCaption}>
                   <span>{formatNewsDate(preview.publishedAt)}</span>
                 </span>

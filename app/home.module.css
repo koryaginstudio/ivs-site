@@ -2085,10 +2085,14 @@
     transform var(--dur-hover) var(--ease-hover);
 }
 
-/* фото материала 4:3: обрезка по радиусу, серый фон пока грузится или фото нет */
+/* фото материала повторяет пропорции файла и видно целиком */
 .newsMedia {
-  display: block;
-  aspect-ratio: 4 / 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-height: 280px;
+  aspect-ratio: var(--news-photo-ratio, 3 / 2);
   border-radius: var(--radius-12);
   background: var(--surface-200);
   overflow: hidden;
@@ -2098,8 +2102,7 @@
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  transition: transform var(--dur-hover) var(--ease-hover);
+  object-fit: contain;
 }
 
 .newsMeta {
@@ -2398,9 +2401,6 @@
     background: var(--red_main);
     color: var(--white_text_elements);
     transform: translate(3px, -3px);
-  }
-  .newsCard:hover .newsMedia img {
-    transform: scale(1.05);
   }
   .contactPhone:hover {
     color: var(--red_main);
