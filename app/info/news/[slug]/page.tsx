@@ -54,7 +54,7 @@ export default async function NewsArticlePage({ params }: PageProps) {
           <span aria-hidden="true">/</span>
           <Link href="/info/news/">{fieldValue(copy, "crumb", "Новости")}</Link>
           <span aria-hidden="true">/</span>
-          <span aria-current="page">{fieldValue(copy, "material", "Материал")}</span>
+          <span aria-current="page">{article.title}</span>
         </nav>
 
         <PhotoViewer photos={slides} label="Фотографии материала">
@@ -69,7 +69,15 @@ export default async function NewsArticlePage({ params }: PageProps) {
                     <span>{kindLabel[article.kind]}</span>
                     <time dateTime={article.publishedAt}>{formatNewsDate(article.publishedAt)}</time>
                   </div>
-                  <h1>{article.title}</h1>
+                  <div className={s.articleTitleRow}>
+                    <h1>{article.title}</h1>
+                    <Link href="/info/news/" className={s.backLink}>
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="m15 18-6-6 6-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                      {fieldValue(copy, "back", "Все новости и мероприятия")}
+                    </Link>
+                  </div>
                 </header>
               )}
             >
@@ -77,14 +85,8 @@ export default async function NewsArticlePage({ params }: PageProps) {
                 <div>
                   <div className={s.articleBody} dangerouslySetInnerHTML={{ __html: stripPresentation(article.contentHtml) }} />
                 </div>
-                <aside className={s.articleAside}>
-                  <Link href="/info/news/" className={s.backLink}>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                      <path d="m15 18-6-6 6-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                    {fieldValue(copy, "back", "Все новости и мероприятия")}
-                  </Link>
-                  {article.photos?.length ? (
+                {article.photos?.length ? (
+                  <aside className={s.articleAside}>
                     <ul className={s.articleGallery} aria-label="Фотографии материала">
                       {article.photos.map((src) => {
                         const index = slides.indexOf(src);
@@ -97,8 +99,8 @@ export default async function NewsArticlePage({ params }: PageProps) {
                         );
                       })}
                     </ul>
-                  ) : null}
-                </aside>
+                  </aside>
+                ) : null}
               </div>
             </ArticleStory>
           </article>

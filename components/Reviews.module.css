@@ -3,12 +3,14 @@
 .track {
   display: flex;
   gap: var(--space-16);
-  /* вертикальный запас под scale и тень карточки, иначе overflow ленты их обрезает;
-     отрицательные margins компенсируют padding, чтобы сетка секции не съезжала */
-  margin: -20px 0 -56px;
-  padding: 20px 0 56px;
+  /* overflow-x: auto обрезает тень и hover: запас со всех сторон,
+     отрицательные поля сохраняют ширину карточек и отступы секции */
+  --reviews-shadow-inline: var(--gutter, 16px);
+  margin: -36px calc(-1 * var(--reviews-shadow-inline)) -72px;
+  padding: 36px var(--reviews-shadow-inline) 72px;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--reviews-shadow-inline);
   scrollbar-width: none;
   cursor: grab;
   user-select: none;
