@@ -8,6 +8,16 @@ export function useDragScroll(trackRef: RefObject<HTMLElement | null>) {
   const drag = useRef<{ x: number; scroll: number; moved: boolean; id: number } | null>(null);
   const suppressClick = useRef(false);
 
+  const holdReleasedPosition = (track: HTMLElement, left: number) => {
+    // После ручного жеста snap нельзя возвращать: mandatory откатит ленту к началу карточки.
+    track.style.scrollSnapType = "none";
+    track.style.scrollBehavior = "auto";
+    track.scrollLeft = left;
+    requestAnimationFrame(() => {
+      if (trackRef.current === track) track.scrollLeft = left;
+    });
+  };
+
   const finish = (pointerId?: number) => {
     const track = trackRef.current;
     const state = drag.current;
@@ -26,9 +36,14 @@ export function useDragScroll(trackRef: RefObject<HTMLElement | null>) {
       }, 0);
     }
     if (track) {
+      const left = track.scrollLeft;
+      if (state.moved) holdReleasedPosition(track, left);
       track.removeAttribute("data-dragging");
-      track.style.scrollSnapType = "";
-      track.style.scrollBehavior = "";
+      if (state.moved) track.scrollLeft = left;
+      else {
+        track.style.scrollSnapType = "";
+        track.style.scrollBehavior = "";
+      }
     }
     drag.current = null;
   };

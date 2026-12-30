@@ -33,7 +33,7 @@ export function Reviews({ reviews, title = "Отзывы клиентов", allL
   const targetIndex = useRef(0);
   const programmatic = useRef(false);
   const animationFrame = useRef<number | null>(null);
-  const dragState = useRef<{ startX: number; startScroll: number; moved: boolean; dir: number } | null>(null);
+  const dragState = useRef<{ startX: number; startScroll: number; moved: boolean } | null>(null);
   const suppressClick = useRef(false);
 
   useEffect(() => () => {
@@ -58,6 +58,16 @@ export function Reviews({ reviews, title = "Отзывы клиентов", allL
   const restoreTrack = (track: HTMLDivElement) => {
     track.style.scrollSnapType = "";
     track.style.scrollBehavior = "";
+  };
+
+  const holdReleasedPosition = (track: HTMLDivElement, left: number) => {
+    // После ручного жеста snap нельзя возвращать: mandatory откатит ленту к началу карточки.
+    track.style.scrollSnapType = "none";
+    track.style.scrollBehavior = "auto";
+    track.scrollLeft = left;
+    requestAnimationFrame(() => {
+      if (trackRef.current === track) track.scrollLeft = left;
+    });
   };
 
   const finishScroll = (target: number) => {
@@ -127,9 +137,9 @@ export function Reviews({ reviews, title = "Отзывы клиентов", allL
     if (animationFrame.current !== null) cancelAnimationFrame(animationFrame.current);
     animationFrame.current = null;
     programmatic.current = false;
-    restoreTrack(track);
+    // Не возвращаем snap на нажатии: иначе лента прыгнет к карточке ещё до жеста.
     targetIndex.current = measuredIndex();
-    dragState.current = { startX: event.clientX, startScroll: track.scrollLeft, moved: false, dir: 0 };
+    dragState.current = { startX: event.clientX, startScroll: track.scrollLeft, moved: false };
     // захват указателя ставим только после превышения порога движения,
     // иначе обычный клик по ссылке «Оригинал» съедается захватом
   };
@@ -152,8 +162,6 @@ export function Reviews({ reviews, title = "Отзывы клиентов", allL
       }
     }
     if (state.moved) {
-      // запоминаем последнее направление жеста: 1 - вперёд, -1 - назад
-      if (delta !== 0) state.dir = delta < 0 ? 1 : -1;
       track.scrollLeft = state.startScroll - delta;
     }
   };
@@ -167,20 +175,16 @@ export function Reviews({ reviews, title = "Отзывы клиентов", allL
       track.removeAttribute("data-dragging");
       return;
     }
-    // доводка строго в сторону жеста: лента никогда не едет против руки -
-    // тянул вперёд, даже чуть-чуть - карточка доставляется, назад - возвращается
-    const size = step();
-    if (!size) {
-      track.removeAttribute("data-dragging");
-      restoreTrack(track);
-      return;
-    }
-    const pos = track.scrollLeft / size;
-    const target =
-      state.dir > 0
-        ? Math.min(Math.ceil(pos - 0.001), reviews.length - 1)
-        : Math.max(Math.floor(pos + 0.001), 0);
-    animateTo(target);
+    const left = track.scrollLeft;
+    holdReleasedPosition(track, left);
+    track.removeAttribute("data-dragging");
+    track.scrollLeft = left;
+    const actual = measuredIndex();
+    targetIndex.current = actual;
+    setIndex(actual);
+    window.setTimeout(() => {
+      suppressClick.current = false;
+    }, 0);
   };
 
   return (
