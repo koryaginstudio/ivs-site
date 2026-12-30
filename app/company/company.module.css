@@ -3,9 +3,9 @@
 .about {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
-  gap: clamp(32px, 5vw, 72px);
+  gap: clamp(40px, 5vw, 88px);
   align-items: start;
-  padding-top: clamp(32px, 4vw, 48px);
+  padding-top: clamp(40px, 5vw, 64px);
 }
 
 .aboutLead {
@@ -15,19 +15,17 @@
   text-wrap: pretty;
 }
 
-/* Цифры: год основания крупно (правка 09.12.2026) */
+/* Цифры: год основания крупно, преимущества — в карточках */
 .aboutFacts {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0;
+  gap: 16px;
   margin: 0;
-  border-top: 1px solid var(--line);
 }
 .aboutFacts > div {
   display: flex;
   flex-direction: column-reverse;
-  gap: 6px;
-  padding: 20px 20px 4px 0;
+  gap: 8px;
 }
 .aboutFacts dt { color: var(--text-muted); font: 500 14px / 1.35 var(--font-sans); }
 .aboutFacts dd {
@@ -39,26 +37,33 @@
 }
 .aboutFacts .aboutYear {
   grid-column: 1 / -1;
+  display: flex;
   flex-direction: row;
   align-items: baseline;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 16px;
-  padding: 8px 0 20px;
-  border-bottom: 1px solid var(--line);
+  padding: 4px 0 8px;
 }
 .aboutFacts .aboutYear dd {
   order: -1;
   color: var(--red_main);
-  font-size: clamp(88px, 10vw, 152px);
+  font-size: clamp(72px, 7vw, 112px);
   font-weight: 700;
-  line-height: 0.9;
-  letter-spacing: -0.06em;
+  line-height: 1;
+  letter-spacing: -0.05em;
 }
 .aboutFacts .aboutYear dt {
   color: var(--Dark_text_elements);
-  font: 600 clamp(16px, 1.3vw, 20px) / 1.2 var(--font-sans);
+  font: 600 clamp(15px, 1.2vw, 18px) / 1.2 var(--font-sans);
   text-transform: uppercase;
   letter-spacing: 0.06em;
+  padding-bottom: 0.12em;
+}
+.aboutStat {
+  padding: 22px 22px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-20);
+  background: var(--white_text_elements, #fff);
 }
 
 /* Видео: скругления держит обёртка — в Safari <video> с border-radius «вылезает» */
@@ -103,7 +108,7 @@
 
 .qualitiesIntro {
   max-width: 28ch;
-  margin: clamp(64px, 7vw, 112px) 0 0;
+  margin: clamp(88px, 9vw, 140px) 0 0;
   font: 600 clamp(26px, 2.6vw, 40px) / 1.15 var(--font-sans);
   letter-spacing: -0.03em;
   text-wrap: balance;
@@ -112,8 +117,8 @@
 .qualities {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-16);
-  margin: clamp(28px, 3vw, 40px) 0 0;
+  gap: clamp(20px, 2vw, 28px);
+  margin: clamp(36px, 4vw, 52px) 0 0;
   padding: 0;
   list-style: none;
 }
@@ -233,9 +238,9 @@
 }
 @media (max-width: 640px) {
   .qualities { grid-template-columns: minmax(0, 1fr); }
-  .aboutFacts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .aboutFacts > div { padding-right: 8px; }
-  .aboutFacts .aboutYear { flex-direction: column-reverse; align-items: flex-start; gap: 4px; }
+  .aboutFacts { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .aboutFacts .aboutYear { flex-direction: column-reverse; align-items: flex-start; gap: 6px; }
+  .aboutFacts .aboutYear dt { padding-bottom: 0; }
 }
 
 /* --- Список партнёров --- */
@@ -472,15 +477,13 @@ a.licenseCard:hover .licenseTitle { color: var(--red_main); }
 /* --- Правки 09.12.2026 (вторая волна) --- */
 /* Левая колонка по высоте равна видео: интро растягивается, цифры прижаты вниз */
 .about { align-items: stretch; }
-.aboutIntro { display: flex; flex-direction: column; justify-content: space-between; gap: 24px; }
+.aboutIntro { display: flex; flex-direction: column; justify-content: space-between; gap: clamp(36px, 4vw, 56px); }
 .aboutIntro .aboutLead { margin: 0; }
 .aboutVideoFrame { align-self: start; }
 @media (min-width: 901px) { .aboutVideoFrame { position: relative; top: auto; align-self: stretch; aspect-ratio: auto; min-height: 100%; } }
-/* 1990 компактнее, подпись примыкает слева к числу */
-.aboutFacts .aboutYear { justify-content: flex-start; align-items: flex-end; gap: 14px; padding: 4px 0 16px; }
-.aboutFacts .aboutYear dd { font-size: clamp(64px, 6.4vw, 96px); }
-.aboutFacts .aboutYear dt { padding-bottom: 0.55em; font-size: 14px; }
-.aboutFacts > div { padding-top: 16px; }
+.aboutFacts .aboutYear { justify-content: flex-start; align-items: baseline; gap: 16px; padding: 8px 0 4px; }
+.aboutFacts .aboutYear dd { font-size: clamp(72px, 6.8vw, 108px); line-height: 1; }
+.aboutFacts .aboutYear dt { padding-bottom: 0.18em; font-size: 14px; }
 /* Звук — только иконка */
 .aboutSound { width: 44px; height: 44px; padding: 0; justify-content: center; }
 /* Финал: всё в одну колонку, кнопка снизу */

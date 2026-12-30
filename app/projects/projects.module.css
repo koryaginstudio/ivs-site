@@ -411,6 +411,17 @@
   }
 }
 
+.pageReviews {
+  max-width: none;
+  width: 100%;
+}
+@media (min-width: 1920px) {
+  .pageReviews { --gutter: 64px; }
+}
+@media (min-width: 2560px) {
+  .pageReviews { --gutter: 80px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .breadcrumbs a,
   .filterButton,

@@ -20,7 +20,7 @@ export async function News({ title = "Новости и мероприятия",
       <NewsCarousel count={items.length}>
         {items.map((n) => (
           <li key={n.slug}>
-            <a href={feedItemHref(n)} className={s.newsCard}>
+            <a href={feedItemHref(n)} className={s.newsCard} draggable={false}>
               {n.image ? <NewsPhoto src={n.image} alt="" size="card" className={s.newsMedia} /> : <span className={s.newsMedia} />}
               <span className={s.newsMeta}>
                 <span className={s.newsKind}>{kindLabel[n.kind]}</span>

@@ -3375,6 +3375,29 @@
   margin: -48px calc(-1 * var(--carousel-shadow-inline)) -88px;
   padding: 48px var(--carousel-shadow-inline) 88px;
 }
+.projGrid.projectCarousel,
+.newsGrid.newsCarousel {
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.projGrid.projectCarousel[data-dragging],
+.newsGrid.newsCarousel[data-dragging] {
+  cursor: grabbing;
+  scroll-snap-type: none;
+}
+.projGrid.projectCarousel[data-dragging] .projCard,
+.newsGrid.newsCarousel[data-dragging] .newsCard {
+  transform: none;
+  box-shadow: none;
+  pointer-events: none;
+}
+.projGrid.projectCarousel a,
+.newsGrid.newsCarousel a,
+.projGrid.projectCarousel img,
+.newsGrid.newsCarousel img {
+  -webkit-user-drag: none;
+}
 .projGrid.projectCarousel { grid-template-rows: repeat(2, auto); }
 .newsGrid.newsCarousel { --visible-cards: 4; grid-template-rows: auto; }
 .newsGrid.newsCarousel[data-count="1"] { --visible-cards: 1; grid-template-columns: none; }

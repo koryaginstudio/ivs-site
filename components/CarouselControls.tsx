@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import s from "../app/home.module.css";
+import { useDragScroll } from "./useDragScroll";
 
 function Arrow({ direction }: { direction: "left" | "right" }) {
   return (
@@ -50,8 +51,9 @@ export function CarouselControls({ trackRef, resetKey }: { trackRef: RefObject<H
 
 export function NewsCarousel({ children, count }: { children: ReactNode; count: number }) {
   const trackRef = useRef<HTMLUListElement>(null);
+  const drag = useDragScroll(trackRef);
   return <>
-    <ul className={`${s.newsGrid} ${s.newsCarousel}`} data-count={count} ref={trackRef} tabIndex={0} aria-label="Новости и мероприятия, прокручиваемая лента">{children}</ul>
+    <ul className={`${s.newsGrid} ${s.newsCarousel}`} data-count={count} ref={trackRef} tabIndex={0} aria-label="Новости и мероприятия, прокручиваемая лента" {...drag}>{children}</ul>
     <CarouselControls trackRef={trackRef} resetKey={count} />
   </>;
 }

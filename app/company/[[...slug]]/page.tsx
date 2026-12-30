@@ -191,12 +191,12 @@ async function AboutCompany({ label }: { label: string }) {
             <dt>{fieldValue(intro, "yearLabel", aboutPage.founded.label)}</dt>
             <dd>{year}</dd>
           </div>
-          <div>
+          <div className={c.aboutStat}>
             <dt>{fieldValue(intro, "marketLabel", "на рынке ИТ")}</dt>
             <dd>{years} лет</dd>
           </div>
           {[1, 2].map((index) => (
-            <div key={index}>
+            <div key={index} className={c.aboutStat}>
               <dt>{fieldValue(intro, `stat${index}Label`, about.numbers[index - 1]?.label ?? "")}</dt>
               <dd>{fieldValue(intro, `stat${index}Value`, about.numbers[index - 1]?.value ?? "")}</dd>
             </div>
@@ -319,7 +319,7 @@ export default async function CompanyPage({ params }: Props) {
     <>
       <Header />
       <main>
-        <article className={s.page}>
+        <article className={slug === "reviews" ? `${s.page} ${s.pageReviews}` : s.page}>
           <Breadcrumbs trail={[{ label: menuLabel, href: "/company/" }, { label: title }]} />
           <header className={s.head}><h1>{title}</h1></header>
         </article>

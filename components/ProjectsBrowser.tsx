@@ -8,6 +8,7 @@ import { htmlToPlainText } from "@/lib/rich-text";
 import s from "../app/home.module.css";
 
 import { CarouselControls } from "./CarouselControls";
+import { useDragScroll } from "./useDragScroll";
 
 // Иконки отраслей в выпадающем списке — те же 3D-картинки, что в блоке «Отрасли»
 const iconFile: Record<string, string> = { government: "government-large-flag" };
@@ -182,6 +183,7 @@ export function ProjectsBrowser({
   const pinCancel = useRef<(() => void) | null>(null);
   const timers = useRef<number[]>([]);
 
+  const drag = useDragScroll(gridRef);
   const selectedIndustry = industries.find((item) => item.slug === industry);
   const industryNodes = useMemo<DropOption[]>(() => {
     const pool = projects.filter((project) => inCompetency(project, competency));
@@ -302,12 +304,12 @@ export function ProjectsBrowser({
 
       <div ref={stageRef} className={s.projStage} data-phase={phase}>
         {shown.length ? (
-          <ul ref={gridRef} className={`${s.projGrid} ${s.projectCarousel}`} tabIndex={0} aria-label="Проекты, прокручиваемая лента">
+          <ul ref={gridRef} className={`${s.projGrid} ${s.projectCarousel}`} tabIndex={0} aria-label="Проекты, прокручиваемая лента" {...drag}>
             {shown.map((project, index) => {
               const description = project.description ? htmlToPlainText(project.description) : "";
               return (
                 <li key={project.slug} style={{ "--i": index } as React.CSSProperties}>
-                  <a href={"/projects/" + project.slug + "/"} className={s.projCard}>
+                  <a href={"/projects/" + project.slug + "/"} className={s.projCard} draggable={false}>
                     <span className={s.projMedia}>
                       {project.image ? <CoverPhoto src={project.image} alt="" size="card" /> : null}
                     </span>
