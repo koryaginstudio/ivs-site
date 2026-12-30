@@ -24,7 +24,11 @@ export function NewsPhoto({ src, alt, size = "card", loading = "lazy", className
   return (
     <span
       className={className}
-      style={ratio ? ({ "--news-photo-ratio": ratio } as CSSProperties) : undefined}
+      style={ratio ? ({
+        "--news-photo-ratio": ratio,
+        "--news-photo-w": ratio.split(" / ")[0],
+        "--news-photo-h": ratio.split(" / ")[1],
+      } as CSSProperties) : undefined}
       data-ready={ratio ? "true" : undefined}
       aria-hidden={hidden || undefined}
     >
