@@ -33,6 +33,8 @@ export default async function EventPage({ params }: Props) {
   const full = Boolean(event.about?.length || event.program?.length || event.photos?.length);
   const copy = (await getSitePage("news"))?.blocks.find((block) => block.id === "event");
   const slides = photoSlides(event.cover, event.photos);
+  const photosTitle = fieldValue(copy, "photos", "Фотоотчёт");
+  const programTitle = fieldValue(copy, "program", "Программа");
   const formCopy = {
     lastName: fieldValue(copy, "lastName", "Фамилия"),
     firstName: fieldValue(copy, "firstName", "Имя"),
@@ -99,15 +101,9 @@ export default async function EventPage({ params }: Props) {
                 {event.about.map((text, index) => <p key={`${index}-${text}`}>{text || "\u00a0"}</p>)}
               </section>
             ) : null}
-            {event.photos?.length ? (
-              <section className={s.gallery} aria-label={fieldValue(copy, "photos", "Фотоотчёт")}>
-                <h2>{fieldValue(copy, "photos", "Фотоотчёт")}</h2>
-                <PhotoStrip className={s.galleryStrip} />
-              </section>
-            ) : null}
-            {event.program?.length ? (
+            {!event.photos?.length && event.program?.length ? (
               <section>
-                <h2 style={{ marginTop: event.about?.length || event.photos?.length ? 48 : 0 }}>{fieldValue(copy, "program", "Программа")}</h2>
+                <h2 style={{ marginTop: event.about?.length ? 48 : 0 }}>{programTitle}</h2>
                 <ol className={s.program}>
                   {event.program.map((item) => (
                     <li key={item.time + item.title}>
@@ -121,7 +117,7 @@ export default async function EventPage({ params }: Props) {
                 </ol>
               </section>
             ) : null}
-            {!full && (event.sourceUrl || event.externalUrl) && (
+            {!event.photos?.length && !full && (event.sourceUrl || event.externalUrl) && (
               <section className={s.about}>
                 <p>{fieldValue(copy, "external", "Программа и итоги мероприятия опубликованы на его странице.")}</p>
                 <a className={s.source} href={event.sourceUrl || event.externalUrl} target="_blank" rel="noopener noreferrer">{fieldValue(copy, "externalLink", "Страница мероприятия ↗")}</a>
@@ -137,6 +133,37 @@ export default async function EventPage({ params }: Props) {
             </dl>
           </aside>
         </div>
+
+        {event.photos?.length ? (
+          <section className={s.gallery} aria-label={photosTitle}>
+            <h2>{photosTitle}</h2>
+            <PhotoStrip className={s.galleryStrip} />
+          </section>
+        ) : null}
+
+        {event.photos?.length && event.program?.length ? (
+          <section className={s.programAfter}>
+            <h2>{programTitle}</h2>
+            <ol className={s.program}>
+              {event.program.map((item) => (
+                <li key={item.time + item.title}>
+                  <time>{item.time}</time>
+                  <div>
+                    <strong>{item.title}</strong>
+                    {item.speakers?.map((speaker) => <span key={speaker}>{speaker}</span>)}
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ) : null}
+
+        {event.photos?.length && !full && (event.sourceUrl || event.externalUrl) ? (
+          <section className={s.about}>
+            <p>{fieldValue(copy, "external", "Программа и итоги мероприятия опубликованы на его странице.")}</p>
+            <a className={s.source} href={event.sourceUrl || event.externalUrl} target="_blank" rel="noopener noreferrer">{fieldValue(copy, "externalLink", "Страница мероприятия ↗")}</a>
+          </section>
+        ) : null}
 
         {!upcoming && (
           <section className={s.invite} aria-labelledby="event-next">

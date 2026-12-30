@@ -149,14 +149,36 @@ export function PhotoOpen({
   );
 }
 
+function visiblePhotoIndex(node: HTMLUListElement) {
+  const slides = [...node.children] as HTMLElement[];
+  if (!slides.length) return 0;
+  if (node.scrollLeft >= node.scrollWidth - node.clientWidth - 2) return slides.length - 1;
+  const marker = node.scrollLeft + Math.min(48, node.clientWidth * 0.12);
+  let current = 0;
+  for (let index = 0; index < slides.length; index += 1) {
+    if (slides[index].offsetLeft <= marker) current = index;
+    else break;
+  }
+  return current;
+}
+
 export function PhotoStrip({ className }: { className?: string }) {
   const viewer = useContext(PhotoContext);
   const track = useRef<HTMLUListElement>(null);
   const [edges, setEdges] = useState({ start: true, end: true });
   const [scrollable, setScrollable] = useState(false);
-  const drag = useRef<{ x: number; scroll: number; moved: boolean } | null>(null);
+  const [current, setCurrent] = useState(0);
+  const drag = useRef<{ x: number; scroll: number; moved: boolean; pointerId: number } | null>(null);
   const suppressOpen = useRef(false);
+  const animationFrame = useRef<number | null>(null);
   const [dragging, setDragging] = useState(false);
+
+  const stopAnimation = () => {
+    if (animationFrame.current !== null) {
+      cancelAnimationFrame(animationFrame.current);
+      animationFrame.current = null;
+    }
+  };
 
   const sync = () => {
     const node = track.current;
@@ -167,6 +189,7 @@ export function PhotoStrip({ className }: { className?: string }) {
       start: node.scrollLeft < 2,
       end: !overflow || node.scrollLeft >= node.scrollWidth - node.clientWidth - 2,
     });
+    setCurrent(visiblePhotoIndex(node));
   };
 
   useEffect(() => {
@@ -179,27 +202,60 @@ export function PhotoStrip({ className }: { className?: string }) {
     return () => {
       observer.disconnect();
       node.removeEventListener("scroll", sync);
+      stopAnimation();
     };
   }, [viewer?.photos.length]);
 
   if (!viewer?.photos.length) return null;
 
+  const animateScroll = (target: number) => {
+    const node = track.current;
+    if (!node) return;
+    stopAnimation();
+    const start = node.scrollLeft;
+    const end = Math.max(0, Math.min(target, node.scrollWidth - node.clientWidth));
+    if (reduceMotion() || Math.abs(end - start) < 1) {
+      node.scrollLeft = end;
+      sync();
+      return;
+    }
+    const startedAt = performance.now();
+    const duration = 640;
+    const tick = (now: number) => {
+      const progress = Math.min((now - startedAt) / duration, 1);
+      const eased = 1 - (1 - progress) ** 3;
+      node.scrollLeft = start + (end - start) * eased;
+      if (progress < 1) animationFrame.current = requestAnimationFrame(tick);
+      else {
+        animationFrame.current = null;
+        sync();
+      }
+    };
+    animationFrame.current = requestAnimationFrame(tick);
+  };
+
   const move = (direction: number) => {
     const node = track.current;
     if (!node) return;
-    node.scrollBy({
-      left: direction * Math.max(node.clientWidth * 0.75, 220),
-      behavior: reduceMotion() ? "instant" : "smooth",
-    });
+    const slides = [...node.children] as HTMLElement[];
+    const next = Math.max(0, Math.min(visiblePhotoIndex(node) + direction, slides.length - 1));
+    const slide = slides[next];
+    animateScroll(slide ? slide.offsetLeft : node.scrollLeft + direction * Math.max(node.clientWidth * 0.75, 220));
   };
 
   const onPointerDown = (event: React.PointerEvent<HTMLUListElement>) => {
     if (event.button !== 0 || event.pointerType === "touch") return;
     const node = track.current;
     if (!node) return;
-    drag.current = { x: event.clientX, scroll: node.scrollLeft, moved: false };
-    node.setPointerCapture(event.pointerId);
-    setDragging(true);
+    stopAnimation();
+    drag.current = { x: event.clientX, scroll: node.scrollLeft, moved: false, pointerId: event.pointerId };
+    const finish = (up: PointerEvent) => {
+      window.removeEventListener("pointerup", finish);
+      window.removeEventListener("pointercancel", finish);
+      endDrag(up);
+    };
+    window.addEventListener("pointerup", finish);
+    window.addEventListener("pointercancel", finish);
   };
 
   const onPointerMove = (event: React.PointerEvent<HTMLUListElement>) => {
@@ -207,22 +263,34 @@ export function PhotoStrip({ className }: { className?: string }) {
     const node = track.current;
     if (!state || !node) return;
     const delta = event.clientX - state.x;
-    if (Math.abs(delta) > 4) state.moved = true;
-    node.scrollLeft = state.scroll - delta;
+    if (!state.moved && Math.abs(delta) > 6) {
+      state.moved = true;
+      setDragging(true);
+      try {
+        node.setPointerCapture(state.pointerId);
+      } catch {
+        // Синтетические события без активного указателя продолжают жест, пока курсор над лентой.
+      }
+    }
+    if (state.moved) node.scrollLeft = state.scroll - delta;
   };
 
-  const endDrag = (event: React.PointerEvent<HTMLUListElement>) => {
+  const endDrag = (event: { pointerId: number }) => {
     const node = track.current;
-    if (!node?.hasPointerCapture(event.pointerId)) return;
-    node.releasePointerCapture(event.pointerId);
-    if (drag.current?.moved) suppressOpen.current = true;
+    const state = drag.current;
+    if (!state) return;
+    if (node?.hasPointerCapture(event.pointerId)) node.releasePointerCapture(event.pointerId);
+    if (state.moved) {
+      suppressOpen.current = true;
+      window.setTimeout(() => { suppressOpen.current = false; }, 80);
+    }
     drag.current = null;
     setDragging(false);
     sync();
-    window.setTimeout(() => { suppressOpen.current = false; }, 0);
   };
 
   const showNav = viewer.photos.length > 1;
+  const total = viewer.photos.length;
 
   return (
     <div className={`${s.strip} ${className || ""}`}>
@@ -239,23 +307,26 @@ export function PhotoStrip({ className }: { className?: string }) {
         {viewer.photos.map((src, index) => (
           <li key={src} className={s.slide}>
             <PhotoOpen index={index} className={s.slideOpen} suppressOpenRef={suppressOpen}>
-              <ResponsivePhoto src={src} alt="" size="half" fit="contain" onLoad={sync} />
+              <ResponsivePhoto src={src} alt="" size="full" fit="contain" onLoad={sync} />
             </PhotoOpen>
           </li>
         ))}
       </ul>
       {showNav ? (
-        <div className={s.stripNav} data-scrollable={scrollable || undefined}>
-          <button type="button" className={s.stripArrow} disabled={!scrollable || edges.start} aria-label="Предыдущие фото" onClick={() => move(-1)}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M19 12H5m6-6-6 6 6 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </button>
-          <button type="button" className={s.stripArrow} disabled={!scrollable || edges.end} aria-label="Следующие фото" onClick={() => move(1)}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </button>
+        <div className={s.stripBar}>
+          <p className={s.stripCount} aria-live="polite">{current + 1} / {total}</p>
+          <div className={s.stripNav} data-scrollable={scrollable || undefined}>
+            <button type="button" className={s.stripArrow} disabled={!scrollable || edges.start} aria-label="Предыдущие фото" onClick={() => move(-1)}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M19 12H5m6-6-6 6 6 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+            <button type="button" className={s.stripArrow} disabled={!scrollable || edges.end} aria-label="Следующие фото" onClick={() => move(1)}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+          </div>
         </div>
       ) : null}
     </div>

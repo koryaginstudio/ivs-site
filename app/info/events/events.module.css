@@ -70,9 +70,23 @@
 }
 @media (prefers-reduced-motion: reduce) { .card, .cover img { transition: none; } }
 
-/* Фотоотчёт (правка 09.12.2026) */
-.gallery { margin-top: 48px; }
+/* Фотоотчёт: лента на всю ширину экрана, кадры без обрезки */
+.gallery {
+  margin-top: 48px;
+  width: 100vw;
+  max-width: 100vw;
+  margin-left: calc(50% - 50vw);
+  padding-inline: max(var(--gutter, 16px), calc((100vw - var(--container, 1440px)) / 2 + var(--gutter, 16px)));
+  box-sizing: border-box;
+}
+.gallery h2,
+.programAfter h2 {
+  margin: 0 0 20px;
+  font: 600 clamp(24px, 2.2vw, 32px)/1.2 var(--font-sans);
+  letter-spacing: -0.02em;
+}
 .galleryStrip { margin-top: 20px; }
+.programAfter { padding-top: clamp(32px, 4vw, 48px); }
 .galleryList { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); align-items: start; gap: 10px; margin: 20px 0 0; padding: 0; list-style: none; }
 .galleryOpen { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; cursor: zoom-in; text-align: left; }
 .galleryMedia { display: block; width: 100%; aspect-ratio: var(--news-photo-ratio, 3 / 2); overflow: hidden; border-radius: 14px; background: #f1efef; }

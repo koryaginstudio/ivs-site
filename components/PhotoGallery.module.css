@@ -22,22 +22,23 @@
 .slider {
   display: flex;
   align-items: stretch;
-  gap: 10px;
-  height: clamp(168px, 22vw, 280px);
+  gap: 12px;
+  height: clamp(240px, 36vw, 480px);
   margin: 0;
   padding: 0 0 4px;
   overflow-x: auto;
   list-style: none;
-  scroll-snap-type: x proximity;
+  scroll-snap-type: none;
+  scroll-behavior: auto;
   scrollbar-width: none;
   cursor: grab;
   touch-action: pan-x;
   user-select: none;
+  overscroll-behavior-x: contain;
 }
 
 .slider[data-dragging] {
   cursor: grabbing;
-  scroll-snap-type: none;
 }
 
 .slider::-webkit-scrollbar {
@@ -47,14 +48,13 @@
 .slide {
   flex: 0 0 auto;
   height: 100%;
-  scroll-snap-align: start;
 }
 
 .slide img {
   display: block;
   height: 100%;
   width: auto;
-  max-width: min(72vw, 640px);
+  max-width: min(88vw, 980px);
   object-fit: contain;
   object-position: center;
   border-radius: 16px;
@@ -62,11 +62,26 @@
   pointer-events: none;
 }
 
+.stripBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 14px;
+}
+
+.stripCount {
+  margin: 0;
+  color: var(--text-muted, #5c5a5a);
+  font: 500 14px/1.4 var(--font-sans, inherit);
+  letter-spacing: 0.04em;
+}
+
 .stripNav {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
-  margin-top: 14px;
+  margin-left: auto;
 }
 
 .stripArrow {
@@ -214,7 +229,8 @@
   .prev { left: 8px; }
   .next { right: 8px; }
   .stage img { max-height: calc(100vh - 120px); border-radius: 12px; }
-  .slider { height: 188px; }
+  .slider { height: 220px; }
+  .slide img { max-width: 86vw; }
   .slide img { border-radius: 12px; }
 }
 
