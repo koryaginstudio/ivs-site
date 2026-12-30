@@ -7,7 +7,8 @@ import a from "@/app/admin/admin.module.css";
 const KEY = "ivs-admin-save";
 const EVENT = "ivs-admin-save";
 
-export type SaveKind = "save" | "delete" | "copy" | "order";
+export type SaveKind = "save" | "delete" | "copy" | "order" | "upload";
+export const UPLOAD_DISMISS = "ivs-admin-upload-dismiss";
 type Phase = "loading" | "ok" | "error";
 type View = { phase: Phase; kind: SaveKind; message: string };
 type Stored = View & { at: number };
@@ -17,6 +18,7 @@ const loadingText: Record<SaveKind, string> = {
   delete: "Удаляем…",
   copy: "Создаём копию…",
   order: "Сохраняем порядок…",
+  upload: "Загружаем файл…",
 };
 
 const okText: Record<SaveKind, string> = {
@@ -24,6 +26,7 @@ const okText: Record<SaveKind, string> = {
   delete: "Запись удалена",
   copy: "Копия создана",
   order: "Порядок сохранён",
+  upload: "Файл загружен",
 };
 
 function readStored(): Stored | null {
@@ -49,10 +52,23 @@ function emit(view: View) {
   window.dispatchEvent(new CustomEvent(EVENT, { detail: view }));
 }
 
-export function beginAdminSave(kind: SaveKind = "save") {
-  const view = { phase: "loading" as const, kind, message: loadingText[kind] };
+export function beginAdminSave(kind: SaveKind = "save", message?: string) {
+  const view = { phase: "loading" as const, kind, message: message || loadingText[kind] };
   writeStored(view);
   emit(view);
+}
+
+export function finishAdminUpload(result: { ok: boolean; message?: string }) {
+  if (result.ok) {
+    clearStored();
+    window.dispatchEvent(new CustomEvent(EVENT, { detail: null }));
+    return;
+  }
+  finishAdminSave({
+    ok: false,
+    kind: "upload",
+    message: result.message || "Не удалось загрузить файл. Проверьте соединение и попробуйте ещё раз.",
+  });
 }
 
 export function finishAdminSave(result: { ok: boolean; message?: string; kind?: SaveKind }) {
@@ -72,7 +88,7 @@ function clearStored() {
 
 function kindFromForm(form: HTMLFormElement): SaveKind {
   const marked = form.getAttribute("data-admin-save");
-  if (marked === "delete" || marked === "copy" || marked === "order" || marked === "save") return marked;
+  if (marked === "delete" || marked === "copy" || marked === "order" || marked === "save" || marked === "upload") return marked;
   const operation = (form.elements.namedItem("operation") as HTMLInputElement | null)?.value;
   return operation === "remove" ? "delete" : "save";
 }
@@ -93,7 +109,12 @@ function SaveOverlayInner() {
   const close = useCallback(() => {
     window.clearTimeout(closeTimer.current);
     clearStored();
-    setView(null);
+    setView((current) => {
+      if (current?.kind === "upload" && current.phase === "error") {
+        window.dispatchEvent(new CustomEvent(UPLOAD_DISMISS));
+      }
+      return null;
+    });
   }, []);
 
   const show = useCallback((next: View) => {
@@ -108,7 +129,16 @@ function SaveOverlayInner() {
   }, []);
 
   useEffect(() => {
-    const onEvent = (event: Event) => show((event as CustomEvent<View>).detail);
+    const onEvent = (event: Event) => {
+      const detail = (event as CustomEvent<View | null>).detail;
+      if (detail === null) {
+        window.clearTimeout(closeTimer.current);
+        clearStored();
+        setView(null);
+        return;
+      }
+      show(detail);
+    };
     const onSubmit = (event: Event) => {
       const form = event.target;
       if (!(form instanceof HTMLFormElement) || shouldSkip(form)) return;
@@ -162,7 +192,7 @@ function SaveOverlayInner() {
   }, [pathname, searchParams]);
 
   useEffect(() => {
-    if (view?.phase !== "loading") return;
+    if (view?.phase !== "loading" || view.kind === "upload") return;
     const timer = window.setTimeout(() => {
       if (readStored()?.phase === "loading") {
         const kind = readStored()?.kind ?? "save";
@@ -210,7 +240,13 @@ function SaveOverlayInner() {
           </span>
         )}
         <strong id="admin-save-title">{title}</strong>
-        <p id="admin-save-text">{view.phase === "loading" ? "Подождите, изменения записываются." : view.message}</p>
+        <p id="admin-save-text">
+          {view.phase === "loading"
+            ? view.kind === "upload"
+              ? "Дождитесь окончания загрузки, затем сохраните карточку."
+              : "Подождите, изменения записываются."
+            : view.message}
+        </p>
         {view.phase !== "loading" && (
           <button ref={closeButton} type="button" className={`${a.btn} ${a.btnPrimary}`} onClick={close}>
             Закрыть

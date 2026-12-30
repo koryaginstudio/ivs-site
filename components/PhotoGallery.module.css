@@ -22,14 +22,22 @@
 .slider {
   display: flex;
   align-items: stretch;
-  gap: 12px;
-  height: clamp(260px, 42vw, 520px);
+  gap: 10px;
+  height: clamp(180px, 24vw, 340px);
   margin: 0;
   padding: 0 0 4px;
   overflow-x: auto;
   list-style: none;
-  scroll-snap-type: x mandatory;
+  scroll-snap-type: x proximity;
   scrollbar-width: none;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.slider[data-dragging] {
+  cursor: grabbing;
+  scroll-snap-type: none;
 }
 
 .slider::-webkit-scrollbar {
@@ -46,10 +54,12 @@
   display: block;
   height: 100%;
   width: auto;
-  max-width: min(86vw, 980px);
+  max-width: min(72vw, 640px);
   object-fit: contain;
+  object-position: center;
   border-radius: 16px;
   background: var(--surface-200, #f4f4f4);
+  pointer-events: none;
 }
 
 .stripNav {
@@ -204,7 +214,7 @@
   .prev { left: 8px; }
   .next { right: 8px; }
   .stage img { max-height: calc(100vh - 120px); border-radius: 12px; }
-  .slider { height: 240px; }
+  .slider { height: 200px; }
   .slide img { border-radius: 12px; }
 }
 

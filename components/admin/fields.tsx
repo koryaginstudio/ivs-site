@@ -5,7 +5,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Option, RowColumn } from "@/lib/admin/collections";
 import a from "@/app/admin/admin.module.css";
-import { uploadAdminFile } from "./upload-file";
+import { beginAdminSave, finishAdminUpload, UPLOAD_DISMISS } from "./SaveOverlay";
+import { uploadAdminFile, uploadErrorMessage } from "./upload-file";
 import { canCropFile, useImageCrop } from "./ImageCrop";
 import { uploadAccept, type UploadKind } from "@/lib/admin/media-policy";
 
@@ -207,6 +208,12 @@ export function ImageUpload({ name, value: initial, accept = "image", folder }: 
   const types = uploadAccept(accept);
   const crop = useImageCrop();
 
+  useEffect(() => {
+    const dismiss = () => setError("");
+    window.addEventListener(UPLOAD_DISMISS, dismiss);
+    return () => window.removeEventListener(UPLOAD_DISMISS, dismiss);
+  }, []);
+
   const take = async (files: FileList | null) => {
     const file = files?.[0];
     if (!file || busy.current) return;
@@ -216,11 +223,15 @@ export function ImageUpload({ name, value: initial, accept = "image", folder }: 
     try {
       const prepared = accept === "image" && canCropFile(file) ? await crop.ask(file, "Обрезать обложку") : file;
       if (!prepared) return;
+      beginAdminSave("upload");
       const url = await uploadAdminFile(prepared, folder, accept);
       setValue(url);
       setUploadedName(prepared.name);
+      finishAdminUpload({ ok: true });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Не удалось загрузить файл");
+      const message = uploadErrorMessage(err);
+      setError(message);
+      finishAdminUpload({ ok: false, message });
     } finally {
       busy.current = false;
       setPending(false);
@@ -253,8 +264,7 @@ export function ImageUpload({ name, value: initial, accept = "image", folder }: 
     >
       <input type="hidden" name={name} value={value} />
       <input ref={input} type="file" accept={types} hidden disabled={pending} onChange={(event) => take(event.target.files)} />
-      {pending && !crop.view && <p role="status">Загружаем файл…</p>}
-      {error && <p role="alert">{error} <button type="button" onClick={() => setError("")}>Оставить прежний файл</button></p>}
+      {error ? <p className={a.srOnly} role="alert">{error}</p> : null}
       {src ? (
         <div className={a.uploadPreview}>
           {video ? <video src={src} muted loop autoPlay playsInline /> : pdf ? <span className={a.uploadDoc}>PDF</span> : <img src={src} alt="" />}
@@ -291,6 +301,12 @@ export function Gallery({ name, value: initial, folder }: { name: string; value?
   const empty = kept.length === 0;
   const crop = useImageCrop();
 
+  useEffect(() => {
+    const dismiss = () => setError("");
+    window.addEventListener(UPLOAD_DISMISS, dismiss);
+    return () => window.removeEventListener(UPLOAD_DISMISS, dismiss);
+  }, []);
+
   const add = async (files: FileList | null) => {
     if (!files?.length || busy.current) return;
     const picked = Array.from(files);
@@ -301,18 +317,29 @@ export function Gallery({ name, value: initial, folder }: { name: string; value?
     try {
       for (let i = 0; i < picked.length; i++) {
         const file = picked[i];
-        setProgress(`Фото ${i + 1} из ${picked.length}: ${file.name}`);
+        const status = `Фото ${i + 1} из ${picked.length}: ${file.name}`;
+        setProgress(status);
         try {
           const prepared = canCropFile(file) ? await crop.ask(file, `Обрезать фото ${i + 1} из ${picked.length}`) : file;
           if (!prepared) continue;
+          beginAdminSave("upload", status);
           const url = await uploadAdminFile(prepared, folder, "image");
           setKept(prev => [...prev, url]);
-        } catch (err) { failures.push(err instanceof Error ? err.message : file.name); }
+        } catch (err) {
+          failures.push(uploadErrorMessage(err));
+        }
       }
-      setError(failures.join("; "));
+      if (failures.length) {
+        const message = failures.length === 1
+          ? failures[0]
+          : `Не удалось загрузить ${failures.length} файлов. Проверьте соединение и попробуйте ещё раз.`;
+        setError(message);
+        finishAdminUpload({ ok: false, message });
+      } else finishAdminUpload({ ok: true });
     } finally {
       busy.current = false;
       setPending(false);
+      setProgress("");
       if (input.current) input.current.value = "";
     }
   };
@@ -344,8 +371,7 @@ export function Gallery({ name, value: initial, folder }: { name: string; value?
           event.target.value = "";
         }}
       />
-      {pending && !crop.view && <p role="status">{progress}</p>}
-      {error && <p role="alert">{error} <button type="button" onClick={() => setError("")}>Продолжить без этих файлов</button></p>}
+      {error ? <p className={a.srOnly} role="alert">{error}</p> : null}
       {empty && (
         <button type="button" className={a.galleryEmpty} disabled={pending} onClick={openPicker}>
           <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" /></svg>

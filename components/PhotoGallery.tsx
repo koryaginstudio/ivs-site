@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useId, useRef, useState, type CSSProperties, type MutableRefObject, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { NewsPhoto } from "@/components/NewsPhoto";
 import { ResponsivePhoto } from "@/components/ResponsivePhoto";
@@ -124,11 +124,13 @@ export function PhotoOpen({
   className,
   children,
   label,
+  suppressOpenRef,
 }: {
   index: number;
   className?: string;
   children: ReactNode;
   label?: string;
+  suppressOpenRef?: MutableRefObject<boolean>;
 }) {
   const viewer = useContext(PhotoContext);
   if (!viewer?.photos[index]) return <>{children}</>;
@@ -137,7 +139,10 @@ export function PhotoOpen({
       type="button"
       className={className || s.open}
       aria-label={label || `${viewer.label}: открыть фото ${index + 1} из ${viewer.photos.length}`}
-      onClick={() => viewer.open(index)}
+      onClick={() => {
+        if (suppressOpenRef?.current) return;
+        viewer.open(index);
+      }}
     >
       {children}
     </button>
@@ -148,14 +153,25 @@ export function PhotoStrip({ className }: { className?: string }) {
   const viewer = useContext(PhotoContext);
   const track = useRef<HTMLUListElement>(null);
   const [edges, setEdges] = useState({ start: true, end: true });
+  const [scrollable, setScrollable] = useState(false);
+  const drag = useRef<{ x: number; scroll: number; moved: boolean } | null>(null);
+  const suppressOpen = useRef(false);
+  const [dragging, setDragging] = useState(false);
+
+  const sync = () => {
+    const node = track.current;
+    if (!node) return;
+    const overflow = node.scrollWidth - node.clientWidth > 2;
+    setScrollable(overflow);
+    setEdges({
+      start: node.scrollLeft < 2,
+      end: !overflow || node.scrollLeft >= node.scrollWidth - node.clientWidth - 2,
+    });
+  };
 
   useEffect(() => {
     const node = track.current;
     if (!node) return;
-    const sync = () => setEdges({
-      start: node.scrollLeft < 2,
-      end: node.scrollLeft >= node.scrollWidth - node.clientWidth - 2,
-    });
     const observer = new ResizeObserver(sync);
     observer.observe(node);
     node.addEventListener("scroll", sync, { passive: true });
@@ -172,36 +188,76 @@ export function PhotoStrip({ className }: { className?: string }) {
     const node = track.current;
     if (!node) return;
     node.scrollBy({
-      left: direction * Math.max(node.clientWidth * 0.8, 240),
+      left: direction * Math.max(node.clientWidth * 0.75, 220),
       behavior: reduceMotion() ? "instant" : "smooth",
     });
   };
 
+  const onPointerDown = (event: React.PointerEvent<HTMLUListElement>) => {
+    if (event.button !== 0) return;
+    const node = track.current;
+    if (!node) return;
+    drag.current = { x: event.clientX, scroll: node.scrollLeft, moved: false };
+    node.setPointerCapture(event.pointerId);
+    setDragging(true);
+  };
+
+  const onPointerMove = (event: React.PointerEvent<HTMLUListElement>) => {
+    const state = drag.current;
+    const node = track.current;
+    if (!state || !node) return;
+    const delta = event.clientX - state.x;
+    if (Math.abs(delta) > 4) state.moved = true;
+    node.scrollLeft = state.scroll - delta;
+  };
+
+  const endDrag = (event: React.PointerEvent<HTMLUListElement>) => {
+    const node = track.current;
+    if (!node?.hasPointerCapture(event.pointerId)) return;
+    node.releasePointerCapture(event.pointerId);
+    if (drag.current?.moved) suppressOpen.current = true;
+    drag.current = null;
+    setDragging(false);
+    sync();
+    window.setTimeout(() => { suppressOpen.current = false; }, 0);
+  };
+
+  const showNav = viewer.photos.length > 1;
+
   return (
     <div className={`${s.strip} ${className || ""}`}>
-      <ul ref={track} className={s.slider} aria-label={viewer.label}>
+      <ul
+        ref={track}
+        className={s.slider}
+        data-dragging={dragging || undefined}
+        aria-label={viewer.label}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+      >
         {viewer.photos.map((src, index) => (
           <li key={src} className={s.slide}>
-            <PhotoOpen index={index} className={s.slideOpen}>
-              <ResponsivePhoto src={src} alt="" size="half" />
+            <PhotoOpen index={index} className={s.slideOpen} suppressOpenRef={suppressOpen}>
+              <ResponsivePhoto src={src} alt="" size="half" fit="contain" onLoad={sync} />
             </PhotoOpen>
           </li>
         ))}
       </ul>
-      {edges.start && edges.end ? null : (
-        <div className={s.stripNav}>
-          <button type="button" className={s.stripArrow} disabled={edges.start} aria-label="Предыдущие фото" onClick={() => move(-1)}>
+      {showNav ? (
+        <div className={s.stripNav} data-scrollable={scrollable || undefined}>
+          <button type="button" className={s.stripArrow} disabled={!scrollable || edges.start} aria-label="Предыдущие фото" onClick={() => move(-1)}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="m15 18-6-6 6-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </button>
-          <button type="button" className={s.stripArrow} disabled={edges.end} aria-label="Следующие фото" onClick={() => move(1)}>
+          <button type="button" className={s.stripArrow} disabled={!scrollable || edges.end} aria-label="Следующие фото" onClick={() => move(1)}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="m9 6 6 6-6 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </button>
         </div>
-      )}
+      ) : null}
     </div>
   );
 }

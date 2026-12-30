@@ -33,14 +33,12 @@ export default async function PanelLayout({ children }: { children: React.ReactN
             {collections.filter((col) => col.group === group && !col.hidden).map((col) => (
               <SideLink key={col.key} href={`/admin/${col.key}`} icon={col.icon} label={col.title} />
             ))}
+            {group === "Структура" ? <SideLink href="/admin/builder" icon="layers" label="Разделы" /> : null}
             {group === "Контент" ? <SideLink href="/admin/requests" icon="mail" label="Заявки с сайта" /> : null}
             {group === "Компания" ? <SideLink href="/admin/resumes" icon="user" label="Резюме" /> : null}
             {group === "Компания" ? <SideLink href="/admin/contacts" icon="mail" label="Контакты" /> : null}
           </nav>
         ))}
-        <div className={a.navGroup}>
-          <SideLink href="/admin/builder" icon="layers" label="Разделы" />
-        </div>
         <nav className={a.navGroup} aria-label="Настройки">
           <p>Настройки</p>
           <SideLink href="/admin/users" icon="user" label="Администраторы" />
@@ -54,7 +52,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
           <div className={a.account}>
             <span className={a.avatar} aria-hidden="true">{user.slice(0, 1).toUpperCase()}</span>
             <span className={a.accountText}>
-              <small>Вы вошли под аккаунтом</small>
+              <small>Вы вошли:</small>
               <strong title={user}>{user}</strong>
             </span>
             <form action={logout} data-admin-save-skip="1">

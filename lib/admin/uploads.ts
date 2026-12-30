@@ -81,12 +81,26 @@ export async function createUploadLink(name: string, size: number, folder: strin
     };
   }
   if (!supabaseConfigured()) throw new Error("Хранилище недоступно. Проверьте подключение и лимиты.");
-  const { data, error } = await supabaseAdmin().storage.from(BUCKET).createSignedUploadUrl(spec.objectPath, { upsert: false });
-  if (error || !data?.signedUrl) {
-    console.error("[uploads] Не удалось создать ссылку", error?.message);
-    throw new Error("Хранилище недоступно. Проверьте подключение и лимиты.");
+  // Файл принимает тот же маршрут, что и локальный диск: браузер не ходит напрямую в Supabase.
+  return {
+    uploadUrl: `/api/admin/uploads/file?path=${encodeURIComponent(spec.objectPath)}`,
+    publicUrl: spec.publicUrl,
+    contentType: spec.contentType,
+  };
+}
+
+export async function saveRemoteUpload(objectPath: string, bytes: Buffer, contentType: string) {
+  if (!supabaseConfigured()) throw new Error("Хранилище недоступно. Проверьте подключение и лимиты.");
+  if (!LOCAL_PATH.test(objectPath)) throw new Error("Некорректный путь файла");
+  if (!bytes.length) throw new Error("Пустой файл");
+  const upload = await supabaseAdmin().storage.from(BUCKET).upload(objectPath, bytes, {
+    contentType: contentType || "application/octet-stream",
+    upsert: false,
+  });
+  if (upload.error) {
+    console.error("[uploads]", upload.error.message);
+    throw new Error("Не получилось сохранить файл в хранилище. Проверьте размер и подключение.");
   }
-  return { uploadUrl: data.signedUrl, publicUrl: spec.publicUrl, contentType: spec.contentType };
 }
 
 export async function saveUploadFile(file: File, folder: string): Promise<string> {
