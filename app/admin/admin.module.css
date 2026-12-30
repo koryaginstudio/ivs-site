@@ -381,6 +381,22 @@
 .back { display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-top: 18px; width: 100%; color: var(--text-muted); font: 500 14px/1 var(--font-sans); text-decoration: none; }
 .back:hover { color: var(--red_main); }
 
+.cropOverlay { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 24px; background: rgba(31, 30, 30, .56); }
+.cropCard { display: flex; flex-direction: column; gap: 14px; width: min(860px, 100%); max-height: calc(100dvh - 48px); box-sizing: border-box; padding: 20px; border: 1px solid #e7e4e4; border-radius: 20px; background: #fff; box-shadow: 0 24px 48px rgba(31, 30, 30, .18); }
+.cropHead { display: flex; flex-direction: column; gap: 4px; }
+.cropHead strong { font: 600 20px/1.25 var(--font-sans); }
+.cropHead span { color: var(--text-muted); font: 400 13px/1.35 var(--font-sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cropAspects { display: flex; flex-wrap: wrap; gap: 8px; }
+.cropAspects button { height: 34px; padding: 0 12px; border: 1px solid #dedbdb; border-radius: 999px; background: #fff; color: var(--Dark_text_elements); font: 600 13px/1 var(--font-sans); cursor: pointer; }
+.cropAspects button[data-on] { border-color: var(--red_main); background: var(--red_main); color: #fff; }
+.cropStage { display: grid; place-items: center; min-height: 280px; height: min(52vh, 460px); overflow: hidden; border-radius: 16px; background: #1f1e1e; }
+.cropView { position: relative; }
+.cropView img { display: block; width: 100%; height: 100%; object-fit: contain; user-select: none; pointer-events: none; }
+.cropBox { position: absolute; box-sizing: border-box; border: 2px solid #fff; box-shadow: 0 0 0 9999px rgba(0, 0, 0, .46); cursor: move; touch-action: none; }
+.cropHandle { position: absolute; right: -8px; bottom: -8px; width: 16px; height: 16px; border: 2px solid #fff; border-radius: 50%; background: var(--red_main); cursor: nwse-resize; touch-action: none; }
+.cropError { margin: 0; color: #9c1f22; font: 500 13px/1.4 var(--font-sans); }
+.cropActions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+
 .saveOverlay { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 24px; background: rgba(31, 30, 30, .46); }
 .saveDialog { display: flex; flex-direction: column; align-items: center; gap: 10px; width: min(420px, 100%); box-sizing: border-box; padding: 28px 28px 24px; border: 1px solid #e7e4e4; border-radius: 20px; background: #fff; box-shadow: 0 24px 48px rgba(31, 30, 30, .18); text-align: center; }
 .saveDialog strong { font: 600 20px/1.25 var(--font-sans); letter-spacing: -.02em; }

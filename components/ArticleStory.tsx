@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { PhotoOpen } from "@/components/PhotoGallery";
 import { ResponsivePhoto } from "@/components/ResponsivePhoto";
 import s from "../app/info/news/news.module.css";
 
@@ -21,16 +22,18 @@ export function ArticleStory({
 
   const photo = image ? (
     <figure className={narrow ? s.articlePhoto : s.articleHero}>
-      <ResponsivePhoto
-        src={image}
-        alt={alt}
-        size="full"
-        loading="eager"
-        onLoad={(event) => {
-          const img = event.currentTarget;
-          if (img.naturalWidth > 0 && img.naturalHeight > 0) setNarrow(img.naturalWidth / img.naturalHeight < 1.45);
-        }}
-      />
+      <PhotoOpen index={0} className={s.coverOpen} label={`Открыть обложку: ${alt}`}>
+        <ResponsivePhoto
+          src={image}
+          alt={alt}
+          size="full"
+          loading="eager"
+          onLoad={(event) => {
+            const img = event.currentTarget;
+            if (img.naturalWidth > 0 && img.naturalHeight > 0) setNarrow(img.naturalWidth / img.naturalHeight < 1.45);
+          }}
+        />
+      </PhotoOpen>
     </figure>
   ) : null;
 

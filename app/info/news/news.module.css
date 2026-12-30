@@ -383,6 +383,20 @@
   background: var(--surface-200);
 }
 
+.coverOpen {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+.coverOpen:focus-visible {
+  outline: 2px solid var(--red_main);
+  outline-offset: 3px;
+}
+
 .articleHero img {
   display: block;
   width: 100%;
@@ -408,6 +422,10 @@
   display: block;
   width: 100%;
   height: auto;
+  border-radius: var(--radius-20);
+}
+
+.articlePhoto .coverOpen img {
   border-radius: var(--radius-20);
 }
 

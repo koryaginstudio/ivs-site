@@ -1,4 +1,4 @@
-import { PhotoGallery } from "@/components/PhotoGallery";
+import { PhotoOpen, PhotoStrip, PhotoViewer } from "@/components/PhotoGallery";
 import { ResponsivePhoto } from "@/components/ResponsivePhoto";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -9,6 +9,7 @@ import { Header } from "@/components/Header";
 import { legal } from "@/components/ivs-content";
 import { eventHref, eventsHref, formatEventDate, isUpcoming } from "@/components/events-data";
 import { findEventBySlug as findEvent, getEvents } from "@/lib/site-data";
+import { photoSlides } from "@/lib/photos";
 import { fieldValue } from "@/lib/site-copy-defaults";
 import { getSitePage } from "@/lib/site-copy";
 import p from "../../../projects/projects.module.css";
@@ -31,6 +32,7 @@ export default async function EventPage({ params }: Props) {
   const nextEvent = (await getEvents()).filter((item) => item.slug !== event.slug && isUpcoming(item)).sort((a, b) => a.date.localeCompare(b.date))[0];
   const full = Boolean(event.about?.length || event.program?.length || event.photos?.length);
   const copy = (await getSitePage("news"))?.blocks.find((block) => block.id === "event");
+  const slides = photoSlides(event.cover, event.photos);
   const formCopy = {
     lastName: fieldValue(copy, "lastName", "Фамилия"),
     firstName: fieldValue(copy, "firstName", "Имя"),
@@ -50,6 +52,7 @@ export default async function EventPage({ params }: Props) {
     <>
       <Header />
       <main className={p.page}>
+        <PhotoViewer photos={slides} label={fieldValue(copy, "photos", "Фотоотчёт")}>
         <nav className={p.breadcrumbs} aria-label="Хлебные крошки">
           <Link href="/">Главная</Link><span aria-hidden="true">/</span>
           <Link href={eventsHref}>{fieldValue(copy, "crumb", "Мероприятия")}</Link><span aria-hidden="true">/</span>
@@ -58,7 +61,9 @@ export default async function EventPage({ params }: Props) {
 
         {/* Поверх фото — только заголовок и подзаголовок; дата, место, формат и условия — строкой фактов ниже (правка 09.12.2026) */}
         <header className={s.hero}>
-          <ResponsivePhoto src={event.cover} alt="" size="full" loading="eager" />
+          <PhotoOpen index={0} className={s.heroOpen} label={`Открыть обложку: ${event.title}`}>
+            <ResponsivePhoto src={event.cover} alt="" size="full" loading="eager" />
+          </PhotoOpen>
           <div className={s.heroInner}>
             <h1>{event.title}</h1>
             {event.subtitle && <p className={s.heroSubtitle}>{event.subtitle}</p>}
@@ -97,13 +102,7 @@ export default async function EventPage({ params }: Props) {
             {event.photos?.length ? (
               <section className={s.gallery} aria-label={fieldValue(copy, "photos", "Фотоотчёт")}>
                 <h2>{fieldValue(copy, "photos", "Фотоотчёт")}</h2>
-                <PhotoGallery
-                  photos={event.photos}
-                  label={fieldValue(copy, "photos", "Фотоотчёт")}
-                  listClassName={s.galleryList}
-                  mediaClassName={s.galleryMedia}
-                  buttonClassName={s.galleryOpen}
-                />
+                <PhotoStrip className={s.galleryStrip} />
               </section>
             ) : null}
             {event.program?.length ? (
@@ -162,6 +161,7 @@ export default async function EventPage({ params }: Props) {
             <EventRegistration eventSlug={event.slug} eventTitle={`${event.title}, ${formatEventDate(event.date)}`} policyHref={legal.policy} agreementHref={legal.agreement} copy={formCopy} />
           </section>
         )}
+        </PhotoViewer>
       </main>
       <Footer />
     </>

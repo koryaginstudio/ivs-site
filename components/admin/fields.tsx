@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { Option, RowColumn } from "@/lib/admin/collections";
 import a from "@/app/admin/admin.module.css";
 import { uploadAdminFile } from "./upload-file";
+import { canCropFile, useImageCrop } from "./ImageCrop";
 import { uploadAccept, type UploadKind } from "@/lib/admin/media-policy";
 
 /* ---------- общие мелочи ---------- */
@@ -204,6 +205,7 @@ export function ImageUpload({ name, value: initial, accept = "image", folder }: 
   const input = useRef<HTMLInputElement>(null);
   const busy = useRef(false);
   const types = uploadAccept(accept);
+  const crop = useImageCrop();
 
   const take = async (files: FileList | null) => {
     const file = files?.[0];
@@ -212,9 +214,11 @@ export function ImageUpload({ name, value: initial, accept = "image", folder }: 
     setPending(true);
     setError("");
     try {
-      const url = await uploadAdminFile(file, folder, accept);
+      const prepared = accept === "image" && canCropFile(file) ? await crop.ask(file, "Обрезать обложку") : file;
+      if (!prepared) return;
+      const url = await uploadAdminFile(prepared, folder, accept);
       setValue(url);
-      setUploadedName(file.name);
+      setUploadedName(prepared.name);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Не удалось загрузить файл");
     } finally {
@@ -249,7 +253,7 @@ export function ImageUpload({ name, value: initial, accept = "image", folder }: 
     >
       <input type="hidden" name={name} value={value} />
       <input ref={input} type="file" accept={types} hidden disabled={pending} onChange={(event) => take(event.target.files)} />
-      {pending && <p role="status">Загружаем файл…</p>}
+      {pending && !crop.view && <p role="status">Загружаем файл…</p>}
       {error && <p role="alert">{error} <button type="button" onClick={() => setError("")}>Оставить прежний файл</button></p>}
       {src ? (
         <div className={a.uploadPreview}>
@@ -269,6 +273,7 @@ export function ImageUpload({ name, value: initial, accept = "image", folder }: 
           <button type="button" className={`${a.btn} ${a.btnDanger} ${a.btnSmall}`} disabled={pending} onClick={clear}>Убрать</button>
         </div>
       )}
+      {crop.view}
     </div>
   );
 }
@@ -284,6 +289,7 @@ export function Gallery({ name, value: initial, folder }: { name: string; value?
   const busy = useRef(false);
   const { handleProps, rowProps } = useDragOrder(kept, setKept);
   const empty = kept.length === 0;
+  const crop = useImageCrop();
 
   const add = async (files: FileList | null) => {
     if (!files?.length || busy.current) return;
@@ -295,9 +301,11 @@ export function Gallery({ name, value: initial, folder }: { name: string; value?
     try {
       for (let i = 0; i < picked.length; i++) {
         const file = picked[i];
-        setProgress(`Загружаем ${i + 1} из ${picked.length}: ${file.name}`);
+        setProgress(`Фото ${i + 1} из ${picked.length}: ${file.name}`);
         try {
-          const url = await uploadAdminFile(file, folder, "image");
+          const prepared = canCropFile(file) ? await crop.ask(file, `Обрезать фото ${i + 1} из ${picked.length}`) : file;
+          if (!prepared) continue;
+          const url = await uploadAdminFile(prepared, folder, "image");
           setKept(prev => [...prev, url]);
         } catch (err) { failures.push(err instanceof Error ? err.message : file.name); }
       }
@@ -336,7 +344,7 @@ export function Gallery({ name, value: initial, folder }: { name: string; value?
           event.target.value = "";
         }}
       />
-      {pending && <p role="status">{progress}</p>}
+      {pending && !crop.view && <p role="status">{progress}</p>}
       {error && <p role="alert">{error} <button type="button" onClick={() => setError("")}>Продолжить без этих файлов</button></p>}
       {empty && (
         <button type="button" className={a.galleryEmpty} disabled={pending} onClick={openPicker}>
@@ -357,6 +365,7 @@ export function Gallery({ name, value: initial, folder }: { name: string; value?
           Ещё фото
         </button>
       )}
+      {crop.view}
     </div>
   );
 }

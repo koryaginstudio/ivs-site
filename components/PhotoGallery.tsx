@@ -1,29 +1,35 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import { createContext, useContext, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { NewsPhoto } from "@/components/NewsPhoto";
+import { ResponsivePhoto } from "@/components/ResponsivePhoto";
 import s from "./PhotoGallery.module.css";
 
-type Props = {
+type Viewer = {
   photos: string[];
   label: string;
-  listClassName?: string;
-  mediaClassName?: string;
-  buttonClassName?: string;
+  open: (index: number) => void;
 };
+
+const PhotoContext = createContext<Viewer | null>(null);
 
 function reduceMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-export function PhotoGallery({ photos, label, listClassName, mediaClassName, buttonClassName }: Props) {
+export function PhotoViewer({ photos, label, children }: { photos: string[]; label: string; children: ReactNode }) {
   const [open, setOpen] = useState<number | null>(null);
   const [dir, setDir] = useState(0);
   const touchX = useRef<number | null>(null);
   const titleId = useId();
 
   const close = () => setOpen(null);
+  const show = (index: number) => {
+    if (!photos[index]) return;
+    setDir(0);
+    setOpen(index);
+  };
   const go = (step: number) => {
     setDir(step);
     setOpen((current) => current === null || photos.length < 2 ? current : (current + step + photos.length) % photos.length);
@@ -46,7 +52,7 @@ export function PhotoGallery({ photos, label, listClassName, mediaClassName, but
   }, [open, photos.length]);
 
   useEffect(() => {
-    if (open === null) return;
+    if (open === null || !photos.length) return;
     const next = photos[(open + 1) % photos.length];
     const prev = photos[(open - 1 + photos.length) % photos.length];
     [next, prev].forEach((src) => {
@@ -55,7 +61,7 @@ export function PhotoGallery({ photos, label, listClassName, mediaClassName, but
     });
   }, [open, photos]);
 
-  const lightbox = open === null ? null : createPortal(
+  const lightbox = open === null || !photos[open] ? null : createPortal(
     <div
       className={s.overlay}
       data-motion={reduceMotion() ? "off" : "on"}
@@ -106,22 +112,120 @@ export function PhotoGallery({ photos, label, listClassName, mediaClassName, but
   );
 
   return (
-    <>
-      <ul className={listClassName} aria-label={label}>
-        {photos.map((src, index) => (
-          <li key={src}>
-            <button
-              type="button"
-              className={buttonClassName || s.open}
-              aria-label={`${label}: открыть фото ${index + 1} из ${photos.length}`}
-              onClick={() => { setDir(0); setOpen(index); }}
-            >
-              <NewsPhoto src={src} alt="" size="card" className={mediaClassName} />
-            </button>
+    <PhotoContext.Provider value={{ photos, label, open: show }}>
+      {children}
+      {lightbox}
+    </PhotoContext.Provider>
+  );
+}
+
+export function PhotoOpen({
+  index,
+  className,
+  children,
+  label,
+}: {
+  index: number;
+  className?: string;
+  children: ReactNode;
+  label?: string;
+}) {
+  const viewer = useContext(PhotoContext);
+  if (!viewer?.photos[index]) return <>{children}</>;
+  return (
+    <button
+      type="button"
+      className={className || s.open}
+      aria-label={label || `${viewer.label}: открыть фото ${index + 1} из ${viewer.photos.length}`}
+      onClick={() => viewer.open(index)}
+    >
+      {children}
+    </button>
+  );
+}
+
+export function PhotoStrip({ className }: { className?: string }) {
+  const viewer = useContext(PhotoContext);
+  const track = useRef<HTMLUListElement>(null);
+  const [edges, setEdges] = useState({ start: true, end: true });
+
+  useEffect(() => {
+    const node = track.current;
+    if (!node) return;
+    const sync = () => setEdges({
+      start: node.scrollLeft < 2,
+      end: node.scrollLeft >= node.scrollWidth - node.clientWidth - 2,
+    });
+    const observer = new ResizeObserver(sync);
+    observer.observe(node);
+    node.addEventListener("scroll", sync, { passive: true });
+    sync();
+    return () => {
+      observer.disconnect();
+      node.removeEventListener("scroll", sync);
+    };
+  }, [viewer?.photos.length]);
+
+  if (!viewer?.photos.length) return null;
+
+  const move = (direction: number) => {
+    const node = track.current;
+    if (!node) return;
+    node.scrollBy({
+      left: direction * Math.max(node.clientWidth * 0.8, 240),
+      behavior: reduceMotion() ? "instant" : "smooth",
+    });
+  };
+
+  return (
+    <div className={`${s.strip} ${className || ""}`}>
+      <ul ref={track} className={s.slider} aria-label={viewer.label}>
+        {viewer.photos.map((src, index) => (
+          <li key={src} className={s.slide}>
+            <PhotoOpen index={index} className={s.slideOpen}>
+              <ResponsivePhoto src={src} alt="" size="half" />
+            </PhotoOpen>
           </li>
         ))}
       </ul>
-      {lightbox}
-    </>
+      {edges.start && edges.end ? null : (
+        <div className={s.stripNav}>
+          <button type="button" className={s.stripArrow} disabled={edges.start} aria-label="Предыдущие фото" onClick={() => move(-1)}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="m15 18-6-6 6-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+          <button type="button" className={s.stripArrow} disabled={edges.end} aria-label="Следующие фото" onClick={() => move(1)}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="m9 6 6 6-6 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+type GalleryProps = {
+  photos: string[];
+  label: string;
+  listClassName?: string;
+  mediaClassName?: string;
+  buttonClassName?: string;
+};
+
+export function PhotoGallery({ photos, label, listClassName, mediaClassName, buttonClassName }: GalleryProps) {
+  return (
+    <PhotoViewer photos={photos} label={label}>
+      <ul className={listClassName} aria-label={label}>
+        {photos.map((src, index) => (
+          <li key={src}>
+            <PhotoOpen index={index} className={buttonClassName || s.open}>
+              <NewsPhoto src={src} alt="" size="card" className={mediaClassName} />
+            </PhotoOpen>
+          </li>
+        ))}
+      </ul>
+    </PhotoViewer>
   );
 }
