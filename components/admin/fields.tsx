@@ -9,6 +9,7 @@ import { beginAdminSave, finishAdminUpload, UPLOAD_DISMISS } from "./SaveOverlay
 import { uploadAdminFile, uploadErrorMessage } from "./upload-file";
 import { canCropFile, useImageCrop } from "./ImageCrop";
 import { uploadAccept, type UploadKind } from "@/lib/admin/media-policy";
+import { PdfPages } from "./PdfPages";
 
 /* ---------- общие мелочи ---------- */
 
@@ -266,8 +267,8 @@ export function ImageUpload({ name, value: initial, accept = "image", folder }: 
       <input ref={input} type="file" accept={types} hidden disabled={pending} onChange={(event) => take(event.target.files)} />
       {error ? <p className={a.srOnly} role="alert">{error}</p> : null}
       {src ? (
-        <div className={a.uploadPreview}>
-          {video ? <video src={src} muted loop autoPlay playsInline /> : pdf ? <span className={a.uploadDoc}>PDF</span> : <img src={src} alt="" />}
+        <div className={a.uploadPreview} data-pdf={pdf || undefined}>
+          {video ? <video src={src} muted loop autoPlay playsInline /> : pdf ? <PdfPages src={src} /> : <img src={src} alt="" />}
         </div>
       ) : (
         <button type="button" className={a.uploadEmpty} disabled={pending} onClick={() => input.current?.click()}>

@@ -1,6 +1,8 @@
 "use client";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useState, type ButtonHTMLAttributes, type FormEvent, type ReactNode } from "react";
 import type { Vacancy, VacancyFact, VacancySection } from "@/lib/company-content";
+import { ButtonIcon } from "./SiteButton";
+import s from "../app/home.module.css";
 import styles from "./Vacancies.module.css";
 
 // Карточка вакансии собирается по шаблону из данных (правка 09.12.2026):
@@ -49,6 +51,15 @@ function Section({ section }: { section: VacancySection }) {
         <ul className={styles.list}>{section.items.map((item) => <li key={item}>{clean(item)}</li>)}</ul>
       )}
     </section>
+  );
+}
+
+function ApplyButton({ children, className, ...props }: ButtonHTMLAttributes<HTMLButtonElement>) {
+  return (
+    <button {...props} className={`${s.btn} ${s.btnPrimary} ${styles.apply}${className ? ` ${className}` : ""}`}>
+      <span className={s.btnChip}><ButtonIcon icon="arrow" /></span>
+      {children}
+    </button>
   );
 }
 
@@ -151,7 +162,7 @@ function ApplyForm({ job, onClose }: { job: Vacancy; onClose: () => void }) {
       </label>
       {error ? <p className={`${styles.applyError} ${styles.applyWide}`} role="alert">{error}</p> : null}
       <div className={`${styles.applyActions} ${styles.applyWide}`}>
-        <button type="submit" className={styles.apply} disabled={pending}>{pending ? "Отправляем…" : "Отправить резюме"}</button>
+        <ApplyButton type="submit" disabled={pending}>{pending ? "Отправляем…" : "Отправить резюме"}</ApplyButton>
         <button type="button" onClick={onClose}>Отмена</button>
       </div>
     </form>
@@ -213,9 +224,9 @@ export function Vacancies({ vacancies }: { vacancies: Vacancy[] }) {
                           {application === job.id ? (
                             <ApplyForm job={job} onClose={() => setApplication(null)} />
                           ) : (
-                            <button type="button" className={styles.apply} aria-expanded={false} onClick={() => setApplication(job.id)}>
-                              Отправить резюме ↗
-                            </button>
+                            <ApplyButton type="button" aria-expanded={false} onClick={() => setApplication(job.id)}>
+                              Отправить резюме
+                            </ApplyButton>
                           )}
                         </div>
                       </div>
