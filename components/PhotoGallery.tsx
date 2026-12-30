@@ -152,7 +152,8 @@ export function PhotoOpen({
 function visiblePhotoIndex(node: HTMLUListElement) {
   const slides = [...node.children] as HTMLElement[];
   if (!slides.length) return 0;
-  if (node.scrollLeft >= node.scrollWidth - node.clientWidth - 2) return slides.length - 1;
+  const maxScroll = node.scrollWidth - node.clientWidth;
+  if (maxScroll > 2 && node.scrollLeft >= maxScroll - 2) return slides.length - 1;
   const marker = node.scrollLeft + Math.min(48, node.clientWidth * 0.12);
   let current = 0;
   for (let index = 0; index < slides.length; index += 1) {

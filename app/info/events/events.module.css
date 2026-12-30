@@ -32,6 +32,7 @@
 .invite p { margin: 0; color: var(--text-muted); font: 400 16px/1.6 var(--font-sans); }
 
 /* Страница мероприятия */
+.eventPage { overflow-x: clip; }
 .hero { position: relative; overflow: hidden; border-radius: 28px; color: #fff; background: #111; }
 .heroOpen { position: absolute; inset: 0; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
 .hero img, .heroOpen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .55; }
@@ -73,9 +74,9 @@
 /* Фотоотчёт: лента на всю ширину экрана, кадры без обрезки */
 .gallery {
   margin-top: 48px;
-  width: 100vw;
-  max-width: 100vw;
-  margin-left: calc(50% - 50vw);
+  width: 100dvw;
+  max-width: 100dvw;
+  margin-left: calc(50% - 50dvw);
   padding-inline: max(var(--gutter, 16px), calc((100vw - var(--container, 1440px)) / 2 + var(--gutter, 16px)));
   box-sizing: border-box;
 }

@@ -53,7 +53,7 @@ export default async function EventPage({ params }: Props) {
   return (
     <>
       <Header />
-      <main className={p.page}>
+      <main className={`${p.page} ${s.eventPage}`}>
         <PhotoViewer photos={slides} label={fieldValue(copy, "photos", "Фотоотчёт")}>
         <nav className={p.breadcrumbs} aria-label="Хлебные крошки">
           <Link href="/">Главная</Link><span aria-hidden="true">/</span>
