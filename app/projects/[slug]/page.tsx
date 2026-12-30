@@ -1,5 +1,5 @@
 import { CoverPhoto } from "@/components/CoverPhoto";
-import { ResponsivePhoto } from "@/components/ResponsivePhoto";
+import { NewsPhoto } from "@/components/NewsPhoto";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -96,7 +96,7 @@ export default async function ProjectPage({ params }: Props) {
           {project.photos?.length ? (
             <ul className={s.caseGallery} aria-label="Фотографии проекта">
               {project.photos.map((src) => (
-                <li key={src}><ResponsivePhoto src={src} alt="" size="card" /></li>
+                <li key={src}><NewsPhoto src={src} alt="" size="card" className={s.caseGalleryMedia} /></li>
               ))}
             </ul>
           ) : null}

@@ -1,5 +1,5 @@
 import { ArticleStory } from "@/components/ArticleStory";
-import { ResponsivePhoto } from "@/components/ResponsivePhoto";
+import { NewsPhoto } from "@/components/NewsPhoto";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -76,7 +76,7 @@ export default async function NewsArticlePage({ params }: PageProps) {
                   <ul className={s.articleGallery} aria-label="Фотографии материала">
                     {article.photos.map((src) => (
                       <li key={src}>
-                        <ResponsivePhoto src={src} alt="" size="card" />
+                        <NewsPhoto src={src} alt="" size="card" className={s.articleGalleryMedia} />
                       </li>
                     ))}
                   </ul>

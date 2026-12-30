@@ -1,3 +1,4 @@
+import { NewsPhoto } from "@/components/NewsPhoto";
 import { ResponsivePhoto } from "@/components/ResponsivePhoto";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -100,7 +101,7 @@ export default async function EventPage({ params }: Props) {
                   {event.photos.map((src, index) => (
                     <li key={src}>
                       <a href={src} target="_blank" rel="noopener noreferrer" aria-label={`Фото ${index + 1} — открыть крупно`}>
-                        <ResponsivePhoto src={src} alt="" size="card" />
+                        <NewsPhoto src={src} alt="" size="card" className={s.galleryMedia} />
                       </a>
                     </li>
                   ))}

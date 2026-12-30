@@ -118,8 +118,8 @@
 .table tbody tr:hover { background: #fbfafa; }
 .table td a.title { color: var(--Dark_text_elements); font-weight: 600; text-decoration: none; }
 .table td a.title:hover { color: var(--red_main); }
-.thumb { display: block; width: 56px; height: 40px; border-radius: 8px; background: #f1efef center / cover no-repeat; object-fit: cover; overflow: hidden; }
-.thumbCover { object-fit: cover; }
+.thumb { display: block; width: 56px; height: 40px; border-radius: 8px; background: #f1efef center / contain no-repeat; object-fit: contain; overflow: hidden; }
+.thumbCover { object-fit: contain; background-color: #fff; }
 .thumbContain { object-fit: contain; background-color: #fff; border: 1px solid #f0eeee; }
 .table td:has(.titleCell) { max-width: 420px; }
 .titleCell { display: flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%; }
@@ -280,7 +280,7 @@
 .galleryEmpty:hover { border-color: var(--red_main); color: var(--red_main); }
 .galleryEmpty:hover strong { color: var(--red_main); }
 .galleryItem { position: relative; margin: 0; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 12px; background: #f1efef; }
-.galleryItem img { width: 100%; height: 100%; object-fit: cover; cursor: grab; }
+.galleryItem img { width: 100%; height: 100%; object-fit: contain; cursor: grab; }
 .galleryItem[data-new]::after { content: "новое"; position: absolute; left: 8px; bottom: 8px; padding: 3px 7px; border-radius: 999px; background: var(--red_main); color: #fff; font: 600 11px/1 var(--font-sans); }
 .galleryItem button { position: absolute; top: 6px; right: 6px; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 8px; background: rgba(255,255,255,.92); color: var(--Dark_text_elements); cursor: pointer; }
 .galleryItem button:hover { color: var(--red_main); }

@@ -453,17 +453,25 @@
 .caseGallery {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
   gap: 12px;
   margin: 40px 0 0;
   padding: 0;
   list-style: none;
 }
-.caseGallery img {
+.caseGalleryMedia {
   display: block;
   width: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
+  aspect-ratio: var(--news-photo-ratio, 3 / 2);
+  overflow: hidden;
   border-radius: 16px;
+  background: var(--surface-200);
+}
+.caseGalleryMedia img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 @media (max-width: 900px) {
   .caseGallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
