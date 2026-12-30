@@ -1,5 +1,5 @@
 import { ArticleStory } from "@/components/ArticleStory";
-import { NewsPhoto } from "@/components/NewsPhoto";
+import { PhotoGallery } from "@/components/PhotoGallery";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -69,18 +69,9 @@ export default async function NewsArticlePage({ params }: PageProps) {
               </header>
             )}
           >
-            <div className={s.articleLayout}>
+            <div className={s.articleLayout} data-photos={article.photos?.length ? "true" : undefined}>
               <div>
                 <div className={s.articleBody} dangerouslySetInnerHTML={{ __html: stripPresentation(article.contentHtml) }} />
-                {article.photos?.length ? (
-                  <ul className={s.articleGallery} aria-label="Фотографии материала">
-                    {article.photos.map((src) => (
-                      <li key={src}>
-                        <NewsPhoto src={src} alt="" size="card" className={s.articleGalleryMedia} />
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
               </div>
               <aside className={s.articleAside}>
                 <Link href="/info/news/" className={s.backLink}>
@@ -89,6 +80,15 @@ export default async function NewsArticlePage({ params }: PageProps) {
                   </svg>
                   {fieldValue(copy, "back", "Все новости и мероприятия")}
                 </Link>
+                {article.photos?.length ? (
+                  <PhotoGallery
+                    photos={article.photos}
+                    label="Фотографии материала"
+                    listClassName={s.articleGallery}
+                    mediaClassName={s.articleGalleryMedia}
+                    buttonClassName={s.articleGalleryOpen}
+                  />
+                ) : null}
               </aside>
             </div>
           </ArticleStory>

@@ -1,4 +1,4 @@
-import { NewsPhoto } from "@/components/NewsPhoto";
+import { PhotoGallery } from "@/components/PhotoGallery";
 import { ResponsivePhoto } from "@/components/ResponsivePhoto";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -97,15 +97,13 @@ export default async function EventPage({ params }: Props) {
             {event.photos?.length ? (
               <section className={s.gallery} aria-label={fieldValue(copy, "photos", "Фотоотчёт")}>
                 <h2>{fieldValue(copy, "photos", "Фотоотчёт")}</h2>
-                <ul>
-                  {event.photos.map((src, index) => (
-                    <li key={src}>
-                      <a href={src} target="_blank" rel="noopener noreferrer" aria-label={`Фото ${index + 1} — открыть крупно`}>
-                        <NewsPhoto src={src} alt="" size="card" className={s.galleryMedia} />
-                      </a>
-                    </li>
-                  ))}
-                </ul>
+                <PhotoGallery
+                  photos={event.photos}
+                  label={fieldValue(copy, "photos", "Фотоотчёт")}
+                  listClassName={s.galleryList}
+                  mediaClassName={s.galleryMedia}
+                  buttonClassName={s.galleryOpen}
+                />
               </section>
             ) : null}
             {event.program?.length ? (
