@@ -35,7 +35,7 @@ function makeCert() {
   return { dir, key: readFileSync(key), cert: readFileSync(cert) };
 }
 
-function attachSmtp(socket, { messages, auth = "ok", recipient = "ok", starttls = false, key, cert }) {
+function attachSmtp(socket, { messages, auth = "ok", recipient = "ok", sender = "ok", starttls = false, closeAfterReject = false, key, cert }) {
   let buffer = "";
   let stage = starttls ? "plain" : "banner";
   let data = "";
@@ -80,19 +80,27 @@ function attachSmtp(socket, { messages, auth = "ok", recipient = "ok", starttls 
         stage = "pass";
         active.write("334 UGFzc3dvcmQ6\r\n");
       } else if (stage === "pass") {
-        if (auth === "fail") {
+        if (auth === "fail" || auth === "fail-nocr") {
           stage = "fail";
-          active.write("535 5.7.8 Authentication failed\r\n");
+          active.write(auth === "fail-nocr" ? "535 5.7.8 Authentication failed" : "535 5.7.8 Authentication failed\r\n");
+          if (closeAfterReject || auth === "fail-nocr") active.end();
         } else {
           stage = "mail";
           active.write("235 2.7.0 Authentication successful\r\n");
         }
       } else if (stage === "mail" && /^MAIL FROM:/i.test(line)) {
-        stage = "rcpt";
-        active.write("250 sender ok\r\n");
+        if (sender === "fail") {
+          active.write("553 5.7.1 Sender address rejected\r\n");
+          if (closeAfterReject) active.end();
+        } else {
+          stage = "rcpt";
+          active.write("250 sender ok\r\n");
+        }
       } else if (stage === "rcpt" && /^RCPT TO:/i.test(line)) {
-        if (recipient === "fail") active.write("550 5.1.1 mailbox unavailable\r\n");
-        else {
+        if (recipient === "fail") {
+          active.write("550 5.1.1 mailbox unavailable\r\n");
+          if (closeAfterReject) active.end();
+        } else {
           stage = "data-wait";
           active.write("250 recipient ok\r\n");
         }
@@ -108,10 +116,10 @@ function attachSmtp(socket, { messages, auth = "ok", recipient = "ok", starttls 
   active.on("data", onData);
 }
 
-function startSmtp({ key, cert, auth = "ok", recipient = "ok" }) {
+function startSmtp({ key, cert, auth = "ok", recipient = "ok", sender = "ok", closeAfterReject = false }) {
   const messages = [];
   const server = tls.createServer({ key, cert }, (socket) => {
-    attachSmtp(socket, { messages, auth, recipient, key, cert });
+    attachSmtp(socket, { messages, auth, recipient, sender, closeAfterReject, key, cert });
   });
   return { server, messages };
 }
@@ -161,6 +169,10 @@ test("mail error keeps SMTP reply", () => {
   assert.match(auth, /логин или пароль/);
   assert.match(auth, /535 5\.7\.8 Authentication failed/);
   assert.doesNotMatch(auth, /^Письмо не ушло\. Проверьте настройки почты на сервере\.$/);
+  const staged = mailErrorMessage(new Error("этап AUTH, код 535, ответ сервера: 535 5.7.8 Authentication failed. Вход на почтовый сервер не удался"));
+  assert.match(staged, /этап AUTH/);
+  assert.match(staged, /код 535/);
+  assert.match(staged, /Authentication failed/);
   const recipient = mailErrorMessage(new Error("Почтовый сервер не принял получателя a@example.test: 550 5.1.1 mailbox unavailable"));
   assert.match(recipient, /550/);
   const dns = mailErrorMessage(new Error("Не удалось подключиться к mail.example.test:465. ENOTFOUND getaddrinfo ENOTFOUND mail.example.test"));
@@ -202,7 +214,10 @@ test("SMTP client reports rejected login", async () => {
   process.env.IVS_MAIL_FROM = "site@example.test";
   process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
   try {
-    await assert.rejects(() => sendMail({ to: ["desk@example.test"], subject: "Проверка", text: "Текст" }), /535/);
+    await assert.rejects(
+      () => sendMail({ to: ["desk@example.test"], subject: "Проверка", text: "Текст" }),
+      /этап AUTH, код 535, ответ сервера: 535/,
+    );
   } finally {
     await close(mock.server);
     rmSync(certs.dir, { recursive: true, force: true });
@@ -222,7 +237,64 @@ test("SMTP client reports rejected recipient", async () => {
   process.env.IVS_MAIL_FROM = "site@example.test";
   process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
   try {
-    await assert.rejects(() => sendMail({ to: ["desk@example.test"], subject: "Проверка", text: "Текст" }), /550/);
+    await assert.rejects(
+      () => sendMail({ to: ["desk@example.test"], subject: "Проверка", text: "Текст" }),
+      /этап RCPT TO, код 550, ответ сервера: 550/,
+    );
+  } finally {
+    await close(mock.server);
+    rmSync(certs.dir, { recursive: true, force: true });
+    delete process.env.NODE_TLS_REJECT_UNAUTHORIZED;
+  }
+});
+
+test("SMTP client keeps reply when server closes without newline", async () => {
+  const certs = makeCert();
+  const mock = startSmtp({ ...certs, auth: "fail-nocr" });
+  const port = await listen(mock.server);
+  process.env.IVS_SMTP_HOST = "127.0.0.1";
+  process.env.IVS_SMTP_PORT = String(port);
+  process.env.IVS_SMTP_SECURE = "1";
+  process.env.IVS_SMTP_USER = "site@example.test";
+  process.env.IVS_SMTP_PASS = "wrong-secret";
+  process.env.IVS_MAIL_FROM = "site@example.test";
+  process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
+  try {
+    await assert.rejects(
+      () => sendMail({ to: ["desk@example.test"], subject: "Проверка", text: "Текст" }),
+      /этап AUTH, код 535, ответ сервера: 535 5\.7\.8 Authentication failed/,
+    );
+    const log = readServerLog().map((item) => item.message).join("\n");
+    assert.match(log, /отказ SMTP: этап AUTH, код 535, ответ сервера: 535/);
+    assert.doesNotMatch(log, /wrong-secret/);
+    const shown = mailErrorMessage(new Error("этап AUTH, код 535, ответ сервера: 535 5.7.8 Authentication failed"));
+    assert.match(shown, /этап AUTH/);
+    assert.match(shown, /код 535/);
+  } finally {
+    await close(mock.server);
+    rmSync(certs.dir, { recursive: true, force: true });
+    delete process.env.NODE_TLS_REJECT_UNAUTHORIZED;
+  }
+});
+
+test("SMTP client reports rejected sender with reply code", async () => {
+  const certs = makeCert();
+  const mock = startSmtp({ ...certs, sender: "fail", closeAfterReject: true });
+  const port = await listen(mock.server);
+  process.env.IVS_SMTP_HOST = "127.0.0.1";
+  process.env.IVS_SMTP_PORT = String(port);
+  process.env.IVS_SMTP_SECURE = "1";
+  process.env.IVS_SMTP_USER = "site@example.test";
+  process.env.IVS_SMTP_PASS = "secret";
+  process.env.IVS_MAIL_FROM = "site@example.test";
+  process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
+  try {
+    await assert.rejects(
+      () => sendMail({ to: ["desk@example.test"], subject: "Проверка", text: "Текст" }),
+      /этап MAIL FROM, код 553, ответ сервера: 553/,
+    );
+    const log = readServerLog().map((item) => item.message).join("\n");
+    assert.match(log, /отказ SMTP: этап MAIL FROM, код 553/);
   } finally {
     await close(mock.server);
     rmSync(certs.dir, { recursive: true, force: true });
@@ -299,7 +371,7 @@ test("mail log records rejected AUTH without password", async () => {
   try {
     await assert.rejects(() => sendMail({ to: ["desk@example.test"], subject: "Проверка", text: "Текст" }), /535/);
     const log = readServerLog().map((item) => item.message).join("\n");
-    assert.match(log, /535/);
+    assert.match(log, /отказ SMTP: этап AUTH, код 535, ответ сервера: 535/);
     assert.match(log, /ошибка/);
     assert.doesNotMatch(log, /wrong-secret/);
   } finally {
