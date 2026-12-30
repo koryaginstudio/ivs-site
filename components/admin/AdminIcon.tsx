@@ -18,6 +18,7 @@ const paths: Record<string, React.ReactNode> = {
   user: <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8c1-4 3.5-6 7-6s6 2 7 6" />,
   doc: <path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6" />,
   mail: <path d="M4 6h16v12H4zM4 7l8 6 8-6" />,
+  log: <path d="M6 4h12v16H6zM9 8h6M9 12h6M9 16h4" />,
   site: <path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" />,
   logout: <path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10" />,
   plus: <path d="M12 5v14M5 12h14" />,

@@ -1,5 +1,6 @@
 import { saveOrderRequest, submissionsReady } from "@/lib/admin/submissions";
 import { notifyOrderRequest } from "@/lib/admin/notify";
+import { errorText, logServer } from "@/lib/admin/server-log";
 
 const digits = (value: string) => value.replace(/\D/g, "");
 
@@ -33,9 +34,9 @@ export async function POST(request: Request) {
       project: String(body.project ?? ""),
     });
     try { await notifyOrderRequest(saved); }
-    catch (error) { console.error("[requests] уведомление не отправлено:", error); }
+    catch (error) { logServer("error", "requests", "уведомление не отправлено: " + errorText(error)); }
   } catch (error) {
-    console.error("[requests] заявка не сохранилась:", error);
+    logServer("error", "requests", "заявка не сохранилась: " + errorText(error));
     return Response.json({ ok: false, error: "Не получилось сохранить заявку. Попробуйте позже или позвоните нам." }, { status: 500 });
   }
   return Response.json({ ok: true });

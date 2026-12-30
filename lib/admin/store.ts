@@ -6,6 +6,7 @@ import { contentConfigured } from "./backend";
 import { postgresConfigured, readContentRow, writeContentRow } from "./postgres";
 import { supabaseAdmin, supabaseConfigured } from "./supabase";
 import { rebaseChanges, type Content, type Change } from "./store-conflicts";
+import { errorText, logServer } from "./server-log";
 
 type Snapshot = { version: number; data: Content; exists: boolean; failed?: boolean };
 type State = { current: Snapshot | null; pending?: Map<string, Change> };
@@ -29,13 +30,13 @@ async function fetchSnapshot(): Promise<Snapshot> {
     }
     const { data, error } = await supabaseAdmin().from("ivs_content").select("version,data").eq("id",1).maybeSingle();
     if (error) {
-      console.error("[content] база недоступна:", error.message);
+      logServer("error", "content", "база недоступна: " + error.message);
       return empty(true);
     }
     if (!data) return empty();
     return { version: Number(data.version ?? 0), data: asContent(data.data), exists: true };
   } catch (error) {
-    console.error("[content] база недоступна:", error instanceof Error ? error.message : error);
+    logServer("error", "content", "база недоступна: " + errorText(error));
     return empty(true);
   }
 }

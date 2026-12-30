@@ -7,6 +7,11 @@ import { join } from "node:path";
 import net from "node:net";
 import tls from "node:tls";
 import { mailEnv, mailErrorMessage, mailFrom, mailStatus, sendMail, smtpUsesTls } from "../lib/admin/mail.ts";
+import { readServerLog, redactSecrets, serverLogFile } from "../lib/admin/server-log.ts";
+
+const previousDataDir = process.env.IVS_DATA_DIR;
+const logRoot = mkdtempSync(join(tmpdir(), "ivs-mail-log-"));
+process.env.IVS_DATA_DIR = logRoot;
 
 function listen(server) {
   return new Promise((resolve) => {
@@ -245,4 +250,73 @@ test("SMTP client strips quoted env and sends over STARTTLS", async () => {
     delete process.env.NODE_TLS_REJECT_UNAUTHORIZED;
     delete process.env.IVS_SMTP_SECURE;
   }
+});
+
+test("mail log records SMTP dialogue without secrets", async () => {
+  const certs = makeCert();
+  const mock = startSmtp(certs);
+  const port = await listen(mock.server);
+  process.env.IVS_SMTP_HOST = "127.0.0.1";
+  process.env.IVS_SMTP_PORT = String(port);
+  process.env.IVS_SMTP_SECURE = "1";
+  process.env.IVS_SMTP_USER = "site@example.test";
+  process.env.IVS_SMTP_PASS = "secret-pass";
+  process.env.IVS_MAIL_FROM = "site@example.test";
+  process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
+  try {
+    await sendMail({ to: ["desk@example.test"], subject: "Проверка журнала", text: "Текст письма" });
+    const log = readServerLog().map((item) => item.message).join("\n");
+    const file = readFileSync(serverLogFile(), "utf8");
+    assert.match(log, /SMTP 127\.0\.0\.1:/);
+    assert.match(log, /TLS сразу: да/);
+    assert.match(log, /приветствие SMTP: 220/);
+    assert.match(log, /AUTH: вход принят/);
+    assert.match(log, /MAIL FROM:<site@example.test>/);
+    assert.match(log, /RCPT TO:<desk@example.test>/);
+    assert.match(log, /клиент: DATA/);
+    assert.match(log, /успех за /);
+    assert.doesNotMatch(log, /secret-pass/);
+    assert.doesNotMatch(file, /secret-pass/);
+    assert.doesNotMatch(log, /AUTH PLAIN [A-Za-z0-9+/=]{8,}/);
+  } finally {
+    await close(mock.server);
+    rmSync(certs.dir, { recursive: true, force: true });
+    delete process.env.NODE_TLS_REJECT_UNAUTHORIZED;
+  }
+});
+
+test("mail log records rejected AUTH without password", async () => {
+  const certs = makeCert();
+  const mock = startSmtp({ ...certs, auth: "fail" });
+  const port = await listen(mock.server);
+  process.env.IVS_SMTP_HOST = "127.0.0.1";
+  process.env.IVS_SMTP_PORT = String(port);
+  process.env.IVS_SMTP_SECURE = "1";
+  process.env.IVS_SMTP_USER = "site@example.test";
+  process.env.IVS_SMTP_PASS = "wrong-secret";
+  process.env.IVS_MAIL_FROM = "site@example.test";
+  process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
+  try {
+    await assert.rejects(() => sendMail({ to: ["desk@example.test"], subject: "Проверка", text: "Текст" }), /535/);
+    const log = readServerLog().map((item) => item.message).join("\n");
+    assert.match(log, /535/);
+    assert.match(log, /ошибка/);
+    assert.doesNotMatch(log, /wrong-secret/);
+  } finally {
+    await close(mock.server);
+    rmSync(certs.dir, { recursive: true, force: true });
+    delete process.env.NODE_TLS_REJECT_UNAUTHORIZED;
+  }
+});
+
+test("redactSecrets hides SMTP password", () => {
+  process.env.IVS_SMTP_PASS = "hidden-secret";
+  assert.equal(redactSecrets("login failed hidden-secret"), "login failed ***");
+  assert.match(redactSecrets("AUTH PLAIN AGFkbWluAHNlY3JldA=="), /AUTH PLAIN \*\*\*/);
+});
+
+test.after(() => {
+  rmSync(logRoot, { recursive: true, force: true });
+  if (previousDataDir === undefined) delete process.env.IVS_DATA_DIR;
+  else process.env.IVS_DATA_DIR = previousDataDir;
 });

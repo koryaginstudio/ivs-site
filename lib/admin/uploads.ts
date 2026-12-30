@@ -8,6 +8,7 @@ import { contentConfigured, filesOnDisk } from "./backend";
 import { mediaSpec, mediaTypes, type UploadKind } from "./media-policy";
 import { storagePath } from "./storage-path";
 import { supabaseAdmin, supabaseConfigured, supabaseUrl } from "./supabase";
+import { logServer } from "./server-log";
 export { mediaTypes } from "./media-policy";
 
 const TRANSLIT: Record<string, string> = {
@@ -98,7 +99,7 @@ export async function saveRemoteUpload(objectPath: string, bytes: Buffer, conten
     upsert: false,
   });
   if (upload.error) {
-    console.error("[uploads]", upload.error.message);
+    logServer("error", "uploads", upload.error.message);
     throw new Error("Не получилось сохранить файл в хранилище. Проверьте размер и подключение.");
   }
 }
@@ -116,7 +117,7 @@ export async function saveUploadFile(file: File, folder: string): Promise<string
     upsert: false,
   });
   if (upload.error) {
-    console.error("[uploads]", upload.error.message);
+    logServer("error", "uploads", upload.error.message);
     throw new Error("Не получилось сохранить файл в хранилище. Проверьте размер и подключение.");
   }
   return spec.publicUrl;

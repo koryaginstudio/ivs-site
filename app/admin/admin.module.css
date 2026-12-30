@@ -155,6 +155,12 @@
 .textareaTall { min-height: 260px; }
 .toggleWide { grid-column: 1 / -1; }
 .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+.logTable td { vertical-align: top; }
+.logMessage { white-space: pre-wrap; word-break: break-word; font: 400 13px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.logLevel { display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 999px; background: #f4f1f1; color: var(--text-muted); font: 600 12px/1 var(--font-sans); }
+.logLevel[data-level="error"] { background: #fdf1f1; color: #9c1f22; }
+.logLevel[data-level="warn"] { background: #fff6e8; color: #8a5a12; }
+.logLevel[data-level="info"] { background: #eef8f1; color: #1a6b3a; }
 .input::placeholder, .textarea::placeholder { color: #aaa5a5; }
 .textareaRow { min-height: 0; resize: vertical; }
 .input:focus, .textarea:focus { outline: none; border-color: color-mix(in srgb, var(--red_main) 40%, #dedbdb); box-shadow: 0 0 0 3px color-mix(in srgb, var(--red_main) 10%, transparent); }

@@ -43,6 +43,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
           <p>Настройки</p>
           <SideLink href="/admin/users" icon="user" label="Администраторы" />
           <SideLink href="/admin/mail" icon="mail" label="Почта" />
+          <SideLink href="/admin/logs" icon="log" label="Логи" />
         </nav>
         <div className={a.sideFoot}>
           <a href="/" target="_blank" rel="noopener noreferrer" className={a.navLink}>

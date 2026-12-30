@@ -66,6 +66,10 @@ export default async function MailPage({ searchParams }: Props) {
         <button type="submit" className={`${a.btn} ${a.btnGhost}`} disabled={!status.ready}>Отправить проверочное письмо</button>
         <small>Письмо уйдёт на ящики для «Задать вопрос». Нажимайте только после настройки почты на сервере.</small>
       </form>
+
+      <p className={a.muted} style={{ marginTop: 24 }}>
+        Подробный журнал соединения и отправки смотрите в разделе <Link href="/admin/logs">Логи</Link>.
+      </p>
     </>
   );
 }

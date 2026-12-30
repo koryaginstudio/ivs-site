@@ -6,6 +6,7 @@ import { requireAdmin } from "@/lib/admin/guard";
 import { findCollection } from "@/lib/admin/collections";
 import { decodeId, encodeId, loadList, loadSingle, normalize, readFields, slugify, uniqueSlug, writeList, writeSingle, type Item } from "@/lib/admin/data";
 import { readStore, writeStore, withStoreRequest, withStoreTransaction } from "@/lib/admin/store";
+import { errorText, logServer } from "@/lib/admin/server-log";
 import type { ServicePageEntry } from "@/lib/site-data";
 
 const refreshSite = () => revalidatePath("/", "layout");
@@ -22,7 +23,7 @@ async function tryWrite(write: () => Promise<void>): Promise<{ ok: true } | { ok
     await withStoreTransaction(write);
     return { ok: true };
   } catch (error) {
-    console.error("[admin] запись не удалась:", error);
+    logServer("error", "admin", "запись не удалась: " + errorText(error));
     return { ok: false, error: writeErrorMessage(error) };
   }
 }
@@ -432,7 +433,7 @@ async function sendMailCheckImpl(_form: FormData) {
   try {
     await sendTestMail();
   } catch (error) {
-    console.error("[mail] проверочное письмо не отправлено:", error);
+    logServer("error", "mail", "проверочное письмо не отправлено: " + errorText(error));
     const { mailErrorMessage } = await import("@/lib/admin/mail");
     redirect("/admin/mail?error=" + encodeURIComponent(mailErrorMessage(error)));
   }

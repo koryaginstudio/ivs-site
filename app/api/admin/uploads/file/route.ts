@@ -1,6 +1,7 @@
 import { currentAdmin } from "@/lib/admin/guard";
 import { filesOnDisk } from "@/lib/admin/backend";
 import { saveLocalUpload, saveRemoteUpload } from "@/lib/admin/uploads";
+import { errorText, logServer } from "@/lib/admin/server-log";
 
 export async function PUT(request: Request) {
   if (!await currentAdmin()) return Response.json({ error: "Войдите в административную панель" }, { status: 401 });
@@ -17,6 +18,7 @@ export async function PUT(request: Request) {
     else await saveRemoteUpload(objectPath, bytes, contentType);
     return Response.json({ ok: true });
   } catch (error) {
+    logServer("error", "uploads", "загрузка не удалась: " + errorText(error));
     return Response.json({ error: error instanceof Error ? error.message : "Ошибка загрузки" }, { status: 400 });
   }
 }

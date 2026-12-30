@@ -2,6 +2,7 @@ import { getVacancies } from "@/lib/company-content";
 import { notifyResume } from "@/lib/admin/notify";
 import { deleteResumeFile, saveResumeFile } from "@/lib/admin/resume-files";
 import { saveResumeApplication, submissionsReady } from "@/lib/admin/submissions";
+import { errorText, logServer } from "@/lib/admin/server-log";
 
 const digits = (value: string) => value.replace(/\D/g, "");
 const emailAddress = /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9.-]+\.[a-z]{2,}$/i;
@@ -66,7 +67,7 @@ export async function POST(request: Request) {
       try {
         await notifyResume(saved, { filename: stored.fileName, contentType: stored.contentType, bytes: stored.bytes });
       } catch (error) {
-        console.error("[resumes] уведомление не отправлено:", error);
+        logServer("error", "resumes", "уведомление не отправлено: " + errorText(error));
       }
     } catch (error) {
       await deleteResumeFile(stored.objectPath).catch(() => undefined);
@@ -74,7 +75,7 @@ export async function POST(request: Request) {
     }
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
-    console.error("[resumes] отклик не сохранился:", error);
+    logServer("error", "resumes", "отклик не сохранился: " + errorText(error));
     if (/PDF|DOC|10 МБ|резюме/.test(message)) return Response.json({ ok: false, error: message }, { status: 400 });
     return Response.json({ ok: false, error: "Не получилось отправить резюме. Попробуйте позже или позвоните нам." }, { status: 500 });
   }

@@ -2,6 +2,7 @@ import { saveEventRegistration, submissionsReady } from "@/lib/admin/submissions
 
 import { findEventBySlug } from "@/lib/site-data";
 import { notifyRegistration } from "@/lib/admin/registration-mail";
+import { errorText, logServer } from "@/lib/admin/server-log";
 
 const digits = (value: string) => value.replace(/\D/g, "");
 
@@ -49,9 +50,9 @@ export async function POST(request: Request) {
       comment: String(body.comment ?? ""),
     });
     try { await notifyRegistration(event, registration); }
-    catch (error) { console.error("[registrations] уведомление не отправлено:", error); }
+    catch (error) { logServer("error", "registrations", "уведомление не отправлено: " + errorText(error)); }
   } catch (error) {
-    console.error("[registrations] запись не сохранилась:", error);
+    logServer("error", "registrations", "запись не сохранилась: " + errorText(error));
     return Response.json({ ok: false, error: "Не получилось сохранить регистрацию. Попробуйте позже или позвоните нам." }, { status: 500 });
   }
   return Response.json({ ok: true });
