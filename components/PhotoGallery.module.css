@@ -41,6 +41,12 @@
   cursor: grabbing;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .slider {
+    scroll-behavior: auto;
+  }
+}
+
 .slider::-webkit-scrollbar {
   display: none;
 }

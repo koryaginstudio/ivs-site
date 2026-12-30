@@ -172,6 +172,8 @@ export function PhotoStrip({ className }: { className?: string }) {
   const drag = useRef<{ x: number; scroll: number; moved: boolean; pointerId: number } | null>(null);
   const suppressOpen = useRef(false);
   const animationFrame = useRef<number | null>(null);
+  const targetIndex = useRef(0);
+  const programmatic = useRef(false);
   const [dragging, setDragging] = useState(false);
 
   const stopAnimation = () => {
@@ -179,6 +181,7 @@ export function PhotoStrip({ className }: { className?: string }) {
       cancelAnimationFrame(animationFrame.current);
       animationFrame.current = null;
     }
+    programmatic.current = false;
   };
 
   const sync = () => {
@@ -190,7 +193,9 @@ export function PhotoStrip({ className }: { className?: string }) {
       start: node.scrollLeft < 2,
       end: !overflow || node.scrollLeft >= node.scrollWidth - node.clientWidth - 2,
     });
-    setCurrent(visiblePhotoIndex(node));
+    const next = visiblePhotoIndex(node);
+    if (!programmatic.current && !drag.current) targetIndex.current = next;
+    setCurrent(next);
   };
 
   useEffect(() => {
@@ -209,28 +214,38 @@ export function PhotoStrip({ className }: { className?: string }) {
 
   if (!viewer?.photos.length) return null;
 
-  const animateScroll = (target: number) => {
+  const finishScroll = (index: number) => {
+    animationFrame.current = null;
+    programmatic.current = false;
+    targetIndex.current = index;
+    setCurrent(index);
+    sync();
+  };
+
+  const animateScroll = (target: number, index: number) => {
     const node = track.current;
     if (!node) return;
     stopAnimation();
     const start = node.scrollLeft;
     const end = Math.max(0, Math.min(target, node.scrollWidth - node.clientWidth));
+    targetIndex.current = index;
+    setCurrent(index);
     if (reduceMotion() || Math.abs(end - start) < 1) {
       node.scrollLeft = end;
-      sync();
+      finishScroll(index);
       return;
     }
-    const startedAt = performance.now();
-    const duration = 640;
+    programmatic.current = true;
+    let startedAt: number | null = null;
+    // Как у ленты отзывов: cubic ease-out, длительность чуть длиннее из-за ширины кадра.
+    const duration = Math.min(560, Math.max(420, Math.round(300 + Math.abs(end - start) * 0.2)));
     const tick = (now: number) => {
+      if (startedAt === null) startedAt = now;
       const progress = Math.min((now - startedAt) / duration, 1);
-      const eased = 1 - (1 - progress) ** 3;
+      const eased = 1 - Math.pow(1 - progress, 3);
       node.scrollLeft = start + (end - start) * eased;
       if (progress < 1) animationFrame.current = requestAnimationFrame(tick);
-      else {
-        animationFrame.current = null;
-        sync();
-      }
+      else finishScroll(index);
     };
     animationFrame.current = requestAnimationFrame(tick);
   };
@@ -239,9 +254,11 @@ export function PhotoStrip({ className }: { className?: string }) {
     const node = track.current;
     if (!node) return;
     const slides = [...node.children] as HTMLElement[];
-    const next = Math.max(0, Math.min(visiblePhotoIndex(node) + direction, slides.length - 1));
+    if (!slides.length) return;
+    if (!programmatic.current) targetIndex.current = visiblePhotoIndex(node);
+    const next = Math.max(0, Math.min(targetIndex.current + direction, slides.length - 1));
     const slide = slides[next];
-    animateScroll(slide ? slide.offsetLeft : node.scrollLeft + direction * Math.max(node.clientWidth * 0.75, 220));
+    animateScroll(slide ? slide.offsetLeft : node.scrollLeft + direction * Math.max(node.clientWidth * 0.75, 220), next);
   };
 
   const onPointerDown = (event: React.PointerEvent<HTMLUListElement>) => {
@@ -249,6 +266,7 @@ export function PhotoStrip({ className }: { className?: string }) {
     const node = track.current;
     if (!node) return;
     stopAnimation();
+    targetIndex.current = visiblePhotoIndex(node);
     drag.current = { x: event.clientX, scroll: node.scrollLeft, moved: false, pointerId: event.pointerId };
     const finish = (up: PointerEvent) => {
       window.removeEventListener("pointerup", finish);
