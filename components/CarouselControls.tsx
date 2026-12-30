@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import s from "../app/home.module.css";
+import { animateTrackScroll, cancelTrackScroll, carouselPageTarget } from "./animateTrackScroll";
 import { useDragScroll } from "./useDragScroll";
 
 function Arrow({ direction }: { direction: "left" | "right" }) {
@@ -29,16 +30,22 @@ export function CarouselControls({ trackRef, resetKey }: { trackRef: RefObject<H
     mutation.observe(track, { childList: true });
     track.addEventListener("scroll", sync, { passive: true });
     sync();
-    return () => { observer.disconnect(); mutation.disconnect(); track.removeEventListener("scroll", sync); };
+    return () => {
+      observer.disconnect();
+      mutation.disconnect();
+      track.removeEventListener("scroll", sync);
+      cancelTrackScroll(track);
+    };
   }, [trackRef]);
-  useEffect(() => { trackRef.current?.scrollTo({ left: 0, behavior: "instant" }); }, [trackRef, resetKey]);
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    animateTrackScroll(track, 0);
+  }, [trackRef, resetKey]);
   const move = (direction: number) => {
     const track = trackRef.current;
     if (!track) return;
-    const card = track.firstElementChild;
-    const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
-    const step = card ? card.getBoundingClientRect().width + gap : track.clientWidth;
-    track.scrollBy({ left: direction * Math.max(step, Math.floor((track.clientWidth + gap) / step) * step), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+    animateTrackScroll(track, carouselPageTarget(track, direction));
   };
   if (position.start && position.end) return null;
   return <div className={s.partnerControls} style={{ justifyContent: "flex-end" }}>

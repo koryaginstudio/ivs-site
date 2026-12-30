@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, type DragEvent, type MouseEvent, type PointerEvent, type RefObject } from "react";
+import { cancelTrackScroll } from "./animateTrackScroll";
 
 // Перетаскивание горизонтальной ленты мышью. Тач остаётся нативным свайпом.
 // Клик по карточке срабатывает только если указатель почти не сдвинулся.
@@ -50,8 +51,9 @@ export function useDragScroll(trackRef: RefObject<HTMLElement | null>) {
 
   return {
     onPointerDown(event: PointerEvent<HTMLElement>) {
-      if (event.pointerType !== "mouse" || event.button !== 0) return;
       const track = trackRef.current;
+      if (track) cancelTrackScroll(track);
+      if (event.pointerType !== "mouse" || event.button !== 0) return;
       if (!track) return;
       drag.current = { x: event.clientX, scroll: track.scrollLeft, moved: false, id: event.pointerId };
     },

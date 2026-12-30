@@ -7,6 +7,7 @@ import { currentCompetencyId, type IndustryGroup, type ProjectFilterOption } fro
 import { htmlToPlainText } from "@/lib/rich-text";
 import s from "../app/home.module.css";
 
+import { animateTrackScroll } from "./animateTrackScroll";
 import { CarouselControls } from "./CarouselControls";
 import { useDragScroll } from "./useDragScroll";
 
@@ -253,7 +254,7 @@ export function ProjectsBrowser({
     timers.current.push(
       window.setTimeout(() => {
         setShown(list);
-        gridRef.current?.scrollTo({ left: 0, behavior: "instant" });
+        if (gridRef.current) animateTrackScroll(gridRef.current, 0);
         setPhase("in");
         timers.current.push(
           window.setTimeout(() => {
